@@ -38,6 +38,24 @@ if (notificationsProvider === "fake" && process.env.NODE_ENV === "production") {
 const dailyMessageTime = process.env.DAILY_MESSAGE_NOTIFY_TIME || "07:00";
 if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(dailyMessageTime)) throw new Error("DAILY_MESSAGE_NOTIFY_TIME invalide (format HH:MM)");
 
+// --- Sessions (voir docs/AUTH.md) ---
+// Jeton d'accès court (24 h au plus) ; jeton de rafraîchissement (1 à 90 jours) ; durée absolue d'une session.
+const accessTtl = process.env.JWT_EXPIRES_IN || "15m";
+const accessMatch = /^(\d+)([smhd])$/.exec(accessTtl);
+const accessSeconds = accessMatch ? Number(accessMatch[1]) * { s: 1, m: 60, h: 3600, d: 86400 }[accessMatch[2]] : NaN;
+if (!(accessSeconds >= 60 && accessSeconds <= 86400)) {
+  throw new Error(`JWT_EXPIRES_IN invalide : ${accessTtl} (ex. 15m ; entre 1 minute et 24 heures)`);
+}
+const intInRange = (name, fallback, min, max) => {
+  const raw = process.env[name];
+  const value = raw === undefined || raw === "" ? fallback : Number(raw);
+  if (!Number.isInteger(value) || value < min || value > max) throw new Error(`${name} invalide : ${raw} (entier de ${min} à ${max})`);
+  return value;
+};
+const refreshTtlDays = intInRange("REFRESH_TOKEN_TTL_DAYS", 30, 1, 90);
+const sessionMaxDays = intInRange("SESSION_MAX_DAYS", 90, 1, 365);
+if (sessionMaxDays < refreshTtlDays) throw new Error("SESSION_MAX_DAYS doit être supérieur ou égal à REFRESH_TOKEN_TTL_DAYS");
+
 // --- Sécurité (production uniquement : le développement garde ses valeurs souples) ---
 if (process.env.NODE_ENV === "production") {
   if (process.env.JWT_SECRET.length < 32) {
@@ -94,7 +112,9 @@ const env = Object.freeze({
   }),
   jwt: Object.freeze({
     secret: process.env.JWT_SECRET,
-    expiresIn: process.env.JWT_EXPIRES_IN || "7d",
+    expiresIn: accessSeconds, // secondes
+    refreshTtlDays,
+    sessionMaxDays,
   }),
 });
 

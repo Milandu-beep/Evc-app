@@ -12,6 +12,16 @@ export const loginLimiter = rateLimit({
     sendError(res, "Trop de tentatives, réessayez plus tard", HTTP_STATUS.TOO_MANY_REQUESTS),
 });
 
+// Rafraîchissement des sessions : 60 par 15 minutes et par IP (un appel toutes les 15 minutes par onglet suffit).
+export const refreshLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (req, res) =>
+    sendError(res, "Trop de requêtes, réessayez plus tard", HTTP_STATUS.TOO_MANY_REQUESTS),
+});
+
 // Limite les envois de fichiers : 100 par 15 minutes et par IP (galerie de photos comprise).
 export const uploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

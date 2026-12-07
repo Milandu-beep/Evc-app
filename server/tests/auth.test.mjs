@@ -1,6 +1,6 @@
 import "./helpers/safety.mjs";
 // Test d'intégration de l'authentification : API HTTP réelle + vraie base de données.
-// Vérifie : le compte est relu en base à chaque requête (désactivation / suppression / rôle effet immédiat),
+// Vérifie : la session et le compte sont relus en base à chaque requête (désactivation / suppression / rôle effet immédiat),
 // l'algorithme du JWT est imposé, le cookie n'est plus accepté, l'email n'est plus « normalisé » (Gmail),
 // et les règles de configuration (secret, CORS, trust proxy). Crée un administrateur temporaire, supprimé à la fin.
 // Lancer : npm run test:auth
@@ -13,6 +13,7 @@ import bcrypt from "bcrypt";
 const { default: app } = await import("../src/app.js");
 const { prismaRaw } = await import("../src/config/prisma.js");
 const { signToken } = await import("../src/utils/jwt.js");
+const { accessTokenFor } = await import("./helpers/session.mjs");
 
 const started = new Date();
 const tag = randomBytes(3).toString("hex");
@@ -66,11 +67,18 @@ try {
     await prismaRaw.admin.update({ where: { id: admin.id }, data: { deletedAt: new Date() } });
     must((await call("GET", adminRoute, { token })).s === 401, "supprimé");
     await prismaRaw.admin.update({ where: { id: admin.id }, data: { deletedAt: null } });
-    const ghost = signToken({ id: "00000000-0000-4000-8000-000000000000", role: "SUPER_ADMIN" });
+    const ghost = signToken({ id: "00000000-0000-4000-8000-000000000000", sid: "00000000-0000-4000-8000-000000000001", role: "SUPER_ADMIN" });
     must((await call("GET", adminRoute, { token: ghost })).s === 401, "inconnu");
   });
+  await t("jeton correctement signé SANS session (sid absent, mal formé, inconnu, ou session d'un autre compte) -> 401", async () => {
+    must((await call("GET", adminRoute, { token: signToken({ id: admin.id, role: "SUPER_ADMIN" }) })).s === 401, "sans sid");
+    must((await call("GET", adminRoute, { token: signToken({ id: admin.id, sid: "pas-un-uuid" }) })).s === 401, "sid mal formé");
+    must((await call("GET", adminRoute, { token: signToken({ id: admin.id, sid: "00000000-0000-4000-8000-000000000001" }) })).s === 401, "sid inconnu");
+    const sid = JSON.parse(Buffer.from(token.split(".")[1], "base64url")).sid;
+    must((await call("GET", adminRoute, { token: signToken({ id: "00000000-0000-4000-8000-000000000000", sid }) })).s === 401, "session d'un autre compte");
+  });
   await t("rôle : celui de la base fait foi (un rôle fantaisiste dans le jeton n'ouvre ni ne ferme rien)", async () => {
-    const odd = signToken({ id: admin.id, role: "NIMPORTEQUOI" });
+    const odd = await accessTokenFor(prismaRaw, admin.id, { role: "NIMPORTEQUOI", permissions: [] });
     must((await call("GET", adminRoute, { token: odd })).s === 200, "rôle du jeton ignoré");
   });
   await t("jeton falsifié : mauvaise signature, algorithme « none », autre algorithme (HS512), expiré, absent, mal formé -> 401", async () => {

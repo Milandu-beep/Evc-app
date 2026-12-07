@@ -10,6 +10,7 @@
     "storage:cleanup": "node scripts/storage-cleanup.js",
     "test": "node tests/run-all.mjs",
     "test:auth": "node tests/auth.test.mjs",
+    "test:sessions": "node tests/sessions.test.mjs",
     "test:storage": "node tests/storage.stub.test.mjs",
     "test:storage:cloudinary": "node tests/storage.cloudinary.test.mjs",
     "test:events": "node tests/events.test.mjs",

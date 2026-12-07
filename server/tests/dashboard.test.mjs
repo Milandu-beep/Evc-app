@@ -9,7 +9,7 @@ import { randomBytes } from "node:crypto";
 
 const { default: app } = await import("../src/app.js");
 const { prismaRaw } = await import("../src/config/prisma.js");
-const { signToken } = await import("../src/utils/jwt.js");
+const { accessTokenFor } = await import("./helpers/session.mjs");
 const { addDays } = await import("../src/services/dashboard/dashboard.rules.js");
 
 const started = new Date();
@@ -22,9 +22,9 @@ const must = (c, m) => { if (!c) throw new Error(m); };
 
 const login = await fetch(base + "/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: process.env.SEED_ADMIN_EMAIL, password: process.env.SEED_ADMIN_PASSWORD }) });
 const superToken = (await login.json()).data.token;
-// Admin (rôle ADMIN) créé pour le test : le token suffit (le compte est relu en base à chaque requête).
+// Admin (rôle ADMIN) créé pour le test : une session ouverte en base suffit (le compte est relu à chaque requête).
 const admin = await prismaRaw.admin.create({ data: { email: `dashboard-${tag}@test.local`, password: "non-utilisé", firstName: "Test", lastName: `Dashboard${tag}`, role: "ADMIN" } });
-const adminToken = signToken({ id: admin.id, role: "ADMIN" });
+const adminToken = await accessTokenFor(prismaRaw, admin.id);
 
 async function api(method, path, { token = superToken, auth = true } = {}) {
   const r = await fetch(base + path, { method, headers: auth ? { authorization: "Bearer " + token } : {} });
