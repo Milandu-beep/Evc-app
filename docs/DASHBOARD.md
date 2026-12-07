@@ -73,8 +73,8 @@ La réponse donne `days`, `from` et `to` (dates `AAAA-MM-JJ`).
 | Paramètre | Description |
 |---|---|
 | `page`, `limit` | Pagination (`limit` : 1 à 100, défaut 20) |
-| `entity` | `admins`, `events`, `news`, `daily_messages`, `gallery_albums`, `gallery_items`, `people`, `sermons`, `sermon_series`, `sermon_documents`, `notifications`, `storage_files` |
-| `action` | `CREATE`, `UPDATE`, `DELETE`, `RESTORE`, `LOGIN`, `UPLOAD_FILE`, `DELETE_FILE`, `STATUS_CHANGE` |
+| `entity` | `admins`, `admin_sessions`, `events`, `news`, `daily_messages`, `gallery_albums`, `gallery_items`, `people`, `sermons`, `sermon_series`, `sermon_documents`, `notifications`, `storage_files` |
+| `action` | `CREATE`, `UPDATE`, `DELETE`, `RESTORE`, `LOGIN`, `UPLOAD_FILE`, `DELETE_FILE`, `STATUS_CHANGE`, et depuis le Sprint 11 `LOGOUT`, `PASSWORD_CHANGE`, `SESSION_REVOKE`, `TOKEN_REUSE` (voir `AUTH.md`) |
 | `adminId` | Actions d'un administrateur (UUID) |
 | `from`, `to` | Période (ISO 8601) |
 
@@ -82,8 +82,9 @@ La réponse donne `days`, `from` et `to` (dates `AAAA-MM-JJ`).
 publication programmée), `changes` (résumé sans texte ni mot de passe, tel qu'enregistré par les modules), `createdAt`.
 **Jamais** l'adresse IP ni le navigateur.
 
-La gestion des administrateurs est réservée au Super Admin : pour un Admin, les lignes de l'entité `admins` (connexions, comptes) sont
-**exclues**, et `entity=admins` est refusé (**403**).
+La gestion des administrateurs est réservée au Super Admin : pour un Admin, les lignes des entités `admins` (connexions, comptes) et
+`admin_sessions` (déconnexions, sessions fermées, réutilisation de jeton) sont **exclues**, et `entity=admins` ou `entity=admin_sessions`
+est refusé (**403**).
 
 ## 6. Performances
 

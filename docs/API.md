@@ -21,7 +21,7 @@ Erreur :
 |---|---|
 | 400 | JSON invalide |
 | 401 | Non authentifié, identifiants incorrects, token invalide ou expiré |
-| 403 | Rôle insuffisant |
+| 403 | Rôle ou permission insuffisant (`Permission requise : NEWS`, voir `AUTH.md` §3) |
 | 404 | Route introuvable |
 | 422 | Données invalides |
 | 429 | Trop de tentatives de connexion |
@@ -33,18 +33,33 @@ Tous les identifiants de ressources sont des **UUID** (chaînes). Un id mal form
 
 ## Authentification
 
-Le token JWT est envoyé dans l'en-tête `Authorization: Bearer <token>` (le cookie n'est pas accepté).
-Durée de validité : `JWT_EXPIRES_IN` (7 jours par défaut). Algorithme imposé : HS256.
+Contrat complet des sessions, des permissions et de la gestion des administrateurs : **`AUTH.md`** (Sprint 11).
 
-**Le compte est relu en base à chaque requête authentifiée** : un administrateur désactivé (`isActive = false`) ou supprimé
+Le jeton d'accès (JWT) est envoyé dans l'en-tête `Authorization: Bearer <token>` (le cookie n'est pas accepté).
+Durée de validité : `JWT_EXPIRES_IN` (**15 minutes** par défaut, 24 heures au plus). Algorithme imposé : HS256. Il est prolongé sans
+ressaisir le mot de passe grâce au **jeton de rafraîchissement** (`POST /auth/refresh`, rotation à chaque appel) ; chaque connexion ouvre
+une **session**, fermée par `POST /auth/logout`.
+
+| Méthode | Route | Description |
+|---|---|---|
+| POST | `/auth/login` | Connexion : jeton d'accès + jeton de rafraîchissement |
+| POST | `/auth/refresh` | `{ refreshToken }` → nouveau couple (l'ancien jeton est consommé ; le réutiliser ferme la session) |
+| POST | `/auth/logout` | `{ refreshToken }` → ferme la session (toujours 200) |
+| POST | `/auth/logout-all` | Ferme toutes ses sessions |
+| GET | `/auth/me` | Profil, avec `permissions` effectives |
+| GET | `/auth/sessions` | Ses sessions ouvertes (`current` = celle du jeton) |
+| DELETE | `/auth/sessions/:id` | Ferme une de ses sessions |
+| PATCH | `/auth/password` | `{ currentPassword, newPassword }` ; ferme ses autres sessions |
+
+**La session et le compte sont relus en base à chaque requête authentifiée** : une session fermée coupe l'accès immédiatement, et : un administrateur désactivé (`isActive = false`) ou supprimé
 perd son accès **immédiatement** (401 « Compte introuvable ou désactivé »), sans attendre l'expiration de son token.
-Le rôle pris en compte est celui de la base, pas celui inscrit dans le token.
+Le rôle et les permissions pris en compte sont ceux de la base ; le jeton n'en contient aucun.
 
 **Configuration de production** (le serveur refuse de démarrer sinon) : `JWT_SECRET` d'au moins 32 caractères
 (ex. `openssl rand -base64 48`) et `CORS_ORIGIN` renseigné. Derrière un proxy ou un équilibreur, renseigner `TRUST_PROXY`
 (nombre de proxys de confiance, `loopback` ou plage CIDR ; `true` est refusé) : sinon toutes les requêtes semblent venir de la même
 adresse IP (limiteurs de débit et journal d'audit faussés).
-Il n'y a pas d'inscription publique : les comptes sont créés par le Super Admin
+Il n'y a pas d'inscription publique : les comptes sont créés par le Super Admin via `/admin/admins`
 (premier compte : `npm run seed`).
 
 ### POST `/auth/login`
@@ -66,9 +81,15 @@ Réponse 200 :
   "message": "Connexion réussie",
   "data": {
     "token": "<jwt>",
+    "tokenType": "Bearer",
+    "expiresIn": 900,
+    "refreshToken": "<jeton opaque, 86 caractères>",
+    "refreshExpiresAt": "2026-12-20T09:19:26.068Z",
+    "sessionId": "8c1d2e3f-0a1b-4c2d-9e8f-7a6b5c4d3e2f",
     "admin": {
       "id": "3f2b8c1e-7a4d-4e0b-9c55-1d2e6f7a8b90", "email": "admin@example.com", "firstName": "Super", "lastName": "Admin",
       "role": "SUPER_ADMIN", "isActive": true,
+      "permissions": ["EVENTS", "NEWS", "DAILY_MESSAGES", "GALLERY", "SERMONS", "PEOPLE", "NOTIFICATIONS"],
       "createdAt": "2026-11-20T09:19:26.068Z", "updatedAt": "2026-11-20T09:19:26.068Z"
     }
   }
@@ -87,7 +108,7 @@ Authentification requise. Retourne le profil de l'administrateur connecté (mêm
 
 ## Tests
 
-`npm test` lance toutes les suites l'une après l'autre (`auth`, `storage.stub`, `events`, `news`, `dailyMessages`, `gallery`,
+`npm test` lance toutes les suites l'une après l'autre (`auth`, `sessions`, `admins`, `storage.stub`, `events`, `news`, `dailyMessages`, `gallery`,
 `people`, `sermons`, `notifications`, `dashboard.rules`, `dashboard`) et échoue s'il y a un seul « KO ». `dashboard.rules` est une suite de tests
 unitaires (fonctions pures, sans base) ; les autres sont des tests d'intégration. Elles utilisent la **vraie base** désignée par `.env` et le compte
 `SEED_ADMIN_*`, puis suppriment ce qu'elles ont créé ; elles **refusent de démarrer avec `NODE_ENV=production`**. Ne jamais les interrompre en cours
@@ -104,7 +125,7 @@ Erreur 500 si la base est inaccessible.
 ## Stockage de fichiers
 
 Voir `MEDIA_GUIDE.md` pour les types, tailles et dossiers. Authentification requise
-(Admin ou Super Admin).
+(Super Admin, ou Admin ayant au moins une permission de module : voir `AUTH.md` §3).
 
 ### POST `/storage/upload`
 
@@ -717,7 +738,27 @@ Contrat complet (indicateurs, alertes, agenda, activité) : **`DASHBOARD.md`**. 
 | GET | `/admin/dashboard/activity` | Journal d'audit, du plus récent au plus ancien : `page`, `limit` (1 à 100, défaut 20), `entity`, `action`, `adminId`, `from`, `to` (ISO 8601). Liste paginée (`meta`) |
 
 - Les compteurs par état sont **identiques** aux totaux des listes d'administration filtrées sur le même état (`GET /admin/events?state=ENDED`…).
-- `summary.admins` et les lignes de l'entité `admins` de l'activité sont **réservés au Super Admin** ; pour un Admin, `entity=admins` répond **403**.
+- `summary.admins` et les lignes des entités `admins` et `admin_sessions` de l'activité sont **réservés au Super Admin** ; pour un Admin,
+  `entity=admins` ou `entity=admin_sessions` répond **403**.
 - Les alertes sont des **codes** (`DAILY_MESSAGES_MISSING`, `NOTIFICATIONS_FAILED`, `NOTIFICATIONS_LATE`, `NOTIFICATIONS_PROVIDER_DISABLED`,
   `SCHEDULER_LATE`, `STORAGE_UPLOADS_STUCK`) avec une gravité (`critical`, `warning`, `info`) : le texte affiché est traduit par le frontend.
 - L'activité ne contient jamais l'adresse IP ni le navigateur ; `admin` vaut `null` pour une action automatique (publication programmée).
+
+## Administrateurs
+
+Gestion des comptes administrateurs : **Super Admin uniquement** (403 pour un Admin). Contrat complet : **`AUTH.md`** §4.
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/admin/admins` | Liste : `role`, `active`, `q` (email, prénom, nom), `deleted`, `page`, `limit` (≤ 100) |
+| GET | `/admin/admins/permissions` | Permissions disponibles |
+| POST | `/admin/admins` | `email`, `firstName`, `lastName`, `password` (10 à 72 caractères), `role`, `permissions` → 201 ; 409 email déjà utilisé |
+| GET | `/admin/admins/:id` | Détail, avec `openSessions` |
+| PATCH | `/admin/admins/:id` | `firstName`, `lastName`, `role`, `permissions`, `isActive` (désactiver ferme ses sessions) |
+| POST | `/admin/admins/:id/password` | `{ password }` → ferme toutes ses sessions |
+| POST | `/admin/admins/:id/revoke-sessions` | Ferme toutes ses sessions |
+| DELETE | `/admin/admins/:id` | Suppression logique (ferme ses sessions) |
+| POST | `/admin/admins/:id/restore` | Restauration (compte désactivé) |
+
+Garde-fous (**409**) : un Super Admin ne peut ni changer son propre rôle, ni se désactiver, ni se supprimer ; le dernier Super Admin actif
+ne peut être ni rétrogradé, ni désactivé, ni supprimé. Le mot de passe n'apparaît jamais dans une réponse ni dans le journal d'audit.

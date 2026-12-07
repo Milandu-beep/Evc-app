@@ -34,9 +34,13 @@ PATCH  /api/auth/password           → change son mot de passe (ferme ses autre
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `JWT_EXPIRES_IN` | `15m` | durée du jeton d'accès (format `jsonwebtoken` : `15m`, `1h`…) ; 24 h au plus |
+| `JWT_EXPIRES_IN` | `15m` | durée du jeton d'accès : un nombre suivi de `s`, `m`, `h` ou `d` (`15m`, `1h`…), de 1 minute à 24 heures |
 | `REFRESH_TOKEN_TTL_DAYS` | `30` | durée d'un jeton de rafraîchissement (1 à 90) |
 | `SESSION_MAX_DAYS` | `90` | durée maximale d'une session (≥ `REFRESH_TOKEN_TTL_DAYS`, 365 au plus) |
+
+**Mise à jour d'un `.env` existant** : l'ancienne valeur `JWT_EXPIRES_IN=7d` est désormais **refusée au démarrage** (un jeton
+d'accès de 7 jours rendrait la déconnexion inutile). La remplacer par `15m` ou supprimer la ligne. Après déploiement, les anciens
+jetons (sans session) sont refusés : chaque administrateur se reconnecte une fois.
 
 ### Côté frontend (Sprint 12)
 
@@ -175,6 +179,7 @@ Le rafraîchissement lui-même n'est **pas** tracé (trop fréquent) : `lastUsed
 
 ## 7. Tests
 
-`npm run test:auth` (base réelle) : connexion et réponse, accès avec le jeton, rafraîchissement et rotation, détection de réutilisation,
-expiration, déconnexion (une et toutes), sessions, changement de mot de passe, refus des jetons sans session ;
-`npm run test:admins` : permissions par module, gestion des administrateurs, garde-fous et audit.
+`npm run test:auth` (base réelle) : connexion, compte relu à chaque requête, jetons falsifiés, refus des jetons sans session, configuration ;
+`npm run test:sessions` : idem pour les sessions (réponse de connexion, rotation, réutilisation simultanée, purge, configuration) ;
+`npm run test:admins` : permissions par module, gestion des administrateurs, garde-fous (dont le dernier Super Admin actif, vérifié quand
+le compte seed est le seul Super Admin actif) et audit.
