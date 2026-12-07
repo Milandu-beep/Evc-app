@@ -173,6 +173,33 @@ enum AuditAction {
   UPLOAD_FILE
   DELETE_FILE
   STATUS_CHANGE
+  LOGOUT
+  PASSWORD_CHANGE
+  SESSION_REVOKE
+  TOKEN_REUSE
+}
+
+// Permissions fines d'un Admin, module par module (voir docs/AUTH.md §3). Le Super Admin les a toutes.
+// Valeurs identiques à PERMISSIONS dans config/constants.js.
+enum Permission {
+  EVENTS
+  NEWS
+  DAILY_MESSAGES
+  GALLERY
+  SERMONS
+  PEOPLE
+  NOTIFICATIONS
+}
+
+// Motif de fermeture d'une session (voir docs/AUTH.md §6)
+enum SessionRevokeReason {
+  LOGOUT
+  LOGOUT_ALL
+  REVOKED
+  PASSWORD_CHANGED
+  ACCOUNT_DISABLED
+  ACCOUNT_DELETED
+  REUSE_DETECTED
 }
 
 // Cycle de vie d'une notification : DRAFT -> SCHEDULED -> SENDING -> SENT, ou FAILED (échecs épuisés) ou CANCELLED
@@ -217,10 +244,14 @@ model Admin {
   firstName String
   lastName  String
   role      Role      @default(ADMIN)
+  // Permissions d'un Admin (ignorées pour un Super Admin). Toutes par défaut : comportement des sprints précédents.
+  permissions Permission[] @default([EVENTS, NEWS, DAILY_MESSAGES, GALLERY, SERMONS, PEOPLE, NOTIFICATIONS])
   isActive  Boolean   @default(true)
   createdAt DateTime  @default(now())
   deletedAt DateTime?
   updatedAt DateTime  @updatedAt
+
+  sessions         AdminSession[]
 
   events           Event[]
   news             News[]
@@ -237,6 +268,43 @@ model Admin {
   notificationLogs NotificationLog[]
 
   @@map("admins")
+}
+
+// Session ouverte par une connexion (voir docs/AUTH.md). Le jeton d'accès porte son id (sid) : fermer la session
+// coupe l'accès immédiatement. expiresAt est la limite ABSOLUE (SESSION_MAX_DAYS), jamais repoussée.
+model AdminSession {
+  id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  adminId       String               @db.Uuid
+  createdAt     DateTime             @default(now())
+  lastUsedAt    DateTime             @default(now())
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  revokedReason SessionRevokeReason?
+  userAgent     String?
+  ipAddress     String?
+
+  admin         Admin          @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([adminId, revokedAt])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+// Jeton de rafraîchissement : seule son empreinte SHA-256 est conservée. usedAt = consommé par une rotation ;
+// le présenter à nouveau ferme la session (réutilisation).
+model RefreshToken {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  session AdminSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("refresh_tokens")
 }
 
 // ----------------------------------------------------------------------------
