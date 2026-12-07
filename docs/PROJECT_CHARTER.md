@@ -298,7 +298,7 @@ Supabase
 7. Galerie ✅
 8. Prédications ✅
 9. Notifications OneSignal ✅ (fournisseur OneSignal prêt, activé dès que les clés sont fournies)
-10. Tableau de bord 🔶 (API développée, voir docs/DASHBOARD.md ; terminé après exécution des tests d'intégration sur la vraie base)
+10. Tableau de bord ✅ (API en lecture seule, voir docs/DASHBOARD.md ; 11 suites, 236 vérifications passées sur PostgreSQL 16 le 2026-12-07)
 11. Authentification avancée (refresh tokens, permissions fines)
 12. Frontend administrateur
 13. Site public
