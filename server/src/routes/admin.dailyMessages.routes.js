@@ -1,8 +1,8 @@
 import { Router } from "express";
 import asyncHandler from "../utils/asyncHandler.js";
 import validate from "../middleware/validate.js";
-import { authenticate, authorize } from "../middleware/auth.js";
-import { ROLES } from "../config/constants.js";
+import { authenticate, requirePermission } from "../middleware/auth.js";
+import { PERMISSIONS } from "../config/constants.js";
 import { idParam } from "../validators/common.js";
 import {
   adminListRules,
@@ -12,9 +12,9 @@ import {
 } from "../validators/dailyMessage.validator.js";
 import * as c from "../controllers/dailyMessage.controller.js";
 
-// Gestion des messages du jour : Admin et Super Admin.
+// Gestion des messages du jour : Super Admin et Admin avec la permission DAILY_MESSAGES (docs/AUTH.md).
 const router = Router();
-router.use(authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN));
+router.use(authenticate, requirePermission(PERMISSIONS.DAILY_MESSAGES));
 
 router.get("/", adminListRules, validate, asyncHandler(c.adminList));
 router.post("/", createDailyMessageRules, validate, asyncHandler(c.create));

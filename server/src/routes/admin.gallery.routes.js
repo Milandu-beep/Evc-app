@@ -1,10 +1,10 @@
 import { Router } from "express";
 import asyncHandler from "../utils/asyncHandler.js";
 import validate from "../middleware/validate.js";
-import { authenticate, authorize } from "../middleware/auth.js";
+import { authenticate, requirePermission } from "../middleware/auth.js";
 import { uploadMany } from "../middleware/upload.js";
 import { uploadLimiter } from "../middleware/rateLimit.js";
-import { ROLES } from "../config/constants.js";
+import { PERMISSIONS } from "../config/constants.js";
 import { idParam } from "../validators/common.js";
 import {
   adminAlbumListRules, attachItemsRules, createAlbumRules, itemListRules, moveItemsRules,
@@ -12,9 +12,9 @@ import {
 } from "../validators/gallery.validator.js";
 import * as c from "../controllers/gallery.controller.js";
 
-// Gestion de la galerie : Admin et Super Admin. L'authentification passe AVANT la réception des fichiers.
+// Gestion de la galerie : Super Admin et Admin avec la permission GALLERY (docs/AUTH.md). L'authentification passe AVANT la réception des fichiers.
 const router = Router();
-router.use(authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN));
+router.use(authenticate, requirePermission(PERMISSIONS.GALLERY));
 
 // --- Albums (les routes fixes avant les routes en /:id) ---
 router.get("/albums", adminAlbumListRules, validate, asyncHandler(c.albumList));

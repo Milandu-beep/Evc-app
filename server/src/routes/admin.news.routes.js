@@ -1,15 +1,15 @@
 import { Router } from "express";
 import asyncHandler from "../utils/asyncHandler.js";
 import validate from "../middleware/validate.js";
-import { authenticate, authorize } from "../middleware/auth.js";
-import { ROLES } from "../config/constants.js";
+import { authenticate, requirePermission } from "../middleware/auth.js";
+import { PERMISSIONS } from "../config/constants.js";
 import { idParam } from "../validators/common.js";
 import { adminListRules, createNewsRules, scheduleRules, updateNewsRules } from "../validators/news.validator.js";
 import * as c from "../controllers/news.controller.js";
 
-// Gestion des actualités : Admin et Super Admin.
+// Gestion des actualités : Super Admin et Admin avec la permission NEWS (docs/AUTH.md).
 const router = Router();
-router.use(authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN));
+router.use(authenticate, requirePermission(PERMISSIONS.NEWS));
 
 router.get("/", adminListRules, validate, asyncHandler(c.adminList));
 router.post("/", createNewsRules, validate, asyncHandler(c.create));

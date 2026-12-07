@@ -1,9 +1,9 @@
 import { Router } from "express";
 import asyncHandler from "../utils/asyncHandler.js";
 import validate from "../middleware/validate.js";
-import { authenticate, authorize } from "../middleware/auth.js";
+import { authenticate, requirePermission } from "../middleware/auth.js";
 import { counterLimiter, publicLimiter } from "../middleware/rateLimit.js";
-import { ROLES } from "../config/constants.js";
+import { PERMISSIONS } from "../config/constants.js";
 import { idParam } from "../validators/common.js";
 import {
   addDocumentsRules, adminSermonListRules, adminSeriesListRules, createSermonRules, createSeriesRules,
@@ -12,7 +12,7 @@ import {
 } from "../validators/sermon.validator.js";
 import * as c from "../controllers/sermon.controller.js";
 
-const adminOnly = [authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN)];
+const adminOnly = [authenticate, requirePermission(PERMISSIONS.SERMONS)];
 const t = (router, action, label) => router.post(`/:id/${action}`, idParam(), validate, asyncHandler(c.transition(action, label)));
 
 // ---------------------------------------------------------------------------

@@ -1,8 +1,8 @@
 import { Router } from "express";
 import asyncHandler from "../utils/asyncHandler.js";
 import validate from "../middleware/validate.js";
-import { authenticate, authorize } from "../middleware/auth.js";
-import { ROLES } from "../config/constants.js";
+import { authenticate, requirePermission } from "../middleware/auth.js";
+import { PERMISSIONS } from "../config/constants.js";
 import { idParam } from "../validators/common.js";
 import {
   adminListRules,
@@ -13,9 +13,9 @@ import {
 } from "../validators/event.validator.js";
 import * as c from "../controllers/event.controller.js";
 
-// Gestion des événements : Admin et Super Admin.
+// Gestion des événements : Super Admin et Admin avec la permission EVENTS (docs/AUTH.md).
 const router = Router();
-router.use(authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN));
+router.use(authenticate, requirePermission(PERMISSIONS.EVENTS));
 
 router.get("/", adminListRules, validate, asyncHandler(c.adminList));
 router.post("/", createEventRules, validate, asyncHandler(c.create));
