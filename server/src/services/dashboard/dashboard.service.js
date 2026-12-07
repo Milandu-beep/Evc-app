@@ -4,7 +4,7 @@
 import prisma from "../../config/prisma.js";
 import env from "../../config/env.js";
 import { CLEANUP } from "../../config/storage.js";
-import { DASHBOARD, SUPER_ADMIN_ONLY_ENTITY } from "../../config/dashboard.js";
+import { DASHBOARD, SUPER_ADMIN_ONLY_ENTITIES } from "../../config/dashboard.js";
 import { HTTP_STATUS, ROLES } from "../../config/constants.js";
 import AppError from "../../utils/AppError.js";
 import { pageMeta } from "../content/common.js";
@@ -276,10 +276,10 @@ const toActivityDto = (log) => ({
 export async function activity({ page = 1, limit = DASHBOARD.ACTIVITY_DEFAULT_LIMIT, entity, action, adminId, from, to, role }) {
   const isSuperAdmin = role === ROLES.SUPER_ADMIN;
   // Gestion des administrateurs réservée au Super Admin (charte §4) : un Admin ne voit pas ces lignes.
-  if (entity === SUPER_ADMIN_ONLY_ENTITY && !isSuperAdmin) throw new AppError("Accès refusé", HTTP_STATUS.FORBIDDEN);
+  if (SUPER_ADMIN_ONLY_ENTITIES.includes(entity) && !isSuperAdmin) throw new AppError("Accès refusé", HTTP_STATUS.FORBIDDEN);
 
   const where = {
-    ...(entity ? { entity } : !isSuperAdmin && { entity: { not: SUPER_ADMIN_ONLY_ENTITY } }),
+    ...(entity ? { entity } : !isSuperAdmin && { entity: { notIn: [...SUPER_ADMIN_ONLY_ENTITIES] } }),
     ...(action && { action }),
     ...(adminId && { adminId }),
     ...((from || to) && { createdAt: { ...(from && { gte: from }), ...(to && { lte: to }) } }),

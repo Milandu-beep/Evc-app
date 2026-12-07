@@ -14,6 +14,7 @@ import { adminRouter as adminPeopleRoutes, publicRouter as peopleRoutes } from "
 import { adminSermons, adminSeries, publicSermons, publicSeries } from "./sermons.routes.js";
 import { adminRouter as adminNotificationsRoutes, publicRouter as notificationsRoutes } from "./notifications.routes.js";
 import adminDashboardRoutes from "./admin.dashboard.routes.js";
+import adminAdminsRoutes from "./admin.admins.routes.js";
 import { sendSuccess } from "../utils/response.js";
 import { API_VERSION } from "../config/constants.js";
 
@@ -43,6 +44,7 @@ router.use("/admin/sermon-series", adminSeries);
 router.use("/notifications", notificationsRoutes);
 router.use("/admin/notifications", adminNotificationsRoutes);
 router.use("/admin/dashboard", adminDashboardRoutes);
+router.use("/admin/admins", adminAdminsRoutes);
 
 // Les routes métier seront montées ici, sprint par sprint.
 

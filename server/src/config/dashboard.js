@@ -15,6 +15,7 @@ export const DASHBOARD = Object.freeze({
 // Entités du journal d'audit (noms des tables, tels qu'écrits par les modules).
 export const AUDIT_ENTITIES = Object.freeze([
   "admins",
+  "admin_sessions",
   "events",
   "news",
   "daily_messages",
@@ -29,7 +30,10 @@ export const AUDIT_ENTITIES = Object.freeze([
 ]);
 
 // Valeurs de l'enum AuditAction (schéma Prisma).
-export const AUDIT_ACTIONS = Object.freeze(["CREATE", "UPDATE", "DELETE", "RESTORE", "LOGIN", "UPLOAD_FILE", "DELETE_FILE", "STATUS_CHANGE"]);
+export const AUDIT_ACTIONS = Object.freeze([
+  "CREATE", "UPDATE", "DELETE", "RESTORE", "LOGIN", "UPLOAD_FILE", "DELETE_FILE", "STATUS_CHANGE",
+  "LOGOUT", "PASSWORD_CHANGE", "SESSION_REVOKE", "TOKEN_REUSE", // Sprint 11 (docs/AUTH.md §5)
+]);
 
-// Entité réservée au Super Admin (gestion des administrateurs, charte §4).
-export const SUPER_ADMIN_ONLY_ENTITY = "admins";
+// Entités réservées au Super Admin (gestion des administrateurs, charte §4, et leurs sessions).
+export const SUPER_ADMIN_ONLY_ENTITIES = Object.freeze(["admins", "admin_sessions"]);
