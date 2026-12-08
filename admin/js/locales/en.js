@@ -161,7 +161,16 @@ export default {
     disableTitle: "Disable this account?", disableText: "{name} will be signed out everywhere and will not be able to sign in.",
     follows: "Follows the church", joined: "Joined", requestedAt: "Request", all: "All",
   },
+  comments: {
+    title: "Comments", lead: "Comments left by members under the website's posts. A hidden comment is no longer shown on the website.",
+    counts: { visible: "Visible", hidden: "Hidden", last24h: "Last 24 h" },
+    search: "Search comments", filter: "Comment state", none: "No comments yet.",
+    hide: "Hide", show: "Show again", hiddenDone: "Comment hidden.", shown: "Comment shown again.", deleted: "Comment deleted.",
+    deleteTitle: "Delete this comment?", deleteText: "{name}'s comment will be permanently deleted.", removedTarget: "Removed post",
+  },
   codes: {
+    commentStatus: { VISIBLE: "Visible", HIDDEN: "Hidden" },
+    socialTarget: { NEWS: "News", SERMON: "Sermon", DAILY_MESSAGE: "Daily message", EVENT: "Event", ALBUM: "Album", PHOTO: "Photo" },
     membership: { NONE: "Community", REQUESTED: "Pending request", MEMBER: "Church member" },
     state: {
       DRAFT: "Draft", SCHEDULED: "Scheduled", PUBLISHED: "Published", ENDED: "Ended", CANCELLED: "Cancelled", ARCHIVED: "Archived", DELETED: "Deleted",
@@ -185,6 +194,7 @@ export default {
       admins: "administrators", admin_sessions: "sessions", events: "events", news: "news", daily_messages: "daily messages",
       gallery_albums: "albums", gallery_items: "media", people: "people", sermons: "sermons", sermon_series: "series",
       sermon_documents: "documents", notifications: "notifications", storage_files: "files",
+      members: "members", comments: "comments",
     },
     logEvent: { CREATED: "Created", SCHEDULED: "Scheduled", RESCHEDULED: "Rescheduled", SENDING: "Sending", SENT: "Sent", RETRY: "Retry planned", FAILED: "Failed", CANCELLED: "Cancelled" },
   },

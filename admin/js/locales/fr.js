@@ -162,7 +162,16 @@ export default {
     disableTitle: "Désactiver ce compte ?", disableText: "{name} sera déconnecté partout et ne pourra plus se connecter.",
     follows: "Suit l'église", joined: "Inscription", requestedAt: "Demande", all: "Tous",
   },
+  comments: {
+    title: "Commentaires", lead: "Commentaires laissés par les membres sous les publications du site. Un commentaire masqué n'est plus visible sur le site.",
+    counts: { visible: "Visibles", hidden: "Masqués", last24h: "Dernières 24 h" },
+    search: "Rechercher dans les commentaires", filter: "État du commentaire", none: "Aucun commentaire pour l'instant.",
+    hide: "Masquer", show: "Réafficher", hiddenDone: "Commentaire masqué.", shown: "Commentaire réaffiché.", deleted: "Commentaire supprimé.",
+    deleteTitle: "Supprimer ce commentaire ?", deleteText: "Le commentaire de {name} sera supprimé définitivement.", removedTarget: "Publication retirée",
+  },
   codes: {
+    commentStatus: { VISIBLE: "Visible", HIDDEN: "Masqué" },
+    socialTarget: { NEWS: "Actualité", SERMON: "Prédication", DAILY_MESSAGE: "Message du jour", EVENT: "Événement", ALBUM: "Album", PHOTO: "Photo" },
     membership: { NONE: "Communauté", REQUESTED: "Demande en attente", MEMBER: "Membre de l'église" },
     state: {
       DRAFT: "Brouillon", SCHEDULED: "Programmé", PUBLISHED: "Publié", ENDED: "Terminé", CANCELLED: "Annulé", ARCHIVED: "Archivé", DELETED: "Supprimé",
@@ -186,6 +195,7 @@ export default {
       admins: "administrateurs", admin_sessions: "sessions", events: "événements", news: "actualités", daily_messages: "messages du jour",
       gallery_albums: "albums", gallery_items: "médias", people: "personnes", sermons: "prédications", sermon_series: "séries",
       sermon_documents: "documents", notifications: "notifications", storage_files: "fichiers",
+      members: "membres", comments: "commentaires",
     },
     logEvent: { CREATED: "Créée", SCHEDULED: "Planifiée", RESCHEDULED: "Replanifiée", SENDING: "Envoi en cours", SENT: "Envoyée", RETRY: "Nouvelle tentative prévue", FAILED: "Échec", CANCELLED: "Annulée" },
   },

@@ -18,6 +18,7 @@ import { renderAccount } from "./pages/account.js";
 import { renderAdminList, renderAdminEdit } from "./pages/admins.js";
 import { renderSettings } from "./pages/settings.js";
 import { renderMembers } from "./pages/members.js";
+import { renderComments } from "./pages/comments.js";
 import { formModal } from "./ui/modal.js";
 import { createForm } from "./ui/form.js";
 
@@ -32,6 +33,7 @@ configure({
     ...MODULES.map((m) => ({ path: `/${m.route}`, label: `modules.${m.key}.title`, icon: m.icon, permission: m.permission })),
     { path: "/admins", label: "modules.admins.title", icon: "shield", superAdmin: true },
     { path: "/members", label: "members.title", icon: "users", superAdmin: true },
+    { path: "/comments", label: "comments.title", icon: "chat", superAdmin: true },
     { path: "/settings", label: "settings.title", icon: "church", superAdmin: true },
     { path: "/account", label: "nav.account", icon: "user" },
   ],
@@ -77,6 +79,7 @@ route("/admins", (p, q) => renderAdminList(q), { superAdmin: true });
 route("/admins/:id", ({ id }) => renderAdminEdit(id), { superAdmin: true });
 route("/settings", () => renderSettings(), { superAdmin: true });
 route("/members", (p, q) => renderMembers(q), { superAdmin: true });
+route("/comments", (p, q) => renderComments(q), { superAdmin: true });
 
 for (const mod of MODULES) {
   route(`/${mod.route}`, (p, q) => renderList(mod, q, mod === notifications ? [testNotificationButton()] : []), { permission: mod.permission });

@@ -159,7 +159,7 @@ try {
     const body = await text();
     must(body.includes("Tableau de bord") && body.includes("À traiter") && body.includes("prochains jours") && body.includes("Activité récente"), "blocs du tableau de bord");
     must((await page.$$(".stat-card")).length === 7, "7 cartes (Super Admin)");
-    must((await page.$$(".nav__link")).length === 13, "menu complet : " + (await page.$$(".nav__link")).length);
+    must((await page.$$(".nav__link")).length === 14, "menu complet : " + (await page.$$(".nav__link")).length);
     must(await page.evaluate(() => !localStorage.getItem("evc.admin.refresh") && Boolean(sessionStorage.getItem("evc.admin.refresh"))), "jeton de rafraîchissement dans sessionStorage uniquement");
   });
 
@@ -479,6 +479,38 @@ try {
     must((await prismaRaw.member.findUnique({ where: { id: anne.id } })).isActive === false, "désactivé (base)");
     const audit = await prismaRaw.auditLog.count({ where: { entity: "members", entityId: { in: [paul.id, anne.id] } } });
     must(audit === 2, `décisions tracées (${audit})`);
+  });
+
+  await t("commentaires (Super Admin) : compteurs, commentaire masqué puis réaffiché, supprimé après confirmation, actions tracées", async () => {
+    const author = await prismaRaw.member.create({ data: { email: `${tag}-lea@site.test`, password: "x", firstName: "Léa", lastName: tag } });
+    const mk = (body) => prismaRaw.comment.create({ data: { memberId: author.id, targetType: "NEWS", targetId: newsId, body: `${body} ${tag}` } });
+    const first = await mk("Gloire à Dieu");
+    const second = await mk("Merci pour ce partage");
+    await go(`#/comments?q=${tag}`);
+    await page.waitForSelector(".stats .stat-card");
+    await page.waitForSelector(".comment-card");
+    must((await page.$$(".comment-card")).length === 2, "deux cartes");
+    must((await text()).includes("Léa " + tag), "auteur affiché");
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "commentaires.png"), fullPage: true });
+    await page.$eval(`.comment-card[data-id="${first.id}"] .member-card__actions button`, (b) => b.click());
+    await toastSeen("Commentaire masqué");
+    await idle();
+    must((await prismaRaw.comment.findUnique({ where: { id: first.id } })).status === "HIDDEN", "masqué (base)");
+    await click("Masqué", page, ".segmented");
+    await idle();
+    must((await page.$$(".comment-card")).length === 1 && (await page.$(".comment-card--hidden")), "filtre Masqués");
+    await page.$eval(`.comment-card[data-id="${first.id}"] .btn--primary`, (b) => b.click());
+    await toastSeen("Commentaire réaffiché");
+    must((await prismaRaw.comment.findUnique({ where: { id: first.id } })).status === "VISIBLE", "réaffiché (base)");
+    await click("Tous", page, ".segmented");
+    await idle();
+    await page.$$eval(`.comment-card[data-id="${second.id}"] .member-card__actions button`, (bs) => bs.at(-1).click());
+    await modalConfirm("Confirmer");
+    await toastSeen("Commentaire supprimé");
+    must(!(await prismaRaw.comment.findUnique({ where: { id: second.id } })), "supprimé (base)");
+    const audit = await prismaRaw.auditLog.count({ where: { entity: "comments", entityId: { in: [first.id, second.id] } } });
+    must(audit === 3, `actions tracées (${audit})`);
+    await prismaRaw.auditLog.deleteMany({ where: { entity: "comments", entityId: { in: [first.id, second.id] } } });
   });
 
   await t("mode sombre : bouton de la barre du haut, mémorisé après rechargement, retour au clair", async () => {
