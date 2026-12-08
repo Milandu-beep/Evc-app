@@ -20,7 +20,7 @@ export default {
     previous: "Page précédente", next: "Page suivante", pagination: "Pagination",
     empty: "Aucun élément pour le moment.", emptyFiltered: "Aucun résultat pour ces critères.", emptyTrash: "La corbeille est vide.",
   },
-  form: { showPassword: "Afficher le mot de passe", hidePassword: "Masquer le mot de passe",
+  form: { moreHelp: "Facultatif : à ouvrir seulement si besoin.", showPassword: "Afficher le mot de passe", hidePassword: "Masquer le mot de passe",
     content: "Contenu", contentHelp: "Le français est obligatoire, l'anglais facultatif.", languages: "Langues", optional: "facultatif", choose: "Choisir un fichier", remove: "Retirer", noFile: "Aucun fichier",
     preview: "Aperçu", fileReady: "Fichier prêt", uploading: "Envoi en cours…", uploaded: "Fichier envoyé.", tagsPlaceholder: "Ex. : baptême, jeunesse",
   },
@@ -37,6 +37,7 @@ export default {
     notFoundTitle: "Page introuvable", notFound: "Cette page n'existe pas ou a été déplacée.",
   },
   sections: {
+    more: "Plus d'options", sharing: "Diffusion",
     general: "Informations", schedule: "Date et horaires", media: "Médias", options: "Options", status: "État", history: "Historique",
     profile: "Titre et biographie", message: "Message", sending: "Envoi",
   },
@@ -62,6 +63,7 @@ export default {
     scheduleLabel: "Libellé", scheduleLabelEn: "Libellé (anglais)", activeShort: "Actif", phone: "Téléphone", profilePhoto: "Photo de profil", membership: "Adhésion",
   },
   help: {
+    optionalDescription: "Facultatif : un titre, une date et un lieu suffisent.",
     endsAt: "Facultatif : sans fin, l'événement se termine à 23 h 59 le jour même.", capacity: "Vide = places illimitées.",
     icon: "Nom d'icône en minuscules et tirets, ex. church.", excerpt: "Facultatif : à défaut, le début du texte est utilisé.",
     dailyDate: "Un seul message par jour. Il n'est visible qu'à partir de cette date.", lines: "Une référence par ligne.",
@@ -107,6 +109,10 @@ export default {
     platform: "Plateforme", storage: "Fichiers stockés", provider: "Notifications push", today: "Aujourd'hui", admins: "{active} actif(s) sur {total}",
     sentRecent: "{n} envoyée récemment ({days} j)|{n} envoyées récemment ({days} j)",
     recent: "{n} publication récente ({days} j)|{n} publications récentes ({days} j)", see: "Voir", system: "Automatique",
+    morning: "Bonjour, {name}", afternoon: "Bon après-midi, {name}", evening: "Bonsoir, {name}",
+    heroLead: "Que voulez-vous partager avec l'église aujourd'hui ?", quickTitle: "Actions rapides",
+    dailyReadyToday: "Message du jour prêt", dailyMissingToday: "Pas encore de message du jour : l'écrire",
+    quick: { event: "Événement", news: "Actualité", daily: "Message du jour", sermon: "Prédication", album: "Album photo", notification: "Notification" },
     dailyOk: "Message prêt", dailyMissing: "Pas de message", dailyCovered: "Un message du jour est publié ou programmé", nothing: "Rien de prévu.",
   },
   alerts: {
@@ -133,7 +139,9 @@ export default {
     identity: "Identité", identityHelp: "Nom, photo de profil (logo) et photo de couverture.", presentation: "Présentation", presentationHelp: "Textes de la page, en français et en anglais.",
     contact: "Coordonnées", contactHelp: "Affichées sur la page Église.", social: "Réseaux sociaux", socialHelp: "Liens complets, commençant par https://.",
     schedules: "Horaires des cultes", schedulesHelp: "Les horaires inactifs sont gardés mais masqués sur le site.", addSchedule: "Ajouter un horaire",
-    removeSchedule: "Retirer cet horaire", saved: "Page Église enregistrée.", viewSite: "Voir sur le site", noSchedule: "Aucun horaire.",
+    removeSchedule: "Retirer cet horaire", saved: "Page Église enregistrée.",
+    changeCover: "Modifier la couverture", changeLogo: "Modifier la photo de profil", enlargeCover: "Agrandir la photo de couverture", enlargeLogo: "Agrandir la photo de profil",
+    logoChanged: "Photo de profil mise à jour.", coverChanged: "Photo de couverture mise à jour.", category: "Église · Kinshasa", viewSite: "Voir sur le site", noSchedule: "Aucun horaire.",
   },
   admins: {
     allPermissions: "Toutes", permissionCount: "{n} module|{n} modules", openSessions: "Sessions ouvertes", setPassword: "Définir un mot de passe",

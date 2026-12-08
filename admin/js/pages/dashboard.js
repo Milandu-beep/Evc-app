@@ -8,8 +8,9 @@ import * as fmt from "../core/format.js";
 import * as session from "../core/session.js";
 import * as api from "../core/api.js";
 
-// Tableau de bord (docs/DASHBOARD.md) : cartes statistiques, alertes, agenda, activité récente. Lecture seule.
-// Les cartes et les liens suivent les permissions : un module non autorisé n'apparaît pas.
+// Tableau de bord (docs/DASHBOARD.md), pensé comme un fil plutôt qu'une grille de chiffres : bandeau d'accueil (jour,
+// message du jour), actions rapides en couleur, indicateurs en pastilles compactes, puis « À traiter », la semaine
+// en frise et l'activité de l'équipe. Les modules et les liens suivent les permissions.
 const CARDS = [
   { key: "events", permission: "EVENTS", icon: "calendar", route: "events", states: ["PUBLISHED", "SCHEDULED", "DRAFT"] },
   { key: "news", permission: "NEWS", icon: "news", route: "news", states: ["PUBLISHED", "SCHEDULED", "DRAFT"] },
@@ -22,17 +23,56 @@ const CARDS = [
 
 const ALERT_ROUTES = { DAILY_MESSAGES_MISSING: "daily-messages", NOTIFICATIONS_FAILED: "notifications?status=FAILED", NOTIFICATIONS_LATE: "notifications?status=SCHEDULED", NOTIFICATIONS_PROVIDER_DISABLED: "notifications" };
 
+// Indicateur en pastille : icône colorée, total, et ce qui bouge (publié récemment, brouillons).
 function statCard(card, data, recentDays) {
   const block = card.pick ? card.pick(data) : data;
   const by = block?.[card.by ?? "byState"] ?? {};
   const recent = data?.publishedRecently ?? data?.sentRecently;
   const trendKey = data?.sentRecently !== undefined ? "dashboard.sentRecent" : "dashboard.recent";
-  return h("a", { href: `#/${card.route}`, class: "stat-card" },
+  const waiting = card.states.filter((s) => s !== "PUBLISHED" && s !== "SENT" && by[s]).map((s) => `${fmt.number(by[s])} ${code("state", s).toLowerCase()}`).join(" · ");
+  return h("a", { href: `#/${card.route}`, class: `stat-card stat-card--${card.key}`, title: card.states.map((s) => `${code("state", s)} ${fmt.number(by[s])}`).join(" · ") },
     h("span", { class: "stat-card__icon", "aria-hidden": "true" }, icon(card.icon)),
-    h("span", { class: "stat-card__label" }, t(`modules.${card.key}.title`)),
-    h("strong", { class: "stat-card__value" }, fmt.number(block?.total)),
-    h("span", { class: "stat-card__detail" }, card.states.map((s) => h("span", {}, `${code("state", s)} ${fmt.number(by[s])}`))),
-    recent !== undefined ? h("span", { class: "stat-card__trend" }, t(trendKey, { count: recent, n: fmt.number(recent), days: recentDays })) : null);
+    h("span", { class: "stat-card__body" },
+      h("strong", { class: "stat-card__value" }, fmt.number(block?.total)),
+      h("span", { class: "stat-card__label" }, t(`modules.${card.key}.title`)),
+      recent ? h("span", { class: "stat-card__trend" }, icon("trendUp", { size: 14 }), t(trendKey, { count: recent, n: fmt.number(recent), days: recentDays }))
+        : waiting ? h("span", { class: "stat-card__detail" }, waiting) : null));
+}
+
+// Actions rapides : créer en un geste ce qu'on publie le plus souvent.
+const QUICK = [
+  { permission: "EVENTS", route: "events/new", icon: "calendar", label: "dashboard.quick.event", tone: "event" },
+  { permission: "NEWS", route: "news/new", icon: "news", label: "dashboard.quick.news", tone: "news" },
+  { permission: "DAILY_MESSAGES", route: "daily-messages/new", icon: "sun", label: "dashboard.quick.daily", tone: "daily" },
+  { permission: "SERMONS", route: "sermons/new", icon: "mic", label: "dashboard.quick.sermon", tone: "sermon" },
+  { permission: "GALLERY", route: "gallery/new", icon: "image", label: "dashboard.quick.album", tone: "album" },
+  { permission: "NOTIFICATIONS", route: "notifications/new", icon: "bell", label: "dashboard.quick.notification", tone: "notif" },
+];
+const quickActions = () => {
+  const items = QUICK.filter((q) => session.can(q.permission));
+  return items.length ? h("nav", { class: "quick", "aria-label": t("dashboard.quickTitle") }, items.map((q) =>
+    h("a", { href: `#/${q.route}`, class: `quick__item quick__item--${q.tone}` },
+      h("span", { class: "quick__icon", "aria-hidden": "true" }, icon(q.icon, { size: 22 }), h("span", { class: "quick__plus" }, icon("plus", { size: 12 }))),
+      h("span", {}, t(q.label))))) : null;
+};
+
+// Bandeau d'accueil : salutation selon l'heure, date du jour, état du message du jour.
+function hero(admin, data) {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: fmt.TIME_ZONE, hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  const greet = hour < 12 ? "dashboard.morning" : hour < 18 ? "dashboard.afternoon" : "dashboard.evening";
+  const today = (data.agenda?.dailyMessages ?? []).find((d) => d.date === data.today);
+  const daily = today
+    ? (today.covered
+      ? h("span", { class: "hero__pill hero__pill--ok" }, icon("check", { size: 16 }), t("dashboard.dailyReadyToday"))
+      : h("a", { href: session.can("DAILY_MESSAGES") ? "#/daily-messages/new" : "#/", class: "hero__pill hero__pill--warn" }, icon("sun", { size: 16 }), t("dashboard.dailyMissingToday")))
+    : null;
+  return h("section", { class: "hero" },
+    h("div", { class: "hero__text" },
+      h("p", { class: "hero__date" }, fmt.day(data.today, { dateStyle: "full" })),
+      h("h2", { class: "hero__title" }, t(greet, { name: admin?.firstName ?? "" })),
+      h("p", { class: "hero__lead" }, t("dashboard.heroLead"))),
+    daily,
+    h("span", { class: "hero__glow", "aria-hidden": "true" }));
 }
 
 function alertsBlock(alerts) {
@@ -84,16 +124,18 @@ function activityBlock(items) {
 export async function renderDashboard() {
   const admin = session.admin();
   const host = h("div", { class: "dashboard" }, spinner());
-  page({ title: t("dashboard.title"), content: h("div", {}, h("p", { class: "page__lead" }, t("dashboard.welcome", { name: admin?.firstName ?? "" })), host) });
+  page({ title: t("dashboard.title"), content: host });
   try {
     const [data, activity] = await Promise.all([api.get("/admin/dashboard", { days: 7 }), api.list("/admin/dashboard/activity", { limit: 8 })]);
     const cards = CARDS.filter((c) => session.can(c.permission) && data.summary[c.key]);
     mount(host,
+      hero(admin, data),
+      quickActions(),
       h("section", { class: "stats", "aria-label": t("dashboard.stats") }, cards.map((c) => statCard(c, data.summary[c.key], data.summary.recentDays))),
       h("div", { class: "dashboard__grid" },
-        h("section", { class: "card" }, h("h2", { class: "card__title" }, icon("alert", { size: 18 }), t("dashboard.alerts")), alertsBlock(data.alerts ?? [])),
-        h("section", { class: "card" }, h("h2", { class: "card__title" }, icon("calendar", { size: 18 }), t("dashboard.agenda", { days: data.agenda?.days ?? 7 })), agendaBlock(data.agenda ?? {})),
-        h("section", { class: "card" }, h("h2", { class: "card__title" }, icon("clock", { size: 18 }), t("dashboard.activity")), activityBlock(activity.items)),
+        h("section", { class: "card dash-card dash-card--alerts" }, h("h2", { class: "card__title" }, icon("alert", { size: 18 }), t("dashboard.alerts")), alertsBlock(data.alerts ?? [])),
+        h("section", { class: "card dash-card dash-card--agenda" }, h("h2", { class: "card__title" }, icon("calendar", { size: 18 }), t("dashboard.agenda", { days: data.agenda?.days ?? 7 })), agendaBlock(data.agenda ?? {})),
+        h("section", { class: "card dash-card" }, h("h2", { class: "card__title" }, icon("clock", { size: 18 }), t("dashboard.activity")), activityBlock(activity.items)),
         h("section", { class: "card" }, h("h2", { class: "card__title" }, icon("monitor", { size: 18 }), t("dashboard.platform")),
           h("dl", { class: "meta" },
             data.summary.storage ? [h("dt", {}, t("dashboard.storage")), h("dd", {}, `${fmt.number(data.summary.storage.files)} · ${fmt.bytes(data.summary.storage.bytes)}`)] : null,

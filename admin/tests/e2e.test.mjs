@@ -314,6 +314,7 @@ try {
     await page.waitForFunction((id) => [...document.querySelectorAll("[name=preacherId] option")].some((o) => o.value === id), {}, person.id);
     await page.select("[name=preacherId]", person.id);
     await type("[name=youtubeUrl]", "https://youtu.be/dQw4w9WgXcQ");
+    await page.$eval("details.form__section--more", (d) => (d.open = true)); // série et tags : dans « Plus d'options »
     await type("[name=tags]", "Foi, Espérance");
     await saveForm();
     await page.waitForFunction(() => /#\/sermons\/[0-9a-f-]{36}$/.test(location.hash));
