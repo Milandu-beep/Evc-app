@@ -775,3 +775,9 @@ horaires, logo, couverture). Contrat complet : **`CHURCH.md`**.
 Comptes créés par les visiteurs (« Rejoindre la communauté Vie Céleste » / « Devenir membre de l'église ») : `/members/register`,
 `/members/login`, `/members/refresh`, `/members/logout`, `/members/me` (GET, PATCH, DELETE), `/members/me/password` ; administration
 par le Super Admin : `/admin/members`, `/admin/members/counts`, `PATCH /admin/members/:id`. Contrat complet : **`MEMBERS.md`**.
+
+## Interactions sociales
+
+« J'aime », commentaires et partages sur les publications et les photos : `/social/summary`, `/social/likes/:type/:id` (PUT,
+DELETE), `/social/shares/:type/:id`, `/social/comments/:type/:id` (GET, POST), `DELETE /social/comments/:id` ; modération par le
+Super Admin : `/admin/comments`, `/admin/comments/counts`, `PATCH` et `DELETE /admin/comments/:id`. Contrat complet : **`SOCIAL.md`**.

@@ -69,6 +69,7 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
 | `#/notifications` | Liste, création, planification, envoi, annulation, relance, historique, notification de test | `NOTIFICATIONS` |
 | `#/admins` | Administrateurs : création et fiche complètes (nom, email, téléphone, photo), rôle, permissions, activation, mot de passe, sessions, corbeille | Super Admin |
 | `#/members` | Membres du site : compteurs, recherche, filtre par statut, une carte par personne (accepter ou refuser une demande d'adhésion, retirer l'adhésion, désactiver) (`docs/MEMBERS.md`) | Super Admin |
+| `#/comments` | Commentaires du site : compteurs, recherche, filtre Visible / Masqué, une carte par commentaire (masquer, réafficher, supprimer, lien vers la publication) (`docs/SOCIAL.md`) | Super Admin |
 | `#/settings` | Page Église : identité (nom, logo, couverture), présentation FR / EN, coordonnées, réseaux sociaux, horaires des cultes (`docs/CHURCH.md`) ; lien « Voir sur le site » | Super Admin |
 | `#/account` | Mon compte : informations personnelles (nom, téléphone, email, photo), rôle et accès, sessions ouvertes, changement de mot de passe, déconnexion de partout | tous |
 
@@ -101,6 +102,6 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
 Chrome sans interface : connexion, rafraîchissement automatique après expiration, tableau de bord, cycle complet d'un contenu
 (création, traduction, publication, archivage, corbeille, restauration), envoi d'image, médias de la galerie, notifications,
 administrateurs et permissions (menus masqués, 403), compte, langue, et affichage sur mobile, tablette et ordinateur (aucun
-débordement horizontal). Page Église et mode sombre sont aussi vérifiés. Variables : `CHROME_PATH` si Chrome n'est pas trouvé automatiquement ; `SHOTS=<dossier>`
+débordement horizontal). Page Église, membres du site, modération des commentaires et mode sombre sont aussi vérifiés. Variables : `CHROME_PATH` si Chrome n'est pas trouvé automatiquement ; `SHOTS=<dossier>`
 pour garder des captures. Comme les tests du serveur, ils
 utilisent la base de `server/.env`, refusent `NODE_ENV=production` et suppriment ce qu'ils créent.
