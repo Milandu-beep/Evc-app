@@ -82,7 +82,7 @@ export async function fromDailyMessage({ dailyMessageId, sendNotification }, now
       // Textes de notification choisis par l'administrateur, à défaut le titre et le verset
       title: truncate(t.notificationTitle || LABELS.dailyMessage[lang], NOTIFICATION.TITLE_MAX),
       message: truncate(t.notificationBody || join(t.title, t.verseReference)),
-      url: `/daily-messages/${date}`,
+      url: `/messages/${date}`,
     })),
   };
 }

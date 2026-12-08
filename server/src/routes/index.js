@@ -20,6 +20,7 @@ import { API_VERSION } from "../config/constants.js";
 import { publicChurch, adminChurch } from "./church.routes.js";
 import { publicMembers, adminMembers } from "./members.routes.js";
 import { publicSocial, adminComments } from "./social.routes.js";
+import { publicPush, adminPush } from "./push.routes.js";
 
 const router = Router();
 
@@ -53,6 +54,8 @@ router.use("/admin/church", adminChurch);
 router.use("/members", publicMembers);
 router.use("/admin/members", adminMembers);
 router.use("/social", publicSocial);
+router.use("/push", publicPush);
+router.use("/admin/push", adminPush);
 router.use("/admin/comments", adminComments);
 
 // Les routes métier seront montées ici, sprint par sprint.

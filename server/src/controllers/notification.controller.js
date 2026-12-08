@@ -49,7 +49,7 @@ export const restore = async (req, res) => sendSuccess(res, await service.restor
 export const provider = async (req, res) => sendSuccess(res, service.providerStatus());
 export const test = async (req, res) => sendCreated(res, await service.sendTest(data(req), req), "Notification de test envoyée");
 
-// --- Public : de quoi initialiser l'abonnement côté application (l'identifiant d'application OneSignal est public) ---
+// --- Public : de quoi initialiser l'abonnement côté application (clé publique VAPID, ou identifiant OneSignal : publics) ---
 export const publicConfig = async (req, res) => {
   const status = service.providerStatus();
   res.set("Cache-Control", "public, max-age=300");
@@ -57,6 +57,7 @@ export const publicConfig = async (req, res) => {
     enabled: status.enabled,
     provider: status.provider,
     ...(status.provider === "onesignal" && status.enabled && { appId: env.notifications.onesignal.appId }),
+    ...(status.publicKey && { publicKey: status.publicKey }),
     languages: Object.values(LANGUAGES),
     audiences: NOTIFICATION.AUDIENCES,
   });

@@ -277,8 +277,9 @@ model Admin {
   deletedAt   DateTime?
   updatedAt   DateTime     @updatedAt
 
-  photo    StorageFile?   @relation("AdminPhoto", fields: [photoId], references: [id], onDelete: SetNull)
-  sessions AdminSession[]
+  photo             StorageFile?       @relation("AdminPhoto", fields: [photoId], references: [id], onDelete: SetNull)
+  sessions          AdminSession[]
+  pushSubscriptions PushSubscription[]
 
   events           Event[]
   news             News[]
@@ -357,9 +358,10 @@ model Member {
   createdAt             DateTime         @default(now())
   updatedAt             DateTime         @updatedAt
 
-  sessions  MemberSession[]
-  reactions Reaction[]
-  comments  Comment[]
+  sessions          MemberSession[]
+  reactions         Reaction[]
+  comments          Comment[]
+  pushSubscriptions PushSubscription[]
 
   @@index([membership])
   @@index([createdAt])
@@ -436,6 +438,40 @@ model Comment {
 }
 
 // Partages : un compteur par cible (bouton Partager du site, visiteurs compris).
+// Notifications push du navigateur (Web Push, docs/NOTIFICATIONS.md) : un appareil abonné par ligne. Lié à un membre ou à un
+// administrateur connecté au moment de l'abonnement (audiences MEMBERS, ADMINS), sinon visiteur.
+model PushSubscription {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  endpoint           String    @unique
+  p256dh             String
+  auth               String
+  language           Language  @default(fr)
+  memberId           String?   @db.Uuid
+  adminId            String?   @db.Uuid
+  lastNotificationId String?   @db.Uuid // dernière notification reçue : une reprise après arrêt ne la renvoie pas
+  lastSuccessAt      DateTime?
+  failures           Int       @default(0)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  member Member? @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  admin  Admin?  @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([adminId])
+  @@map("push_subscriptions")
+}
+
+// Clés VAPID du serveur, créées au premier démarrage si VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY ne sont pas fournies.
+model PushKey {
+  id         Int      @id @default(1)
+  publicKey  String
+  privateKey String
+  createdAt  DateTime @default(now())
+
+  @@map("push_keys")
+}
+
 model ShareCount {
   targetType SocialTarget
   targetId   String       @db.Uuid

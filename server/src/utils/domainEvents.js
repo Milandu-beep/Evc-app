@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import logger from "./logger.js";
 
-// Bus d'événements métier interne. Les modules qui réagissent (notifications OneSignal au
+// Bus d'événements métier interne. Les modules qui réagissent (notifications push au
 // Sprint dédié, par exemple) s'y abonnent sans que le module émetteur les connaisse.
 // Un abonné qui plante ne doit jamais faire échouer l'opération qui a émis l'événement.
 //

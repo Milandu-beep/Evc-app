@@ -57,20 +57,20 @@ const ctx = { events: [], news: [], daily: [], sermons: [], people: [] };
 const audioFile = await prismaRaw.storageFile.create({ data: { provider: "CLOUDINARY", status: "READY", publicId: "EVC-dev/test-notif/" + randomBytes(6).toString("hex"), resourceType: "VIDEO", url: "http://x", secureUrl: "https://x", folder: "sermons/audio", originalFilename: `ntf-${tag}.mp3`, mimeType: "audio/mpeg", bytes: 1, duration: 60, checksum: randomBytes(32).toString("hex") } });
 
 // =====================================================================================================
-// 1. Sans fournisseur actif (état par défaut : aucune clé OneSignal)
+// 1. Sans fournisseur actif (Web Push par défaut, clés chargées seulement au démarrage du serveur)
 // =====================================================================================================
-await t("par défaut : fournisseur désactivé — notifications planifiées mais jamais envoyées ; test refusé (503) ; configuration publique sans identifiant", async () => {
-  must(initialProvider.name === "none" && initialProvider.enabled === false, `fournisseur par défaut : ${initialProvider.name}`);
+await t("par défaut : Web Push sans clés chargées (serveur non démarré) — fournisseur désactivé — notifications planifiées mais jamais envoyées ; test refusé (503) ; configuration publique sans identifiant", async () => {
+  must(initialProvider.name === "webpush" && initialProvider.enabled === false, `fournisseur par défaut : ${initialProvider.name}`);
   must(new NoneProvider().enabled === false && new OneSignalProvider({}).enabled === false, "providers désactivés sans clés");
-  const st = await api("GET", `${N}/provider`); must(st.s === 200 && st.b.data.enabled === false && st.b.data.provider === "none" && !JSON.stringify(st.b).includes("apiKey"), JSON.stringify(st.b));
+  const st = await api("GET", `${N}/provider`); must(st.s === 200 && st.b.data.enabled === false && st.b.data.provider === "webpush" && !JSON.stringify(st.b).includes("apiKey"), JSON.stringify(st.b));
   const n = await mk(); await api("POST", `${N}/${n.id}/send`);
   const r = await dispatchDue();
   must(r.enabled === false && r.claimed === 0, "rien n'est réservé : " + JSON.stringify(r));
   const after = await raw(n.id); must(after.status === "SCHEDULED" && after.attempts === 0, "reste planifiée : " + after.status);
-  const test = await api("POST", `${N}/test`, {}); must(test.s === 503 && test.b.message.includes("ONESIGNAL"), "test : " + test.s);
+  const test = await api("POST", `${N}/test`, {}); must(test.s === 503 && test.b.message.includes("NOTIFICATIONS_PROVIDER"), "test : " + test.s);
   must((await prismaRaw.notification.count({ where: { type: "TEST" } })) === 0, "aucune ligne de test créée");
   const cfg = await api("GET", "/notifications/config", null, { auth: false });
-  must(cfg.s === 200 && cfg.b.data.enabled === false && !("appId" in cfg.b.data) && cfg.b.data.languages.join() === "fr,en" && cfg.b.data.audiences.join() === "ALL,ADMINS,MEMBERS,VISITORS", JSON.stringify(cfg.b));
+  must(cfg.s === 200 && cfg.b.data.enabled === false && !("appId" in cfg.b.data) && !("publicKey" in cfg.b.data) && cfg.b.data.languages.join() === "fr,en" && cfg.b.data.audiences.join() === "ALL,ADMINS,MEMBERS,VISITORS", JSON.stringify(cfg.b));
   await api("POST", `${N}/${n.id}/cancel`);
 });
 
@@ -86,6 +86,8 @@ await t("configuration : variables d'environnement — onesignal sans clés refu
   must(run({ NOTIFICATIONS_PROVIDER: "nimporte" }).includes("invalide"), "fournisseur inconnu");
   must(run({ DAILY_MESSAGE_NOTIFY_TIME: "25:99" }).includes("DAILY_MESSAGE_NOTIFY_TIME"), "heure invalide");
   must(run({ NOTIFICATIONS_PROVIDER: "onesignal", ONESIGNAL_APP_ID: "app", ONESIGNAL_API_KEY: "key" }) === "ok", "onesignal avec clés");
+  must(run({ VAPID_PUBLIC_KEY: "pub", VAPID_PRIVATE_KEY: "" }).includes("VAPID_PUBLIC_KEY"), "clés VAPID incomplètes");
+  must(run({ VAPID_SUBJECT: "eglise@exemple.org" }).includes("VAPID_SUBJECT"), "sujet VAPID sans mailto:");
 });
 await t("sécurité : 401 sans token (toutes les routes d'administration) ; configuration publique libre", async () => {
   for (const [m, p] of [["GET", N], ["POST", N], ["GET", `${N}/provider`], ["POST", `${N}/test`], ["GET", `${N}/00000000-0000-4000-8000-000000000000`], ["POST", `${N}/00000000-0000-4000-8000-000000000000/send`]]) must((await api(m, p, m === "POST" ? {} : null, { auth: false })).s === 401, `${m} ${p}`);
@@ -304,7 +306,7 @@ await t("MESSAGE DU JOUR : envoyé le jour du message à l'heure configurée ; t
   const n = await byKey(`daily-message.published:${future.id}`); must(n && n.type === "DAILY_MESSAGE" && n.dailyMessageId === future.id, "créée");
   must(+n.scheduledAt === +localDateTimeToUtc(day(4), TIME, "Africa/Kinshasa"), `envoi le jour du message à ${TIME} (heure de Kinshasa) : ${n.scheduledAt.toISOString()}`);
   const fr = n.translations.find((x) => x.language === "fr"), en = n.translations.find((x) => x.language === "en");
-  must(fr.title === "Parole du jour" && fr.message === "Une parole pour vous" && fr.url === `/daily-messages/${day(4)}` && en.title === "Word of the day" && en.message.includes("Word"), "textes choisis : " + JSON.stringify([fr, en]));
+  must(fr.title === "Parole du jour" && fr.message === "Une parole pour vous" && fr.url === `/messages/${day(4)}` && en.title === "Word of the day" && en.message.includes("Word"), "textes choisis : " + JSON.stringify([fr, en]));
   must((await dispatchDue()).claimed === 0, "pas envoyée avant son jour");
   const fallbackText = await mkDaily(day(5), { verseReference: "Psaume 23:1" });
   const fb = (await byKey(`daily-message.published:${fallbackText.id}`)).translations.find((x) => x.language === "fr"); must(fb.title === "Message du jour" && fb.message === `ntf-${tag} Parole ${day(5)} · Psaume 23:1`, "textes par défaut : " + JSON.stringify(fb));
