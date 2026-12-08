@@ -68,6 +68,7 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
 | `#/events`, `#/news`, `#/daily-messages`, `#/sermons`, `#/sermon-series`, `#/people`, `#/gallery` | Liste ; `/new` création ; `/:id` fiche | permission du module |
 | `#/notifications` | Liste, création, planification, envoi, annulation, relance, historique, notification de test | `NOTIFICATIONS` |
 | `#/admins` | Administrateurs : création et fiche complètes (nom, email, téléphone, photo), rôle, permissions, activation, mot de passe, sessions, corbeille | Super Admin |
+| `#/settings` | Page Église : identité (nom, logo, couverture), présentation FR / EN, coordonnées, réseaux sociaux, horaires des cultes (`docs/CHURCH.md`) ; lien « Voir sur le site » | Super Admin |
 | `#/account` | Mon compte : informations personnelles (nom, téléphone, email, photo), rôle et accès, sessions ouvertes, changement de mot de passe, déconnexion de partout | tous |
 
 ## 5. Interface
@@ -80,6 +81,11 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
   avec piège du focus et fermeture par Échap, contraste AA (blanc sur bleu #2F5DA8 : 6,6:1), textes alternatifs.
 - **Couleurs** : celles du logo (`BRAND_GUIDE.md` §5) : thème clair, bleu principal, bleu ciel en dégradé, rouge en accent (bandeau
   sous la barre du haut, badge « mis en avant »). Variables dans `css/admin.css` (`--blue`, `--sky`, `--red`, `--primary`).
+- **Mode clair / sombre** : bouton lune / soleil dans la barre du haut ; sans choix, l'interface suit le réglage de l'appareil ; choix
+  mémorisé (`evc.admin.theme`), thème posé avant l'affichage (`js/theme-init.js`). Couleurs du thème sombre en variables
+  (`:root[data-theme="dark"]`), bleu principal éclairci pour garder le contraste.
+- **Panneaux** : les fiches sont découpées en panneaux (icône, titre, aide) au lieu d'un long formulaire : `createForm({ layout:
+  "panels" })` dans `js/ui/form.js`.
 - **Avatar** : photo de profil de l'administrateur (barre du haut, liste des administrateurs), à défaut ses initiales.
 - **Toasts** : ils restent en haut à
   droite, sous la barre du haut, et laissent passer les clics (seul leur bouton de fermeture réagit) pour ne jamais bloquer le bouton
@@ -94,5 +100,6 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
 Chrome sans interface : connexion, rafraîchissement automatique après expiration, tableau de bord, cycle complet d'un contenu
 (création, traduction, publication, archivage, corbeille, restauration), envoi d'image, médias de la galerie, notifications,
 administrateurs et permissions (menus masqués, 403), compte, langue, et affichage sur mobile, tablette et ordinateur (aucun
-débordement horizontal). Variables : `CHROME_PATH` si Chrome n'est pas trouvé automatiquement. Comme les tests du serveur, ils
+débordement horizontal). Page Église et mode sombre sont aussi vérifiés. Variables : `CHROME_PATH` si Chrome n'est pas trouvé automatiquement ; `SHOTS=<dossier>`
+pour garder des captures. Comme les tests du serveur, ils
 utilisent la base de `server/.env`, refusent `NODE_ENV=production` et suppriment ce qu'ils créent.

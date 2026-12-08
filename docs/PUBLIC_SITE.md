@@ -23,6 +23,9 @@ de Kinshasa.
   `#29A8DF` en dégradé, rouge `#E31B23` en accent (fin bandeau, badges « Aujourd'hui » et « À la une »).
 - **Langues** : français et anglais (sélecteur dans l'en-tête, choix mémorisé). Les contenus sont demandés dans la langue choisie ;
   l'API se replie sur le français quand la traduction manque.
+- **Mode clair / sombre** : bouton lune / soleil dans l'en-tête. Sans choix, le site suit le réglage du téléphone ; le choix est
+  mémorisé (`evc.site.theme`). Le thème est posé avant l'affichage (`js/theme-init.js`) pour éviter tout flash ; couleurs en
+  variables CSS (`:root[data-theme="dark"]`).
 - **Sécurité** : le texte venant de l'API n'est jamais interprété comme du HTML (construction du DOM nœud par nœud) ; politique de
   sécurité du contenu stricte (`vercel.json`) ; aucun jeton, aucun compte.
 
@@ -36,7 +39,10 @@ de Kinshasa.
 | `#/sermons` · `#/sermons/:slug` | Prédications ; détail avec lecteur audio, vidéo ou YouTube, documents | `/sermons`, `/sermons/:slug` (+ compteurs `views`, `plays`, `downloads`) |
 | `#/gallery` · `#/gallery/:slug` | Albums ; photos et vidéos d'un album, agrandissement au toucher | `/gallery/albums`, `/gallery/albums/:slug` |
 | `#/messages` · `#/messages/:date` | Archive des messages du jour ; un message | `/daily-messages`, `/daily-messages/:date` |
-| `#/church` | Église : à propos, mission, horaires, adresse, contact, réseaux sociaux (charte §2, §11, §12) | — |
+| `#/church` · `?tab=about` · `?tab=photos` | Page Église façon page Facebook : couverture et logo agrandissables (visionneuse avec partage), boutons Partager / Itinéraire / Écrire (WhatsApp), onglets Publications (présentation + fil), À propos (mission, horaires, adresse, contact, réseaux) et Photos | `/church`, fil, `/gallery/items?type=PHOTO` |
+
+Tout ce qu'affiche la page Église (nom, logo, couverture, présentation, coordonnées, réseaux sociaux, horaires) se règle dans
+l'administration, page « Page Église » (Super Admin) : voir `docs/CHURCH.md`. Un réseau sans lien n'est pas affiché.
 
 Le **fil** fusionne les sources par date de publication. Chaque « Voir plus » demande la page suivante de chaque source encore
 ouverte, puis réordonne l'ensemble : l'ordre reste chronologique sans route dédiée côté serveur.
@@ -46,13 +52,14 @@ ouverte, puis réordonne l'ensemble : l'ordre reste chronologique sans route dé
 ```
 client/
   index.html        coquille, politique de sécurité du contenu
-  config.js         adresse de l'API (locale ou Railway) et liens des réseaux sociaux : seul fichier de déploiement
+  config.js         adresse de l'API (locale ou Railway) : seul fichier de déploiement
   vercel.json       en-têtes de sécurité (Vercel)
   assets/           logo et icône
   css/site.css      jetons de couleur, mise en page mobile d'abord
   js/app.js         routes et coquille (en-tête, onglets)
   js/core/          api (lecture publique), i18n, routeur par fragment, formats de date (Kinshasa)
-  js/ui/            construction du DOM, icônes, cartes, toasts, partage
+  js/theme-init.js  thème clair / sombre posé avant l'affichage
+  js/ui/            construction du DOM, icônes, cartes, toasts, partage, visionneuse photo
   js/pages/         un module par écran
   js/locales/       fr.js, en.js
   tests/            i18n et parcours de bout en bout dans Chrome sur la vraie API
@@ -80,5 +87,7 @@ En ligne depuis le 2026-12-08 : projet Vercel `evc-site`, branche `feature/sprin
 ## 6. Plus tard
 
 - **PWA (Sprint 14)** : manifeste, icônes, service worker (fil et pages consultés disponibles hors connexion), notifications.
-- **Interactions sociales** (évolution, charte §16) : « j'aime », commentaires et compteurs de partages sous chaque carte, avec un
-  rôle Membre. La ligne d'actions des cartes est prévue pour les accueillir.
+- **Comptes Membres (Sprint 15)** : « Rejoindre la communauté Vie Céleste » / « Devenir membre », suivre l'église, recevoir les
+  nouvelles.
+- **Interactions sociales (Sprint 16)** : « j'aime », commentaires et compteurs de partages sous chaque carte et chaque photo, pour
+  les membres connectés. La ligne d'actions des cartes et la barre de la visionneuse sont prévues pour les accueillir.

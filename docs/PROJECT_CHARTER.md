@@ -1,7 +1,7 @@
 # EVC APP - PROJECT CHARTER
-Version : 1.14
+Version : 1.15
 Statut : Validé
-Historique : 1.1 (2026-11-20) — roadmap révisée (Sprints 2.5 et 3 à 12) ; 1.2 (2026-11-20) — stockage : Cloudinary (images) + Supabase Storage (PDF, audio), Cloudflare R2 en évolution possible ; 1.3 (2026-11-20) — vidéos hébergées (MP4/WebM) via Cloudinary en plus des liens YouTube ; 1.4 (2026-11-20) — Cloudinary pour tous les fichiers (images, vidéos, PDF, audio), Supabase Storage abandonné ; 1.5 (2026-11-20) — roadmap : Événements en Sprint 4, authentification avancée en Sprint 5 ; 1.6 (2026-11-20) — roadmap en 15 étapes (Actualités, Messages du jour, Galerie, Prédications avant les notifications et le tableau de bord) ; 1.7 (2026-11-20) — Actualités (5) et Messages du jour (6) réalisés ; 1.8 (2026-11-20) — Galerie (7) réalisée ; 1.9 (2026-11-20) — Prédications (8) réalisées, avec la table générique People ; 1.10 (2026-11-20) — Notifications (9) : architecture découplée (NotificationService, FakeProvider, OneSignalProvider désactivé sans clés) ; 1.11 (2026-11-24) — Tableau de bord (10) : API en lecture seule (indicateurs, alertes, agenda, activité), voir docs/DASHBOARD.md ; 1.12 (2026-12-07) — Authentification avancée (11) : sessions, jeton de rafraîchissement à rotation, permissions par module, gestion des administrateurs, voir docs/AUTH.md ; 1.13 (2026-12-08) — Frontend administrateur (12) : interface HTML/CSS/JS sans framework dans admin/, voir docs/ADMIN_FRONTEND.md ; 1.14 (2026-12-08) — couleurs du logo (bleu, blanc, touche de rouge) pour l'administration et le site, profil personnel pour tous les administrateurs, rôles documentés (docs/ROLES.md), site public au style léger « Facebook Lite », interactions sociales en évolution
+Historique : 1.1 (2026-11-20) — roadmap révisée (Sprints 2.5 et 3 à 12) ; 1.2 (2026-11-20) — stockage : Cloudinary (images) + Supabase Storage (PDF, audio), Cloudflare R2 en évolution possible ; 1.3 (2026-11-20) — vidéos hébergées (MP4/WebM) via Cloudinary en plus des liens YouTube ; 1.4 (2026-11-20) — Cloudinary pour tous les fichiers (images, vidéos, PDF, audio), Supabase Storage abandonné ; 1.5 (2026-11-20) — roadmap : Événements en Sprint 4, authentification avancée en Sprint 5 ; 1.6 (2026-11-20) — roadmap en 15 étapes (Actualités, Messages du jour, Galerie, Prédications avant les notifications et le tableau de bord) ; 1.7 (2026-11-20) — Actualités (5) et Messages du jour (6) réalisés ; 1.8 (2026-11-20) — Galerie (7) réalisée ; 1.9 (2026-11-20) — Prédications (8) réalisées, avec la table générique People ; 1.10 (2026-11-20) — Notifications (9) : architecture découplée (NotificationService, FakeProvider, OneSignalProvider désactivé sans clés) ; 1.11 (2026-11-24) — Tableau de bord (10) : API en lecture seule (indicateurs, alertes, agenda, activité), voir docs/DASHBOARD.md ; 1.12 (2026-12-07) — Authentification avancée (11) : sessions, jeton de rafraîchissement à rotation, permissions par module, gestion des administrateurs, voir docs/AUTH.md ; 1.13 (2026-12-08) — Frontend administrateur (12) : interface HTML/CSS/JS sans framework dans admin/, voir docs/ADMIN_FRONTEND.md ; 1.14 (2026-12-08) — couleurs du logo (bleu, blanc, touche de rouge) pour l'administration et le site, profil personnel pour tous les administrateurs, rôles documentés (docs/ROLES.md), site public au style léger « Facebook Lite », interactions sociales en évolution ; 1.15 (2026-12-08) — site public (13) terminé : page Église façon page Facebook réglée depuis l'administration (docs/CHURCH.md), formulaires en panneaux, mode clair / sombre ; roadmap : comptes Membres (15) avant les interactions sociales (16), déploiement de production en 17
 Projet : Plateforme officielle de l'Église Vie Céleste (EVC)
 
 ---
@@ -308,12 +308,13 @@ Supabase
 10. Tableau de bord ✅ (API en lecture seule, voir docs/DASHBOARD.md ; 11 suites, 210 vérifications passées sur PostgreSQL 16 le 2026-12-07)
 11. Authentification avancée ✅ (sessions, jetons de rafraîchissement à rotation, permissions par module, gestion des administrateurs ; voir docs/AUTH.md)
 12. Frontend administrateur ✅ (admin/, HTML/CSS/JS sans compilation, FR/EN, responsive ; 18 parcours de bout en bout dans Chrome sur la vraie API ; voir docs/ADMIN_FRONTEND.md)
-13. Site public (fil d'actualités léger style « Facebook Lite », couleurs du logo) — en cours
-14. PWA
-15. Déploiement (Vercel, Railway ou VPS, Supabase, Cloudinary)
-16. Interactions sociales (évolution) : commentaires, « j'aime » et partages sur les publications, comptes Membres
+13. Site public ✅ (fil d'actualités léger style « Facebook Lite », page Église façon page Facebook réglée dans l'administration, mode clair / sombre ; voir docs/PUBLIC_SITE.md et docs/CHURCH.md)
+14. PWA (installation sur le téléphone, hors connexion, notifications)
+15. Comptes Membres : « Rejoindre la communauté Vie Céleste » / « Devenir membre », suivre l'église, recevoir les nouvelles
+16. Interactions sociales : « j'aime », commentaires et partages sur les publications et les photos (réservés aux membres connectés)
+17. Déploiement de production (Vercel, Railway ou VPS, Cloudinary, nom de domaine)
 
-Déploiement de test actif depuis le 2026-12-08 : API sur Railway (base Neon), administration sur Vercel.
+Déploiement de test actif depuis le 2026-12-08 : API sur Railway (base Neon), administration et site public sur Vercel.
 
 La médiathèque de la première version est répartie entre la Galerie (7) et les Prédications (8).
 
