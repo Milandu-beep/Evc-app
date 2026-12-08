@@ -1,0 +1,81 @@
+# Frontend administrateur (Sprint 12)
+
+Interface d'administration de l'EVC, dans `admin/`. Elle consomme l'API décrite dans `API.md`, `AUTH.md` et `DASHBOARD.md`.
+Charte : HTML5, CSS3, JavaScript ES6, **sans framework ni étape de compilation** (modules ES natifs). Thème sombre, accent or
+(`assets/branding/BRAND_GUIDE.md` §16, `UI_SYSTEM.md`).
+
+## 1. Lancer
+
+```
+cd server && npm run dev                     # API sur http://localhost:3000
+cd admin  && npm start                       # interface sur http://localhost:5500
+```
+
+`admin/config.js` contient l'adresse de l'API (`apiBaseUrl`). En local, l'origine `http://localhost:5500` doit figurer dans
+`CORS_ORIGIN` du serveur (c'est la valeur de `.env.example`). En production (Sprint 15), `config.js` est le seul fichier à adapter.
+
+## 2. Architecture
+
+```
+admin/
+  index.html            coquille unique (application monopage, navigation par #/chemin)
+  config.js             adresse de l'API
+  assets/               logos optimisés, icône
+  css/admin.css         jetons de la charte graphique + composants
+  js/app.js             démarrage, routes, garde des permissions
+  js/core/              api (client HTTP + rafraîchissement), session, routeur, i18n, formats
+  js/ui/                composants : DOM sûr, icônes, notifications (toasts), fenêtres, formulaires, tableaux, envoi de fichiers, mise en page
+  js/locales/           textes FR et EN
+  js/modules/           description déclarative de chaque module (champs, colonnes, filtres, transitions)
+  js/pages/             écrans : connexion, tableau de bord, liste et fiche génériques, médias de la galerie, notifications,
+                        administrateurs, compte
+  scripts/serve.mjs     petit serveur statique de développement (sans dépendance)
+  tests/                tests de bout en bout (Chrome sans interface, vraie API, vraie base)
+```
+
+**Un seul moteur pour tous les contenus** : liste (recherche, filtres, tri, pagination, corbeille), fiche (champs, traductions
+FR/EN, image, publication, programmation, archivage, suppression, restauration). Chaque module ne fait que se **décrire**
+(`js/modules/*.js`) : aucune logique dupliquée. Les écrans propres à un module (médias d'un album, documents et intervenants d'une
+prédication, historique d'une notification) s'ajoutent à la fiche générique.
+
+## 3. Sessions et sécurité
+
+- **Jeton d'accès en mémoire**, jamais écrit sur disque. **Jeton de rafraîchissement dans `sessionStorage`** (propre à l'onglet, effacé
+  à la fermeture) : chaque onglet a sa propre session, il n'y a donc jamais deux rafraîchissements concurrents du même jeton.
+- Sur un **401**, le client appelle **une seule fois** `/auth/refresh` (les requêtes simultanées attendent le même rafraîchissement),
+  puis rejoue la requête. Si le rafraîchissement échoue : retour à l'écran de connexion, avec un message.
+- **Aucune donnée de l'API n'est insérée en HTML** : tout le DOM est construit élément par élément (`textContent`), ce qui ferme la
+  porte aux injections (les textes des contenus sont du texte brut, cf. `API.md`).
+- `Content-Security-Policy` stricte (scripts du site uniquement, aucun script en ligne).
+- Les menus et les routes suivent les **permissions effectives** de `/auth/me` ; le serveur reste l'unique juge (un 403 est affiché
+  proprement).
+
+## 4. Écrans
+
+| Route | Écran | Accès |
+|---|---|---|
+| `#/login` | Connexion | public |
+| `#/` | Tableau de bord : indicateurs, alertes, agenda, activité récente | tous |
+| `#/events`, `#/news`, `#/daily-messages`, `#/sermons`, `#/sermon-series`, `#/people`, `#/gallery` | Liste ; `/new` création ; `/:id` fiche | permission du module |
+| `#/notifications` | Liste, création, planification, envoi, annulation, relance, historique, notification de test | `NOTIFICATIONS` |
+| `#/admins` | Administrateurs : création, rôle, permissions, activation, mot de passe, sessions, corbeille | Super Admin |
+| `#/account` | Mon compte : profil, sessions ouvertes, changement de mot de passe, déconnexion de partout | tous |
+
+## 5. Interface
+
+- **Langues** : français et anglais pour l'interface (sélecteur dans la barre du haut, choix mémorisé) ; les contenus se saisissent dans
+  les deux langues (onglets FR / EN, le français obligatoire). Les codes de l'API (états, alertes) sont traduits côté interface.
+- **Responsive, mobile d'abord** : barre latérale repliable (tiroir sous 960 px), tableaux qui deviennent des cartes sous 720 px,
+  formulaires sur une colonne.
+- **Accessibilité** : navigation au clavier, focus visible, libellés sur chaque champ, `aria-live` pour les messages, fenêtres modales
+  avec piège du focus et fermeture par Échap, contraste élevé (or sur noir), textes alternatifs.
+- Espacements limités à 8, 16, 24, 32, 48, 64 et 96 px ; rayons 8 / 12 / 16 / 20 px ; une seule ombre ; transitions de 200 ms.
+
+## 6. Tests
+
+`cd admin && npm test` démarre l'API (avec un faux fournisseur de stockage : aucun envoi chez Cloudinary) et l'interface, puis pilote
+Chrome sans interface : connexion, rafraîchissement automatique après expiration, tableau de bord, cycle complet d'un contenu
+(création, traduction, publication, archivage, corbeille, restauration), envoi d'image, médias de la galerie, notifications,
+administrateurs et permissions (menus masqués, 403), compte, langue, et affichage sur mobile, tablette et ordinateur (aucun
+débordement horizontal). Variables : `CHROME_PATH` si Chrome n'est pas trouvé automatiquement. Comme les tests du serveur, ils
+utilisent la base de `server/.env`, refusent `NODE_ENV=production` et suppriment ce qu'ils créent.
