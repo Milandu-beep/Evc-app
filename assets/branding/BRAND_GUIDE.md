@@ -73,17 +73,34 @@ Privilégier les espaces blancs.
 
 # 5. Palette de couleurs
 
+Couleurs du logo (décision du 8 décembre 2026, remplace l'or et le noir d'origine) : **bleu, blanc et une touche de rouge**.
+Le bleu domine, le blanc fait respirer, le rouge reste un accent (bandeau, mise en avant, notification), jamais une grande surface.
+
 ## Couleur principale
 
-Or
+Bleu royal (bleu du logo, assombri pour un texte blanc lisible : contraste 6,6:1)
 
-#D4AF37
+#2F5DA8
 
 ---
 
-## Couleur secondaire
+## Bleu ciel (dégradés, liens secondaires, halos)
 
-Noir
+#29A8DF
+
+---
+
+## Accent
+
+Rouge du logo
+
+#E31B23
+
+---
+
+## Texte
+
+Noir doux
 
 #111111
 
@@ -191,7 +208,7 @@ Même famille graphique.
 
 Primaire
 
-Fond or
+Fond bleu (#2F5DA8)
 
 Texte blanc
 
@@ -203,7 +220,7 @@ Texte blanc
 
 Outline
 
-Contour or
+Contour bleu
 
 Fond transparent
 
@@ -282,9 +299,9 @@ Grand écran.
 
 Icônes officielles.
 
-Splash screen noir.
+Splash screen blanc.
 
-Logo doré.
+Logo en couleurs (bleu, rouge).
 
 Nom :
 
@@ -294,9 +311,9 @@ Nom :
 
 # 16. Administration
 
-Thème sombre.
+Thème clair (fond gris-bleu très léger, cartes blanches).
 
-Accent doré.
+Bleu principal, fin bandeau bleu ciel → bleu → rouge sous la barre du haut.
 
 Dashboard moderne.
 

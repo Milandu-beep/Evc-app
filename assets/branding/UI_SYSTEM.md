@@ -76,7 +76,7 @@ Jamais d'ombres fortes.
 
 ## Primary
 
-Fond Or
+Fond Bleu (#2F5DA8)
 
 Texte Blanc
 
@@ -106,9 +106,9 @@ Texte Blanc
 
 Fond transparent
 
-Contour Or
+Contour Bleu
 
-Texte Or
+Texte Bleu
 
 ---
 

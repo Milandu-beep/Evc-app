@@ -130,7 +130,7 @@ export async function renderEdit(mod, id) {
     return h("aside", { class: "edit__side" },
       h("section", { class: "card status-card" },
         h("h2", { class: "card__title" }, t("sections.status")),
-        h("div", { class: "status-card__badges" }, item.deletedAt ? badge("DELETED", "state") : badge(item[mod.stateKey], "state"), item.isFeatured ? h("span", { class: "badge badge--gold" }, t("fields.isFeatured")) : null),
+        h("div", { class: "status-card__badges" }, item.deletedAt ? badge("DELETED", "state") : badge(item[mod.stateKey], "state"), item.isFeatured ? h("span", { class: "badge badge--accent" }, t("fields.isFeatured")) : null),
         summary.length ? h("dl", { class: "meta" }, summary.map(([k, v]) => [h("dt", {}, t(k)), h("dd", {}, v)])) : null,
         buttons.length || remove || restore ? h("div", { class: "status-card__actions" }, buttons, restore, remove) : null,
         !removable && !item.deletedAt && (mod.deletable ?? []).length ? h("p", { class: "field__help" }, t("help.deleteRule")) : null),

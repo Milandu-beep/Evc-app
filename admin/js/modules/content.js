@@ -13,7 +13,7 @@ export const titleOf = (item, field = "title") => item?.translations?.[getLang()
 
 const thumb = (image) => (image?.thumbnailUrl || image?.url ? h("img", { src: image.thumbnailUrl ?? image.url, alt: "", class: "thumb", loading: "lazy" }) : h("span", { class: "thumb thumb--empty", "aria-hidden": "true" }));
 const titleCell = (imageOf) => (item) => h("span", { class: "cell-title" }, thumb(imageOf(item)), h("span", {}, titleOf(item)));
-const flags = (item) => (item.isFeatured ? h("span", { class: "badge badge--gold" }, "★") : null);
+const flags = (item) => (item.isFeatured ? h("span", { class: "badge badge--accent" }, "★") : null);
 
 const PUBLISH_STATES = ["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"];
 const SIMPLE_STATES = ["DRAFT", "PUBLISHED", "ARCHIVED"];

@@ -5,10 +5,10 @@ import { code } from "../core/i18n.js";
 const TONES = {
   PUBLISHED: "success", SENT: "success", READY: "success", ACTIVE: "success",
   DRAFT: "neutral", INACTIVE: "neutral",
-  SCHEDULED: "info", SENDING: "info", UPCOMING: "info", CURRENT: "gold",
+  SCHEDULED: "info", SENDING: "info", UPCOMING: "info", CURRENT: "primary",
   ARCHIVED: "muted", ENDED: "muted", PAST: "muted", DELETED: "muted",
   CANCELLED: "warning", FAILED: "danger",
-  SUPER_ADMIN: "gold", ADMIN: "neutral",
+  SUPER_ADMIN: "primary", ADMIN: "neutral",
 };
 
 export const badge = (value, group = "status", tone = null) =>
