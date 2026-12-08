@@ -23,6 +23,13 @@ export default {
     photos: "Photos", sections: "Sections de la page", tabs: { posts: "Publications", about: "À propos", photos: "Photos" },
     enlarge: "Agrandir", coverAlt: "Photo de couverture de l'église", logoAlt: "Logo de l'église", category: "Église · Kinshasa",
   },
+  pwa: {
+    offline: "Hors connexion : vous voyez les pages déjà ouvertes.",
+    installTitle: "Installer l'application Vie Céleste",
+    installText: "Ouvrez l'église en un geste depuis l'écran d'accueil, même avec une petite connexion.",
+    install: "Installer", later: "Plus tard",
+    iosText: "Dans Safari, touchez Partager puis « Sur l'écran d'accueil ».",
+  },
   social: { facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok" },
   codes: {
     weekday: { MONDAY: "Lundi", TUESDAY: "Mardi", WEDNESDAY: "Mercredi", THURSDAY: "Jeudi", FRIDAY: "Vendredi", SATURDAY: "Samedi", SUNDAY: "Dimanche" },

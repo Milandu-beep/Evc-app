@@ -2,11 +2,12 @@
   "name": "evc-app-client",
   "version": "1.0.0",
   "private": true,
-  "description": "Site public EVC (HTML, CSS, JavaScript ES6, sans compilation), futur PWA",
+  "description": "Site public EVC (HTML, CSS, JavaScript ES6, sans compilation), installable (PWA)",
   "type": "module",
   "scripts": {
     "start": "node ../admin/scripts/serve.mjs 5600 .",
-    "test": "node tests/i18n.test.mjs && node tests/e2e.test.mjs",
+    "test": "node tests/i18n.test.mjs && node tests/pwa.test.mjs && node tests/e2e.test.mjs",
+    "test:pwa": "node tests/pwa.test.mjs",
     "test:i18n": "node tests/i18n.test.mjs",
     "test:e2e": "node tests/e2e.test.mjs"
   },

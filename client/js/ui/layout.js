@@ -3,6 +3,7 @@ import { icon } from "./icons.js";
 import { t, getLang, setLang, LANGUAGES } from "../core/i18n.js";
 import { navigate } from "../core/router.js";
 import { getTheme, toggleTheme } from "../core/theme.js";
+import { onConnectivity } from "../core/pwa.js";
 
 // Coquille du site, façon Facebook Lite (docs/PUBLIC_SITE.md §1) : en-tête bleu, barre d'onglets, contenu en cartes.
 const TABS = [
@@ -34,7 +35,10 @@ function build() {
     h("div", { class: "topbar__end" }, theme, lang));
   const tabs = h("nav", { class: "tabs", "aria-label": t("nav.main") });
   const main = h("main", { class: "main", id: "main", tabindex: "-1" });
-  const root = h("div", { class: "app" }, h("a", { href: "#main", class: "skip-link", onClick: (e) => { e.preventDefault(); main.focus(); } }, t("nav.skip")), header, tabs, main);
+  // Hors connexion : bandeau discret ; le service worker sert les pages déjà ouvertes (docs/PUBLIC_SITE.md §6).
+  const offline = h("p", { class: "offline-bar", role: "status", hidden: true }, icon("wifiOff", { size: 18 }), t("pwa.offline"));
+  onConnectivity((online) => (offline.hidden = online));
+  const root = h("div", { class: "app" }, h("a", { href: "#main", class: "skip-link", onClick: (e) => { e.preventDefault(); main.focus(); } }, t("nav.skip")), header, tabs, offline, main);
   return { root, tabs, main };
 }
 

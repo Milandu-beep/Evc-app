@@ -23,6 +23,13 @@ export default {
     photos: "Photos", sections: "Page sections", tabs: { posts: "Posts", about: "About", photos: "Photos" },
     enlarge: "Enlarge", coverAlt: "Church cover photo", logoAlt: "Church logo", category: "Church · Kinshasa",
   },
+  pwa: {
+    offline: "Offline: you are seeing pages you already opened.",
+    installTitle: "Install the Vie Céleste app",
+    installText: "Open the church in one tap from your home screen, even on a slow connection.",
+    install: "Install", later: "Not now",
+    iosText: "In Safari, tap Share then “Add to Home Screen”.",
+  },
   social: { facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok" },
   codes: {
     weekday: { MONDAY: "Monday", TUESDAY: "Tuesday", WEDNESDAY: "Wednesday", THURSDAY: "Thursday", FRIDAY: "Friday", SATURDAY: "Saturday", SUNDAY: "Sunday" },
