@@ -12,6 +12,8 @@ import { renderSermons, renderSermon } from "./pages/sermons.js";
 import { renderAlbums, renderAlbum } from "./pages/gallery.js";
 import { renderMessages, renderMessage } from "./pages/messages.js";
 import { renderChurch } from "./pages/church.js";
+import { renderJoin, renderLogin, renderMe } from "./pages/account.js";
+import { loadMember } from "./core/member.js";
 
 // Site public EVC (docs/PUBLIC_SITE.md). Routes par fragment : aucune configuration côté hébergeur.
 route("/", renderHome);
@@ -25,6 +27,9 @@ route("/gallery/:slug", renderAlbum);
 route("/messages", renderMessages);
 route("/messages/:date", renderMessage);
 route("/church", renderChurch);
+route("/join", renderJoin);
+route("/login", renderLogin);
+route("/me", renderMe);
 setNotFound(() => show(t("errors.notFound"), h("div", { class: "card state" }, h("p", {}, t("errors.notFound")), h("a", { href: "#/", class: "btn btn--primary" }, t("nav.home")))));
 
 // Nouvel écran : on remonte en haut et on oublie les slugs de l'écran précédent.
@@ -43,4 +48,5 @@ onLangChange((lang) => {
 
 followSystem();
 registerServiceWorker();
+loadMember(); // session du membre reprise en arrière-plan (avatar du bandeau)
 start();

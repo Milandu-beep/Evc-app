@@ -24,7 +24,7 @@ const unknown = [...used].filter((k) => !has(fr, k));
 res.push(unknown.length ? `KO  clés utilisées présentes -> ${unknown.join(", ")}` : `OK  clés utilisées dans le code (${used.size}) présentes`);
 
 // Clés construites : kinds.<type>, codes.weekday.<jour>, church.tabs.<onglet>, social.<réseau>, events.<when>
-const dynamic = ["kinds.news", "kinds.sermon", "kinds.album", "kinds.event", "codes.weekday.SUNDAY", "church.tabs.posts", "church.tabs.about", "church.tabs.photos", "social.facebook", "social.youtube", "social.tiktok", "events.upcoming", "events.past", "nav.darkMode", "nav.lightMode"];
+const dynamic = ["kinds.news", "kinds.sermon", "kinds.album", "kinds.event", "codes.weekday.SUNDAY", "church.tabs.posts", "church.tabs.about", "church.tabs.photos", "social.facebook", "social.youtube", "social.tiktok", "events.upcoming", "events.past", "nav.darkMode", "nav.lightMode", "member.status.NONE", "member.status.REQUESTED", "member.status.MEMBER"];
 const absent = dynamic.filter((k) => !has(fr, k));
 res.push(absent.length ? `KO  clés construites -> ${absent.join(", ")}` : "OK  clés construites dynamiquement présentes");
 console.log(res.join("\n"));

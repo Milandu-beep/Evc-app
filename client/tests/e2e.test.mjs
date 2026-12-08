@@ -67,8 +67,9 @@ async function call(method, path, body) {
   if (!r.ok) throw new Error(`${method} ${path} -> ${r.status} ${JSON.stringify(json).slice(0, 200)}`);
   return json.data;
 }
+// Couleur au hasard : deux images identiques seraient dédoublonnées par empreinte (même fichier, dossier d'origine).
 async function image(folder) {
-  const png = await sharp({ create: { width: 640, height: 360, channels: 3, background: { r: Math.floor(Math.random() * 255), g: 90, b: 168 } } }).png().toBuffer();
+  const png = await sharp({ create: { width: 640, height: 360, channels: 3, background: { r: randomBytes(1)[0], g: randomBytes(1)[0], b: randomBytes(1)[0] } } }).png().toBuffer();
   const form = new FormData();
   form.append("folder", folder);
   form.append("file", new Blob([png], { type: "image/png" }), `${tag}-${randomBytes(3).toString("hex")}.png`);
@@ -352,10 +353,112 @@ try {
     must(!(await page.$(".install")) && (await page.evaluate(() => localStorage.getItem("evc.site.installDismissed") === "1")), "« Plus tard » mémorisé");
   });
 
+  // Comptes des membres (docs/MEMBERS.md). Les emails portent l'étiquette du test : supprimés au nettoyage.
+  const memberEmail = `${tag}-marie@site.test`;
+  const PASSWORD = `Membre-${tag}-2026`;
+  const fill = async (selector, value) => {
+    await page.$eval(selector, (el) => (el.value = ""));
+    await page.type(selector, value);
+  };
+  const member = () => prismaRaw.member.findUnique({ where: { email: memberEmail } });
+  const until = (fn, label) => page.waitForFunction(fn, { timeout: 8000 }).catch(() => { throw new Error(`attente : ${label}`); });
+  const toastSeen = (text) => page.waitForFunction((x) => document.querySelector(".toasts")?.textContent.includes(x), { timeout: 8000 }, text).catch(() => { throw new Error(`message « ${text} » absent`); });
+
+  await t("compte : invitation sur l'accueil, inscription « Devenir membre », initiales dans le bandeau ; email déjà pris signalé sous le champ", async () => {
+    await go("#/");
+    must(await page.$(".invite a[href='#/join']"), "invitation à rejoindre");
+    await page.click(".invite a[href='#/join']");
+    await page.waitForSelector("form.auth input[name=firstName]");
+    await shot("12-rejoindre");
+    await page.click("label.choice:has(input[value=member])");
+    await fill("form.auth [name=firstName]", "Marie");
+    await fill("form.auth [name=lastName]", "Kabila");
+    await fill("form.auth [name=email]", memberEmail);
+    await fill("form.auth [name=phone]", "+243 81 000 0000");
+    await fill("form.auth [name=password]", "court");
+    await page.click("form.auth button[type=submit]");
+    await page.waitForSelector("[data-field=password] .field__error:not([hidden])", { timeout: 8000 });
+    await fill("form.auth [name=password]", PASSWORD);
+    await page.click("form.auth button[type=submit]");
+    await toastSeen("Bienvenue, Marie");
+    await until(() => location.hash === "#/", "accueil après inscription");
+    await until(() => document.querySelector(".account-btn__initials")?.textContent === "MK", "initiales MK");
+    const m = await member();
+    must(m?.membership === "REQUESTED" && m.followsChurch && m.newsOptIn && m.phone === "+243 81 000 0000" && m.language === "fr", "compte en base");
+    await go("#/");
+    must(!(await page.$(".invite")), "plus d'invitation une fois inscrit");
+    // Second compte avec le même email : erreur sous le champ email.
+    await page.evaluate(() => localStorage.removeItem("evc.site.member"));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await go("#/join");
+    await fill("form.auth [name=firstName]", "Autre");
+    await fill("form.auth [name=lastName]", "Personne");
+    await fill("form.auth [name=email]", memberEmail);
+    await fill("form.auth [name=password]", PASSWORD);
+    await page.click("form.auth button[type=submit]");
+    await page.waitForSelector("[data-field=email] .field__error:not([hidden])", { timeout: 8000 });
+  });
+
+  await t("compte : « Suivre » sur la page Église pour un visiteur mène à l'inscription, puis connexion et retour sur la page", async () => {
+    await go("#/church");
+    must((await page.$eval(".follow-btn", (b) => b.getAttribute("aria-pressed"))) === "false", "visiteur : Suivre");
+    await page.click(".follow-btn");
+    await until(() => location.hash === "#/join?then=/church", "hash join then");
+    await page.waitForSelector(".auth__switch a");
+    await page.click(".auth__switch a");
+    await until(() => decodeURIComponent(location.hash) === "#/login?then=/church", "hash login then");
+    await page.waitForSelector("form.auth [name=email]");
+    await shot("13-connexion");
+    await fill("form.auth [name=email]", memberEmail);
+    await fill("form.auth [name=password]", PASSWORD);
+    await page.click("form.auth button[type=submit]");
+    await until(() => location.hash === "#/church", "retour page Église");
+    await go("#/church");
+    must((await page.$eval(".follow-btn", (b) => b.getAttribute("aria-pressed"))) === "true", "abonné");
+    await page.click(".follow-btn");
+    await until(() => document.querySelector(".follow-btn")?.getAttribute("aria-pressed") === "false", "Suivre désactivé");
+    must((await member()).followsChurch === false, "ne suit plus (base)");
+    await page.click(".follow-btn");
+    await until(() => document.querySelector(".follow-btn")?.getAttribute("aria-pressed") === "true", "Suivre réactivé");
+    must((await member()).followsChurch === true, "suit à nouveau (base)");
+  });
+
+  await t("compte : « Mon compte » (statut, informations, nouvelles, demande retirée), déconnexion, puis suppression du compte", async () => {
+    await go("#/me");
+    must((await text()).includes("Demande d'adhésion envoyée"), "statut de la demande");
+    await shot("14-mon-compte");
+    await fill("form.card [name=phone]", "+243 99 111 2222");
+    await page.$$eval("form.card button[type=submit]", (bs) => bs[0].click());
+    await toastSeen("Modifications enregistrées");
+    await page.$eval("label.switch:has([name=newsOptIn])", (l) => l.click());
+    await sleep(600);
+    let m = await member();
+    must(m.phone === "+243 99 111 2222" && m.newsOptIn === false, "informations et nouvelles en base");
+    await page.$eval(".membership .btn", (b) => b.click()); // clic direct : le bandeau collant peut recouvrir le bouton
+    await until(() => document.body.innerText.includes("Communauté Vie Céleste"), "demande retirée (écran)");
+    must((await member()).membership === "NONE", "demande retirée");
+    await page.$$eval(".btn--outline", (bs) => bs.find((b) => b.textContent.includes("Se déconnecter")).click());
+    await until(() => location.hash === "#/" && !localStorage.getItem("evc.site.member"), "déconnexion");
+    must((await page.$eval(".account-btn", (a) => a.getAttribute("href"))) === "#/join", "bandeau : Rejoindre");
+    await go("#/me");
+    await until(() => location.hash.startsWith("#/login"), "redirigé vers la connexion");
+    await page.waitForSelector("form.auth [name=email]");
+    await fill("form.auth [name=email]", memberEmail);
+    await fill("form.auth [name=password]", PASSWORD);
+    await page.click("form.auth button[type=submit]");
+    await until(() => location.hash === "#/me", "retour sur Mon compte");
+    await go("#/me");
+    await page.click(".danger summary");
+    await page.type(".danger [name=password]", PASSWORD);
+    await page.click(".danger button[type=submit]");
+    await toastSeen("Votre compte a été supprimé");
+    must(!(await member()), "plus de compte en base");
+  });
+
   await t("responsive : aucun débordement horizontal (320, 375, 768, 1366) ; onglet actif", async () => {
     for (const [w, h] of [[320, 640], [375, 812], [768, 1024], [1366, 900]]) {
       await page.setViewport({ width: w, height: h });
-      for (const route of ["#/", `#/news/${data.news[0].translations.fr.slug}`, "#/events", `#/sermons/${data.sermon.translations.fr.slug}`, "#/gallery", `#/gallery/${data.album.translations.fr.slug}`, "#/church", "#/church?tab=about", "#/church?tab=photos"]) {
+      for (const route of ["#/", `#/news/${data.news[0].translations.fr.slug}`, "#/events", `#/sermons/${data.sermon.translations.fr.slug}`, "#/gallery", `#/gallery/${data.album.translations.fr.slug}`, "#/church", "#/church?tab=about", "#/church?tab=photos", "#/join", "#/login"]) {
         await go(route);
         const o = await overflow();
         must(o <= 0, `${w}px ${route} : débordement de ${o}px`);
@@ -425,6 +528,7 @@ try {
   await prismaRaw.dailyMessage.deleteMany({ where: { translations: { some: { title: like } } } });
   await prismaRaw.notification.deleteMany({ where: { translations: { some: { title: like } } } });
   await prismaRaw.storageFile.deleteMany({ where: { originalFilename: { startsWith: tag } } });
+  await prismaRaw.member.deleteMany({ where: { email: { startsWith: tag } } });
   await prismaRaw.auditLog.deleteMany({ where: { adminId: admin.id } });
   await prismaRaw.admin.delete({ where: { id: admin.id } });
   const left = (await prismaRaw.news.count({ where: { translations: { some: { title: like } } } })) + (await prismaRaw.storageFile.count({ where: { originalFilename: { startsWith: tag } } })) + (await prismaRaw.admin.count({ where: { lastName: tag } }));
