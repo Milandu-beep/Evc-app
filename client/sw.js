@@ -1,6 +1,6 @@
 // Service worker du site public (docs/PUBLIC_SITE.md §6, Sprint 14). Trois réserves :
 // - coquille : fichiers du site, mis en réserve à l'installation, servis tout de suite puis rafraîchis en arrière-plan ;
-// - api : lectures GET de l'API, réseau d'abord et réserve si la connexion manque (pages déjà vues lisibles hors connexion) ;
+// - api : lectures GET publiques de l'API (ni /api/admin ni /api/members), réseau d'abord et réserve si la connexion manque ;
 // - images : photos (Cloudinary), réserve d'abord, limitée aux IMAGE_LIMIT plus récentes.
 // Changer VERSION vide les anciennes réserves au prochain passage. La liste SHELL est vérifiée par tests/pwa.test.mjs.
 const VERSION = "v1";
@@ -26,11 +26,13 @@ const SHELL = [
   "js/core/api.js",
   "js/core/format.js",
   "js/core/i18n.js",
+  "js/core/member.js",
   "js/core/pwa.js",
   "js/core/router.js",
   "js/core/theme.js",
   "js/locales/en.js",
   "js/locales/fr.js",
+  "js/pages/account.js",
   "js/pages/cards.js",
   "js/pages/church.js",
   "js/pages/events.js",
@@ -41,6 +43,7 @@ const SHELL = [
   "js/pages/sermons.js",
   "js/ui/components.js",
   "js/ui/dom.js",
+  "js/ui/form.js",
   "js/ui/icons.js",
   "js/ui/layout.js",
   "js/ui/viewer.js",
@@ -105,6 +108,7 @@ self.addEventListener("fetch", (event) => {
     if (!url.pathname.includes("/api/")) event.respondWith(shellFirst(event));
     return;
   }
-  if (url.pathname.includes("/api/") && !url.pathname.includes("/api/admin")) event.respondWith(networkFirst(request));
+  // Jamais en réserve : l'administration et les comptes des membres (données personnelles).
+  if (url.pathname.includes("/api/") && !/\/api\/(admin|members)(\/|$)/.test(url.pathname)) event.respondWith(networkFirst(request));
   else if (request.destination === "image") event.respondWith(imageFirst(request));
 });

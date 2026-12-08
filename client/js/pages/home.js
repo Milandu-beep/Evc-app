@@ -1,6 +1,7 @@
 import { h } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { installMode, install, dismissInstall, onInstallChange } from "../core/pwa.js";
+import { hasAccount } from "../core/member.js";
 import { show } from "../ui/layout.js";
 import { skeletonFeed, errorState, moreButton, empty } from "../ui/components.js";
 import { isCurrent } from "../core/router.js";
@@ -73,6 +74,22 @@ function renderInstall() {
 }
 onInstallChange(renderInstall);
 
+// Invitation à rejoindre la communauté, pour un visiteur sans compte ; « Plus tard » est mémorisé.
+const JOIN_DISMISSED = "evc.site.joinDismissed";
+function joinCard() {
+  if (hasAccount() || localStorage.getItem(JOIN_DISMISSED)) return null;
+  const card = h("section", { class: "card invite" },
+    h("span", { class: "invite__icon", "aria-hidden": "true" }, icon("users", { size: 24 })),
+    h("div", {}, h("h2", {}, t("member.invite")), h("p", { class: "muted" }, t("member.inviteText"))),
+    h("div", { class: "install__actions" },
+      h("a", { href: "#/join", class: "btn btn--primary" }, icon("userPlus", { size: 18 }), t("member.join")),
+      h("button", { type: "button", class: "btn btn--soft", onClick: () => {
+        localStorage.setItem(JOIN_DISMISSED, "1");
+        card.remove();
+      } }, t("member.later"))));
+  return card;
+}
+
 export async function renderHome(params, query, token) {
   show(null, skeletonFeed());
   const feed = createFeed();
@@ -95,6 +112,7 @@ export async function renderHome(params, query, token) {
   renderInstall();
   show(null,
     installHost,
+    joinCard(),
     message.status === "fulfilled" && message.value.data ? messageCard(message.value.data) : null,
     upcoming.length ? h("section", { class: "strip", "aria-labelledby": "strip-title" },
       h("div", { class: "strip__head" }, h("h2", { id: "strip-title" }, t("events.next")), h("a", { href: "#/events" }, t("common.seeAll"))),

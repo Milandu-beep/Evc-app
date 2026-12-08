@@ -191,6 +191,13 @@ enum Permission {
   NOTIFICATIONS
 }
 
+// Appartenance d'un membre du site à l'église (docs/MEMBERS.md)
+enum MembershipStatus {
+  NONE
+  REQUESTED
+  MEMBER
+}
+
 // Motif de fermeture d'une session (voir docs/AUTH.md §6)
 enum SessionRevokeReason {
   LOGOUT
@@ -310,6 +317,69 @@ model RefreshToken {
 
   @@index([sessionId])
   @@map("refresh_tokens")
+}
+
+// Membres du site public (docs/MEMBERS.md, Sprint 15) : comptes créés par les visiteurs eux-mêmes (« Rejoindre la communauté
+// Vie Céleste »). Aucun accès à l'administration. membership : NONE = communauté (suit l'église), REQUESTED = demande
+// « Devenir membre de l'église » en attente, MEMBER = membre reconnu par l'église (décision d'un Super Admin).
+// Supprimer son compte efface la ligne (et ses sessions) : aucune donnée personnelle n'est gardée.
+model Member {
+  id                    String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                 String           @unique
+  password              String
+  firstName             String
+  lastName              String
+  phone                 String?
+  language              Language         @default(fr)
+  membership            MembershipStatus @default(NONE)
+  membershipRequestedAt DateTime?
+  membershipDecidedAt   DateTime?
+  followsChurch         Boolean          @default(true)
+  newsOptIn             Boolean          @default(true)
+  isActive              Boolean          @default(true)
+  lastLoginAt           DateTime?
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  sessions MemberSession[]
+
+  @@index([membership])
+  @@index([createdAt])
+  @@map("members")
+}
+
+// Sessions et jetons de rafraîchissement des membres : même mécanisme que les administrateurs (docs/AUTH.md), tables séparées.
+model MemberSession {
+  id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  memberId      String               @db.Uuid
+  createdAt     DateTime             @default(now())
+  lastUsedAt    DateTime             @default(now())
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  revokedReason SessionRevokeReason?
+  userAgent     String?
+  ipAddress     String?
+
+  member        Member               @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  refreshTokens MemberRefreshToken[]
+
+  @@index([memberId, revokedAt])
+  @@index([expiresAt])
+  @@map("member_sessions")
+}
+
+model MemberRefreshToken {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  session MemberSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("member_refresh_tokens")
 }
 
 // ----------------------------------------------------------------------------

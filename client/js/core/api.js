@@ -4,10 +4,11 @@ import { getLang, t, LANGUAGES } from "./i18n.js";
 const BASE = (window.EVC_CONFIG?.apiBaseUrl ?? "/api").replace(/\/+$/, "");
 
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, errors = []) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.errors = errors; // [{ field, message }] : erreurs de saisie renvoyées par l'API (422, 409…)
   }
 }
 
@@ -48,6 +49,25 @@ export async function getBySlug(path, query = {}) {
     }
     throw err;
   }
+}
+
+// Écriture (comptes des membres, docs/MEMBERS.md) : JSON, jeton Bearer facultatif. Renvoie le corps complet.
+export async function send(method, path, { body, token } = {}) {
+  let res;
+  try {
+    res = await fetch(new URL(BASE + path, window.location.href), {
+      method,
+      headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      credentials: "omit",
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, t("errors.network"));
+  }
+  const json = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, json?.message ?? t("errors.generic"), json?.errors ?? []);
+  return json ?? { data: null };
 }
 
 // Compteurs publics (vues, écoutes, téléchargements) : envoyés sans attendre, une erreur est sans conséquence.

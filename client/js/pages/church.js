@@ -1,11 +1,12 @@
 import { h, mount, paragraphs } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { show } from "../ui/layout.js";
-import { spinner, errorState, moreButton, empty, share, skeletonFeed } from "../ui/components.js";
+import { spinner, errorState, moreButton, empty, share, skeletonFeed, toast } from "../ui/components.js";
 import { openViewer } from "../ui/viewer.js";
 import { isCurrent, navigate } from "../core/router.js";
 import { t, code } from "../core/i18n.js";
 import * as api from "../core/api.js";
+import * as member from "../core/member.js";
 import { createFeed } from "./home.js";
 
 // Page Église, façon page Facebook (docs/PUBLIC_SITE.md §2, docs/CHURCH.md) : photo de couverture et photo de profil
@@ -95,12 +96,31 @@ async function photosTab(host, token) {
     }) : null));
 }
 
+// « Suivre » comme une page Facebook : un visiteur est invité à rejoindre la communauté, un membre suit ou ne suit plus.
+function followButton() {
+  const following = Boolean(member.currentMember()?.followsChurch);
+  const btn = h("button", { type: "button", class: ["btn", following ? "btn--soft" : "btn--primary", "follow-btn"], "aria-pressed": String(following) },
+    icon(following ? "check" : "userPlus", { size: 18 }), t(following ? "member.following" : "member.follow"));
+  btn.addEventListener("click", async () => {
+    if (!member.currentMember()) return navigate("/join?then=/church");
+    btn.classList.add("is-loading");
+    try {
+      await member.updateMe({ followsChurch: !following });
+      btn.replaceWith(followButton());
+    } catch (err) {
+      toast(err.message);
+      btn.classList.remove("is-loading");
+    }
+  });
+  return btn;
+}
+
 export async function renderChurch(params, query, token) {
   const tab = TABS.includes(query.tab) ? query.tab : "posts";
   show(t("nav.church"), spinner());
   let c;
   try {
-    ({ data: c } = await api.get("/church"));
+    [{ data: c }] = await Promise.all([api.get("/church"), member.loadMember()]);
   } catch (err) {
     if (isCurrent(token)) show(t("nav.church"), errorState(err, () => renderChurch(params, query, token)));
     return;
@@ -108,7 +128,8 @@ export async function renderChurch(params, query, token) {
   if (!isCurrent(token)) return;
 
   const actions = h("div", { class: "page-actions" },
-    h("button", { type: "button", class: "btn btn--primary", onClick: () => share({ title: c.name, path: "/church" }) }, icon("share", { size: 18 }), t("actions.share")),
+    followButton(),
+    h("button", { type: "button", class: "btn btn--soft", onClick: () => share({ title: c.name, path: "/church" }) }, icon("share", { size: 18 }), t("actions.share")),
     c.address ? h("a", { href: mapsLink(`${c.address} ${c.addressReference ?? ""}`), class: "btn btn--soft", target: "_blank", rel: "noopener noreferrer" }, icon("mapPin", { size: 18 }), t("church.directions")) : null,
     c.whatsapp ? h("a", { href: waLink(c.whatsapp), class: "btn btn--soft", target: "_blank", rel: "noopener noreferrer" }, icon("chat", { size: 18 }), t("church.message")) : null);
   const tabs = h("nav", { class: "page-tabs", "aria-label": t("church.sections") }, TABS.map((name) =>

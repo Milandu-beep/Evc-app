@@ -39,6 +39,7 @@ de Kinshasa.
 | `#/sermons` · `#/sermons/:slug` | Prédications ; détail avec lecteur audio, vidéo ou YouTube, documents | `/sermons`, `/sermons/:slug` (+ compteurs `views`, `plays`, `downloads`) |
 | `#/gallery` · `#/gallery/:slug` | Albums ; photos et vidéos d'un album, agrandissement au toucher | `/gallery/albums`, `/gallery/albums/:slug` |
 | `#/messages` · `#/messages/:date` | Archive des messages du jour ; un message | `/daily-messages`, `/daily-messages/:date` |
+| `#/join` · `#/login` · `#/me` | Comptes des membres : rejoindre la communauté ou devenir membre, se connecter, mon compte (`docs/MEMBERS.md`) | `/members/*` |
 | `#/church` · `?tab=about` · `?tab=photos` | Page Église façon page Facebook : couverture et logo agrandissables (visionneuse avec partage), boutons Partager / Itinéraire / Écrire (WhatsApp), onglets Publications (présentation + fil), À propos (mission, horaires, adresse, contact, réseaux) et Photos | `/church`, fil, `/gallery/items?type=PHOTO` |
 
 Tout ce qu'affiche la page Église (nom, logo, couverture, présentation, coordonnées, réseaux sociaux, horaires) se règle dans
@@ -104,12 +105,10 @@ En ligne depuis le 2026-12-08 : projet Vercel `evc-site`, branche `feature/sprin
 - **Hors connexion** : bandeau discret sous les onglets tant que le téléphone n'a pas de réseau.
 - **Vercel** : `sw.js` servi sans cache (`Cache-Control: no-cache`) pour que les mises à jour soient vues ; manifeste en
   `application/manifest+json`.
-- Les notifications push arrivent avec les comptes Membres (Sprint 15) : on s'abonne aux nouvelles de l'église en rejoignant la
-  communauté.
+- Les notifications push s'appuieront sur le choix « Recevoir les nouvelles de l'église » des membres (`newsOptIn`,
+  `docs/MEMBERS.md`), dès que les clés OneSignal seront fournies (`docs/NOTIFICATIONS.md`).
 
 ## 7. Plus tard
 
-- **Comptes Membres (Sprint 15)** : « Rejoindre la communauté Vie Céleste » / « Devenir membre », suivre l'église, recevoir les
-  nouvelles.
 - **Interactions sociales (Sprint 16)** : « j'aime », commentaires et compteurs de partages sous chaque carte et chaque photo, pour
   les membres connectés. La ligne d'actions des cartes et la barre de la visionneuse sont prévues pour les accueillir.

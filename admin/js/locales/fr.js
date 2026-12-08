@@ -58,7 +58,7 @@ export default {
     permissions: "Permissions", isActive: "Compte actif", churchName: "Nom de l'église", logo: "Photo de profil (logo)", cover: "Photo de couverture",
     slogan: "Slogan", about: "Présentation (À propos)", mission: "Mission", address: "Adresse", addressReference: "Repères",
     whatsapp: "WhatsApp", facebookUrl: "Page Facebook", youtubeUrl: "Chaîne YouTube", tiktokUrl: "Compte TikTok", day: "Jour", startTime: "Début", endTime: "Fin",
-    scheduleLabel: "Libellé", scheduleLabelEn: "Libellé (anglais)", activeShort: "Actif", phone: "Téléphone", profilePhoto: "Photo de profil",
+    scheduleLabel: "Libellé", scheduleLabelEn: "Libellé (anglais)", activeShort: "Actif", phone: "Téléphone", profilePhoto: "Photo de profil", membership: "Adhésion",
   },
   help: {
     endsAt: "Facultatif : sans fin, l'événement se termine à 23 h 59 le jour même.", capacity: "Vide = places illimitées.",
@@ -151,7 +151,19 @@ export default {
     changePhoto: "Changer la photo", removePhoto: "Retirer la photo", photoSaved: "Photo de profil mise à jour.", photoRemoved: "Photo retirée.",
     uploading: "Envoi en cours…", access: "Rôle et accès",
   },
+  members: {
+    title: "Membres du site", lead: "Personnes inscrites sur le site : la communauté Vie Céleste et les demandes pour devenir membre de l'église.",
+    counts: { total: "Inscrits", requested: "Demandes en attente", members: "Membres de l'église", community: "Communauté" },
+    search: "Rechercher un nom, un email, un téléphone", none: "Personne ne s'est encore inscrit sur le site.",
+    accept: "Accepter", decline: "Refuser", remove: "Retirer l'adhésion", disable: "Désactiver", enable: "Réactiver",
+    accepted: "Adhésion acceptée.", declined: "Demande refusée.", removed: "Adhésion retirée.", disabled: "Compte désactivé.", enabled: "Compte réactivé.",
+    declineTitle: "Refuser la demande ?", declineText: "{name} restera dans la communauté Vie Céleste, sans être membre de l'église.",
+    removeTitle: "Retirer l'adhésion ?", removeText: "{name} ne sera plus membre de l'église et restera dans la communauté.",
+    disableTitle: "Désactiver ce compte ?", disableText: "{name} sera déconnecté partout et ne pourra plus se connecter.",
+    follows: "Suit l'église", joined: "Inscription", requestedAt: "Demande", all: "Tous",
+  },
   codes: {
+    membership: { NONE: "Communauté", REQUESTED: "Demande en attente", MEMBER: "Membre de l'église" },
     state: {
       DRAFT: "Brouillon", SCHEDULED: "Programmé", PUBLISHED: "Publié", ENDED: "Terminé", CANCELLED: "Annulé", ARCHIVED: "Archivé", DELETED: "Supprimé",
       SENDING: "En cours d'envoi", SENT: "Envoyée", FAILED: "En échec",

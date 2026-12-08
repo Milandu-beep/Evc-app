@@ -769,3 +769,9 @@ ne peut être ni rétrogradé, ni désactivé, ni supprimé. Le mot de passe n'a
 
 Lecture publique `GET /church` et paramètres du Super Admin `GET` / `PATCH /admin/church` (réseaux, présentation, coordonnées,
 horaires, logo, couverture). Contrat complet : **`CHURCH.md`**.
+
+## Membres du site
+
+Comptes créés par les visiteurs (« Rejoindre la communauté Vie Céleste » / « Devenir membre de l'église ») : `/members/register`,
+`/members/login`, `/members/refresh`, `/members/logout`, `/members/me` (GET, PATCH, DELETE), `/members/me/password` ; administration
+par le Super Admin : `/admin/members`, `/admin/members/counts`, `PATCH /admin/members/:id`. Contrat complet : **`MEMBERS.md`**.

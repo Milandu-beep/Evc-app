@@ -68,6 +68,7 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
 | `#/events`, `#/news`, `#/daily-messages`, `#/sermons`, `#/sermon-series`, `#/people`, `#/gallery` | Liste ; `/new` création ; `/:id` fiche | permission du module |
 | `#/notifications` | Liste, création, planification, envoi, annulation, relance, historique, notification de test | `NOTIFICATIONS` |
 | `#/admins` | Administrateurs : création et fiche complètes (nom, email, téléphone, photo), rôle, permissions, activation, mot de passe, sessions, corbeille | Super Admin |
+| `#/members` | Membres du site : compteurs, recherche, filtre par statut, une carte par personne (accepter ou refuser une demande d'adhésion, retirer l'adhésion, désactiver) (`docs/MEMBERS.md`) | Super Admin |
 | `#/settings` | Page Église : identité (nom, logo, couverture), présentation FR / EN, coordonnées, réseaux sociaux, horaires des cultes (`docs/CHURCH.md`) ; lien « Voir sur le site » | Super Admin |
 | `#/account` | Mon compte : informations personnelles (nom, téléphone, email, photo), rôle et accès, sessions ouvertes, changement de mot de passe, déconnexion de partout | tous |
 

@@ -4,6 +4,7 @@ import { t, getLang, setLang, LANGUAGES } from "../core/i18n.js";
 import { navigate } from "../core/router.js";
 import { getTheme, toggleTheme } from "../core/theme.js";
 import { onConnectivity } from "../core/pwa.js";
+import { currentMember, hasAccount, onMemberChange } from "../core/member.js";
 
 // Coquille du site, façon Facebook Lite (docs/PUBLIC_SITE.md §1) : en-tête bleu, barre d'onglets, contenu en cartes.
 const TABS = [
@@ -16,6 +17,25 @@ const TABS = [
 
 let shell = null;
 let alternates = null; // { base: "/news/", map: { fr: "slug-fr", en: "slug-en" } }
+
+// Compte du membre : « Rejoindre » pour un visiteur, ses initiales une fois connecté (docs/MEMBERS.md).
+let accountBtn = null;
+function paintAccount() {
+  if (!accountBtn) return;
+  const m = currentMember();
+  const signedIn = Boolean(m) || hasAccount();
+  accountBtn.href = signedIn ? "#/me" : "#/join";
+  const label = t(signedIn ? "member.account" : "member.join");
+  accountBtn.setAttribute("aria-label", label);
+  accountBtn.title = label;
+  accountBtn.replaceChildren(m ? h("span", { class: "account-btn__initials" }, `${m.firstName[0] ?? ""}${m.lastName[0] ?? ""}`.toUpperCase()) : icon(signedIn ? "user" : "userPlus", { size: 20 }));
+}
+function accountButton() {
+  accountBtn = h("a", { class: "theme-btn account-btn" });
+  paintAccount();
+  return accountBtn;
+}
+onMemberChange(paintAccount);
 
 function build() {
   const lang = h("div", { class: "lang", role: "group", "aria-label": t("nav.language") }, LANGUAGES.map((l) =>
@@ -32,7 +52,7 @@ function build() {
     h("a", { href: "#/", class: "brand", "aria-label": t("app.church") },
       h("span", { class: "brand__logo" }, h("img", { src: "assets/icon-96.png", alt: "", width: 36, height: 36 })),
       h("span", { class: "brand__text" }, h("strong", {}, t("app.church")), h("small", {}, t("app.slogan")))),
-    h("div", { class: "topbar__end" }, theme, lang));
+    h("div", { class: "topbar__end" }, theme, lang, accountButton()));
   const tabs = h("nav", { class: "tabs", "aria-label": t("nav.main") });
   const main = h("main", { class: "main", id: "main", tabindex: "-1" });
   // Hors connexion : bandeau discret ; le service worker sert les pages déjà ouvertes (docs/PUBLIC_SITE.md §6).
