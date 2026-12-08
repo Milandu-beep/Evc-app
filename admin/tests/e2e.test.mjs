@@ -159,7 +159,7 @@ try {
     const body = await text();
     must(body.includes("Tableau de bord") && body.includes("À traiter") && body.includes("prochains jours") && body.includes("Activité récente"), "blocs du tableau de bord");
     must((await page.$$(".stat-card")).length === 7, "7 cartes (Super Admin)");
-    must((await page.$$(".nav__link")).length === 12, "menu complet : " + (await page.$$(".nav__link")).length);
+    must((await page.$$(".nav__link")).length === 13, "menu complet : " + (await page.$$(".nav__link")).length);
     must(await page.evaluate(() => !localStorage.getItem("evc.admin.refresh") && Boolean(sessionStorage.getItem("evc.admin.refresh"))), "jeton de rafraîchissement dans sessionStorage uniquement");
   });
 
@@ -455,6 +455,32 @@ try {
     must((await prismaRaw.serviceSchedule.count()) === rows && (await prismaRaw.churchSetting.findUnique({ where: { id: 1 } })).facebookUrl === (before?.facebookUrl ?? null), "état d'origine rétabli");
   });
 
+  await t("membres du site (Super Admin) : compteurs, demande acceptée sur sa carte, compte désactivé après confirmation", async () => {
+    const mk = (first, extra) => prismaRaw.member.create({ data: { email: `${tag}-${first.toLowerCase()}@site.test`, password: "x", firstName: first, lastName: tag, ...extra } });
+    const paul = await mk("Paul", { membership: "REQUESTED", membershipRequestedAt: new Date(), phone: "+243 81 000 0000" });
+    const anne = await mk("Anne", {});
+    await go(`#/members?q=${tag}`);
+    await page.waitForSelector(".stats .stat-card");
+    must((await page.$$(".member-card")).length === 2, "deux cartes");
+    must((await page.$$eval(".member-card", (els) => els.map((e) => e.dataset.id)))[0] === paul.id, "demande en premier");
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "membres.png"), fullPage: true });
+    await page.$eval(`.member-card[data-id="${paul.id}"] .btn--primary`, (b) => b.click());
+    await toastSeen("Adhésion acceptée");
+    await idle();
+    must((await prismaRaw.member.findUnique({ where: { id: paul.id } })).membership === "MEMBER", "membre (base)");
+    await click("Membre de l'église", page, ".segmented");
+    await idle();
+    must((await page.$$(".member-card")).length === 1, "filtre Membres");
+    await click("Tous", page, ".segmented");
+    await idle();
+    await page.$$eval(`.member-card[data-id="${anne.id}"] .member-card__actions button`, (bs) => bs.at(-1).click());
+    await modalConfirm("Confirmer");
+    await toastSeen("Compte désactivé");
+    must((await prismaRaw.member.findUnique({ where: { id: anne.id } })).isActive === false, "désactivé (base)");
+    const audit = await prismaRaw.auditLog.count({ where: { entity: "members", entityId: { in: [paul.id, anne.id] } } });
+    must(audit === 2, `décisions tracées (${audit})`);
+  });
+
   await t("mode sombre : bouton de la barre du haut, mémorisé après rechargement, retour au clair", async () => {
     await go("#/settings");
     must(await page.evaluate(() => document.documentElement.dataset.theme !== "dark"), "clair au départ");
@@ -552,6 +578,9 @@ try {
   await prismaRaw.person.deleteMany({ where: { lastName: like } });
   await prismaRaw.notification.deleteMany({ where: { OR: [{ translations: { some: { title: like } } }, { createdAt: { gte: started }, type: "TEST" }] } });
   await prismaRaw.storageFile.deleteMany({ where: { originalFilename: { startsWith: tag } } });
+  const memberIds = (await prismaRaw.member.findMany({ where: { lastName: tag }, select: { id: true } })).map((m) => m.id);
+  await prismaRaw.auditLog.deleteMany({ where: { entity: "members", entityId: { in: memberIds } } });
+  await prismaRaw.member.deleteMany({ where: { id: { in: memberIds } } });
   const adminIds = (await prismaRaw.admin.findMany({ where: { lastName: tag }, select: { id: true } })).map((a) => a.id);
   await prismaRaw.auditLog.deleteMany({ where: { OR: [{ adminId: { in: adminIds } }, { entityId: { in: adminIds } }] } });
   await prismaRaw.admin.deleteMany({ where: { id: { in: adminIds } } });

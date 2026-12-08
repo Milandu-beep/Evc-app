@@ -26,6 +26,9 @@ for (const file of files(root)) {
 check(`clés utilisées dans le code (${used.size}) présentes`, [...used].filter((k) => !frKeys.has(k)));
 
 const dynamic = [
+  ...["NONE", "REQUESTED", "MEMBER"].map((s) => `codes.membership.${s}`),
+  ...["total", "requested", "members", "community"].map((k) => `members.counts.${k}`),
+  "languages.fr", "languages.en",
   ...["publish", "schedule", "unpublish", "cancel", "archive", "unarchive", "send", "retry", "delete", "restore"].flatMap((a) => [`actions.${a}`, `actionDone.${a}`]),
   ...["schedule", "cancel", "archive", "delete", "send", "retry"].map((a) => `actionHelp.${a}`),
   ...["DAILY_MESSAGES_MISSING", "NOTIFICATIONS_FAILED", "NOTIFICATIONS_LATE", "NOTIFICATIONS_PROVIDER_DISABLED", "SCHEDULER_LATE", "STORAGE_UPLOADS_STUCK"].map((a) => `alerts.${a}`),

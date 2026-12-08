@@ -57,7 +57,7 @@ export default {
     permissions: "Permissions", isActive: "Active account", churchName: "Church name", logo: "Profile photo (logo)", cover: "Cover photo",
     slogan: "Slogan", about: "Presentation (About)", mission: "Mission", address: "Address", addressReference: "Landmarks",
     whatsapp: "WhatsApp", facebookUrl: "Facebook page", youtubeUrl: "YouTube channel", tiktokUrl: "TikTok account", day: "Day", startTime: "Start", endTime: "End",
-    scheduleLabel: "Label", scheduleLabelEn: "Label (English)", activeShort: "Active", phone: "Phone", profilePhoto: "Profile photo",
+    scheduleLabel: "Label", scheduleLabelEn: "Label (English)", activeShort: "Active", phone: "Phone", profilePhoto: "Profile photo", membership: "Membership",
   },
   help: {
     endsAt: "Optional: without an end, the event ends at 11:59 pm on the same day.", capacity: "Empty = unlimited.",
@@ -150,7 +150,19 @@ export default {
     changePhoto: "Change photo", removePhoto: "Remove photo", photoSaved: "Profile photo updated.", photoRemoved: "Photo removed.",
     uploading: "Uploading…", access: "Role and access",
   },
+  members: {
+    title: "Site members", lead: "People who joined on the website: the Vie Céleste community and requests to become a church member.",
+    counts: { total: "Joined", requested: "Pending requests", members: "Church members", community: "Community" },
+    search: "Search a name, an email, a phone", none: "Nobody has joined on the website yet.",
+    accept: "Accept", decline: "Decline", remove: "Remove membership", disable: "Disable", enable: "Enable",
+    accepted: "Membership accepted.", declined: "Request declined.", removed: "Membership removed.", disabled: "Account disabled.", enabled: "Account enabled.",
+    declineTitle: "Decline the request?", declineText: "{name} will stay in the Vie Céleste community without being a church member.",
+    removeTitle: "Remove membership?", removeText: "{name} will no longer be a church member and will stay in the community.",
+    disableTitle: "Disable this account?", disableText: "{name} will be signed out everywhere and will not be able to sign in.",
+    follows: "Follows the church", joined: "Joined", requestedAt: "Request", all: "All",
+  },
   codes: {
+    membership: { NONE: "Community", REQUESTED: "Pending request", MEMBER: "Church member" },
     state: {
       DRAFT: "Draft", SCHEDULED: "Scheduled", PUBLISHED: "Published", ENDED: "Ended", CANCELLED: "Cancelled", ARCHIVED: "Archived", DELETED: "Deleted",
       SENDING: "Sending", SENT: "Sent", FAILED: "Failed",
