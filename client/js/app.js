@@ -1,6 +1,7 @@
 import { route, setNotFound, onRoute, start, resolve, navigate } from "./core/router.js";
 import { onLangChange } from "./core/i18n.js";
 import { followSystem } from "./core/theme.js";
+import { registerServiceWorker } from "./core/pwa.js";
 import { t } from "./core/i18n.js";
 import { h } from "./ui/dom.js";
 import { show, reset, setAlternates, takeAlternate } from "./ui/layout.js";
@@ -41,4 +42,5 @@ onLangChange((lang) => {
 });
 
 followSystem();
+registerServiceWorker();
 start();

@@ -1,6 +1,6 @@
-# Site public (Sprint 13)
+# Site public (Sprints 13 et 14)
 
-Site des fidèles et des visiteurs, dans `client/` (charte §6). Il deviendra la PWA au Sprint 14 sans changer de code de base.
+Site des fidèles et des visiteurs, dans `client/` (charte §6), installable comme une application depuis le Sprint 14 (§6).
 Pile de la charte : **HTML5, CSS3, JavaScript ES6**, sans framework ni compilation ; il ne lit que les routes **publiques** de l'API.
 
 ## 1. Principes : « léger comme Facebook Lite »
@@ -53,6 +53,7 @@ ouverte, puis réordonne l'ensemble : l'ordre reste chronologique sans route dé
 client/
   index.html        coquille, politique de sécurité du contenu
   config.js         adresse de l'API (locale ou Railway) : seul fichier de déploiement
+  manifest.webmanifest, sw.js   application installable et réserves hors connexion (§6)
   vercel.json       en-têtes de sécurité (Vercel)
   assets/           logo et icône
   css/site.css      jetons de couleur, mise en page mobile d'abord
@@ -73,7 +74,7 @@ Le serveur statique de développement est commun (`admin/scripts/serve.mjs`, qui
 ```bash
 cd server && npm run dev                 # API sur http://localhost:3000 (CORS_ORIGIN doit contenir http://localhost:5600)
 cd client && npm start                   # site sur http://localhost:5600
-cd client && npm test                    # i18n + parcours dans Chrome (API réelle, faux stockage, données de test nettoyées)
+cd client && npm test                    # i18n, PWA + parcours dans Chrome (API réelle, faux stockage, données de test nettoyées)
 ```
 
 ## 5. Déploiement de test
@@ -84,9 +85,30 @@ Ajouter ensuite son adresse à la variable `CORS_ORIGIN` de l'API sur Railway (s
 En ligne depuis le 2026-12-08 : projet Vercel `evc-site`, branche `feature/sprint-13-public-site`, adresse
 **https://eglisevieceleste.vercel.app** (l'ancienne `evc-site.vercel.app` y redirige).
 
-## 6. Plus tard
+## 6. Application installable (PWA, Sprint 14)
 
-- **PWA (Sprint 14)** : manifeste, icônes, service worker (fil et pages consultés disponibles hors connexion), notifications.
+- **Manifeste** `manifest.webmanifest` : nom « Église Vie Céleste », nom court « Vie Céleste », affichage plein écran (`standalone`),
+  couleurs du logo, icônes 192 et 512 px (dont une « masquable » pour Android) générées depuis `assets/branding/logo-light.png.png`,
+  raccourcis Événements, Prédications, Message du jour. Icône iPhone : `assets/apple-touch-icon.png`.
+- **Service worker** `sw.js` (à la racine pour couvrir tout le site), trois réserves :
+  - *coquille* : tous les fichiers du site, mis en réserve à l'installation ; servis tout de suite puis rafraîchis en arrière-plan
+    (une mise en ligne arrive à la visite suivante) ;
+  - *api* : lectures publiques de l'API, réseau d'abord, réserve si la connexion manque : les pages déjà ouvertes restent lisibles
+    hors connexion (l'administration `/api/admin` n'est jamais mise en réserve) ;
+  - *images* : photos, réserve d'abord, limitée aux 80 plus récentes pour ménager la mémoire du téléphone.
+  Changer `VERSION` dans `sw.js` vide les anciennes réserves. Chaque nouveau fichier du site doit être ajouté à `SHELL` :
+  `tests/pwa.test.mjs` le vérifie (aucun oubli, aucun fichier disparu).
+- **Installer** : quand le navigateur le permet (Chrome, Edge, Samsung Internet sur Android), une carte « Installer l'application
+  Vie Céleste » apparaît en tête du fil ; sur iPhone, elle explique « Partager → Sur l'écran d'accueil ». « Plus tard » est mémorisé
+  (`evc.site.installDismissed`) ; rien n'apparaît une fois l'application installée.
+- **Hors connexion** : bandeau discret sous les onglets tant que le téléphone n'a pas de réseau.
+- **Vercel** : `sw.js` servi sans cache (`Cache-Control: no-cache`) pour que les mises à jour soient vues ; manifeste en
+  `application/manifest+json`.
+- Les notifications push arrivent avec les comptes Membres (Sprint 15) : on s'abonne aux nouvelles de l'église en rejoignant la
+  communauté.
+
+## 7. Plus tard
+
 - **Comptes Membres (Sprint 15)** : « Rejoindre la communauté Vie Céleste » / « Devenir membre », suivre l'église, recevoir les
   nouvelles.
 - **Interactions sociales (Sprint 16)** : « j'aime », commentaires et compteurs de partages sous chaque carte et chaque photo, pour

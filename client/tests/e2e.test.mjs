@@ -45,8 +45,12 @@ const SITE = `http://localhost:${SITE_PORT}/`;
 const API = `http://localhost:${API_PORT}/api`;
 const SHOTS = process.env.SHOTS ?? null;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const apiServer = app.listen(API_PORT);
-const siteServer = await serve(SITE_PORT, CLIENT_DIR);
+let apiServer = app.listen(API_PORT);
+let siteServer = await serve(SITE_PORT, CLIENT_DIR);
+const stop = (server) => new Promise((r) => {
+  server.closeAllConnections();
+  server.close(r);
+});
 const res = [];
 const consoleErrors = [];
 const must = (c, m) => {
@@ -161,7 +165,12 @@ try {
   });
   page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && consoleErrors.push(m.text()));
   page.on("pageerror", (e) => consoleErrors.push(`pageerror: ${e.message}`));
-  await page.evaluateOnNewDocument(() => localStorage.setItem("evc.site.lang", "fr"));
+  // Cet onglet intercepte les requêtes, ce qui gêne le service worker : il n'en installe pas (le service worker est vérifié à part,
+  // dans le scénario « hors connexion »).
+  await page.evaluateOnNewDocument(() => {
+    localStorage.setItem("evc.site.lang", "fr");
+    Object.defineProperty(navigator.serviceWorker, "register", { value: () => Promise.reject(new Error("désactivé pour ce test")) });
+  });
   await page.goto(SITE, { waitUntil: "domcontentloaded" });
   await go("#/");
 
@@ -316,6 +325,33 @@ try {
     must(await page.evaluate(() => document.documentElement.dataset.theme === "light"), "retour au clair");
   });
 
+  await t("installation : invitation en tête du fil, « Plus tard » mémorisé", async () => {
+    await go("#/");
+    must(!(await page.$(".install")), "pas d'invitation sans proposition du navigateur");
+    must(await page.$eval(".offline-bar", (e) => e.getBoundingClientRect().height === 0), "pas de bandeau hors connexion en ligne");
+    await page.evaluate(() => {
+      const e = new Event("beforeinstallprompt", { cancelable: true });
+      e.prompt = () => (window.__prompted = true);
+      e.userChoice = Promise.resolve({ outcome: "dismissed" });
+      window.dispatchEvent(e);
+    });
+    await page.waitForSelector(".install .btn--primary", { timeout: 5000 });
+    await shot("10-installer");
+    await page.click(".install .btn--primary");
+    await sleep(200);
+    must(await page.evaluate(() => window.__prompted === true), "fenêtre d'installation du navigateur ouverte");
+    await page.evaluate(() => {
+      const e = new Event("beforeinstallprompt", { cancelable: true });
+      e.prompt = () => null;
+      e.userChoice = Promise.resolve({ outcome: "dismissed" });
+      window.dispatchEvent(e);
+    });
+    await page.waitForSelector(".install .btn--soft", { timeout: 5000 });
+    await page.click(".install .btn--soft");
+    await sleep(100);
+    must(!(await page.$(".install")) && (await page.evaluate(() => localStorage.getItem("evc.site.installDismissed") === "1")), "« Plus tard » mémorisé");
+  });
+
   await t("responsive : aucun débordement horizontal (320, 375, 768, 1366) ; onglet actif", async () => {
     for (const [w, h] of [[320, 640], [375, 812], [768, 1024], [1366, 900]]) {
       await page.setViewport({ width: w, height: h });
@@ -327,6 +363,50 @@ try {
     }
     await go("#/gallery");
     must((await page.$eval(".tabs__link.is-active", (e) => e.getAttribute("href"))) === "#/gallery", "onglet Galerie actif");
+  });
+
+  // Hors connexion : un onglet sans interception des requêtes (sinon Chrome contourne le service worker). L'adresse de l'API de test
+  // est fixée avant config.js (propriété non modifiable). On coupe ensuite l'API ET le site : tout vient alors des réserves.
+  await t("hors connexion : service worker actif, fil et page Église rouverts sans réseau, bandeau hors connexion", async () => {
+    const offCtx = await browser.createBrowserContext();
+    const off = await offCtx.newPage();
+    await off.setViewport({ width: 390, height: 844, deviceScaleFactor: SHOTS ? 2 : 1 });
+    off.on("pageerror", (e) => consoleErrors.push(`pageerror (hors connexion) : ${e.message}`));
+    await off.evaluateOnNewDocument((api) => {
+      Object.defineProperty(window, "EVC_CONFIG", { value: Object.freeze({ apiBaseUrl: api }), writable: false });
+      localStorage.setItem("evc.site.lang", "fr");
+    }, API);
+    await off.goto(SITE, { waitUntil: "load" });
+    await off.waitForFunction(() => navigator.serviceWorker?.controller, { timeout: 15000 });
+    const visit = async (hash) => {
+      await off.evaluate((h) => (window.location.hash = h), hash);
+      await sleep(150);
+      await off.waitForFunction(() => !document.querySelector(".loader, .card--skeleton, .btn.is-loading"), { timeout: 15000 });
+      await sleep(150);
+    };
+    await visit("#/church");
+    await visit("#/");
+    must((await off.evaluate(() => document.body.innerText)).includes(`Actualité 9 ${tag}`), "fil chargé en ligne");
+    await stop(apiServer);
+    await stop(siteServer);
+    try {
+      await off.setOfflineMode(true);
+      await off.reload({ waitUntil: "domcontentloaded" });
+      await visit("#/");
+      const body = await off.evaluate(() => document.body.innerText);
+      must(body.includes(`Actualité 9 ${tag}`) && body.includes(`La foi qui déplace ${tag}`), "fil servi par la réserve");
+      must(await off.$eval(".offline-bar", (e) => e.getBoundingClientRect().height > 0), "bandeau hors connexion visible");
+      if (SHOTS) await off.screenshot({ path: join(SHOTS, "11-hors-connexion.png"), fullPage: false });
+      await visit("#/church");
+      must(await off.$(".profile__names h1") && (await off.$$(".page-body .feed .post")).length > 0, "page Église servie par la réserve");
+      await off.setOfflineMode(false);
+      await sleep(200);
+      must(await off.$eval(".offline-bar", (e) => e.getBoundingClientRect().height === 0), "bandeau masqué au retour du réseau");
+    } finally {
+      apiServer = app.listen(API_PORT);
+      siteServer = await serve(SITE_PORT, CLIENT_DIR);
+      await offCtx.close();
+    }
   });
 
   res.push(consoleErrors.length ? `KO  aucune erreur JavaScript -> ${consoleErrors.slice(0, 5).join(" | ")}` : "OK  aucune erreur JavaScript dans la console");

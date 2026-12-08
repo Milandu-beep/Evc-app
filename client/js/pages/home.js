@@ -1,4 +1,6 @@
 import { h } from "../ui/dom.js";
+import { icon } from "../ui/icons.js";
+import { installMode, install, dismissInstall, onInstallChange } from "../core/pwa.js";
 import { show } from "../ui/layout.js";
 import { skeletonFeed, errorState, moreButton, empty } from "../ui/components.js";
 import { isCurrent } from "../core/router.js";
@@ -57,6 +59,20 @@ export function createFeed() {
   };
 }
 
+// Invitation à installer l'application, en tête du fil ; elle apparaît dès que le navigateur la propose.
+const installHost = h("div", { class: "install-host" });
+function renderInstall() {
+  const mode = installMode();
+  if (!mode) return installHost.replaceChildren();
+  installHost.replaceChildren(h("section", { class: "card install" },
+    h("img", { src: "assets/icon-96.png", alt: "", width: 48, height: 48, class: "install__icon" }),
+    h("div", { class: "install__text" }, h("h2", {}, t("pwa.installTitle")), h("p", { class: "muted" }, mode === "ios" ? t("pwa.iosText") : t("pwa.installText"))),
+    h("div", { class: "install__actions" },
+      mode === "prompt" ? h("button", { type: "button", class: "btn btn--primary", onClick: () => install() }, icon("download", { size: 18 }), t("pwa.install")) : null,
+      h("button", { type: "button", class: "btn btn--soft", onClick: dismissInstall }, t("pwa.later")))));
+}
+onInstallChange(renderInstall);
+
 export async function renderHome(params, query, token) {
   show(null, skeletonFeed());
   const feed = createFeed();
@@ -76,7 +92,9 @@ export async function renderHome(params, query, token) {
     return feed.hasMore();
   }) : null;
 
+  renderInstall();
   show(null,
+    installHost,
     message.status === "fulfilled" && message.value.data ? messageCard(message.value.data) : null,
     upcoming.length ? h("section", { class: "strip", "aria-labelledby": "strip-title" },
       h("div", { class: "strip__head" }, h("h2", { id: "strip-title" }, t("events.next")), h("a", { href: "#/events" }, t("common.seeAll"))),
