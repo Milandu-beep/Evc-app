@@ -5,6 +5,7 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
+    "build": "prisma generate",
     "start": "node src/server.js",
     "seed": "node prisma/seed.js",
     "storage:cleanup": "node scripts/storage-cleanup.js",
@@ -22,12 +23,16 @@
     "test:sermons": "node tests/sermons.test.mjs",
     "test:notifications": "node tests/notifications.test.mjs",
     "test:dashboard": "node tests/dashboard.test.mjs",
-    "test:dashboard:rules": "node tests/dashboard.rules.test.mjs"
+    "test:dashboard:rules": "node tests/dashboard.rules.test.mjs",
+    "db:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
