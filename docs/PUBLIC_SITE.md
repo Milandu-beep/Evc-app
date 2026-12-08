@@ -74,6 +74,9 @@ cd client && npm test                    # i18n + parcours dans Chrome (API rée
 Comme l'administration : un projet Vercel dont le **Root Directory** est `client` (préréglage « Other », aucune commande de build).
 Ajouter ensuite son adresse à la variable `CORS_ORIGIN` de l'API sur Railway (séparée par une virgule de celle de l'administration).
 
+En ligne depuis le 2026-12-08 : projet Vercel `evc-site`, branche `feature/sprint-13-public-site`, adresse
+**https://eglisevieceleste.vercel.app** (l'ancienne `evc-site.vercel.app` y redirige).
+
 ## 6. Plus tard
 
 - **PWA (Sprint 14)** : manifeste, icônes, service worker (fil et pages consultés disponibles hors connexion), notifications.
