@@ -23,7 +23,7 @@ PATCH  /api/admin/members/:id    → { membership?, isActive? } : accepter, refu
 
 | Champ | Rôle |
 |---|---|
-| `firstName`, `lastName`, `email`, `password` | obligatoires à l'inscription ; mot de passe de 10 caractères au moins (même règle que les administrateurs) |
+| `firstName`, `lastName`, `email`, `password` | obligatoires à l'inscription ; mot de passe de 6 caractères au moins (10 pour les administrateurs), 72 octets au plus |
 | `phone` | facultatif |
 | `language` | `fr` ou `en` : la langue du site au moment de l'inscription |
 | `membership` | `NONE` (communauté), `REQUESTED` (demande en attente), `MEMBER` (membre reconnu par l'église) |

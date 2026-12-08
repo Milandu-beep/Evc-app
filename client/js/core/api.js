@@ -20,6 +20,14 @@ const url = (path, query = {}) => {
   return u;
 };
 
+// Message d'erreur explicite : le serveur ne répond pas (5xx), trop d'essais (429), sinon le message de l'API.
+function failure(status, json, page = false) {
+  if (status === 404 && (page || !json?.message)) return new ApiError(status, t("errors.notFound"));
+  if (status === 429) return new ApiError(status, json?.message ?? t("errors.tooMany"));
+  if (status >= 500) return new ApiError(status, t("errors.server"));
+  return new ApiError(status, json?.message ?? t("errors.generic"), json?.errors ?? []);
+}
+
 // Renvoie le corps complet : { data, meta? }.
 export async function get(path, query) {
   let res;
@@ -29,7 +37,7 @@ export async function get(path, query) {
     throw new ApiError(0, t("errors.network"));
   }
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, res.status === 404 ? t("errors.notFound") : (json?.message ?? t("errors.generic")));
+  if (!res.ok) throw failure(res.status, json, true);
   return json ?? { data: null };
 }
 
@@ -66,7 +74,7 @@ export async function send(method, path, { body, token } = {}) {
     throw new ApiError(0, t("errors.network"));
   }
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, json?.message ?? t("errors.generic"), json?.errors ?? []);
+  if (!res.ok) throw failure(res.status, json);
   return json ?? { data: null };
 }
 

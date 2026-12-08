@@ -1,15 +1,18 @@
 import { body, query } from "express-validator";
 import { LANGUAGES } from "../config/constants.js";
-import { passwordRule } from "./auth.validator.js";
+import { MEMBER_PASSWORD_MIN, passwordRule } from "./auth.validator.js";
 import { emailField, phoneField } from "./admin.validator.js";
 import { paginationQuery } from "./common.js";
 
 // Comptes des membres du site (docs/MEMBERS.md).
 export const MEMBERSHIP = Object.freeze(["NONE", "REQUESTED", "MEMBER"]);
 
+const NAME_LABELS = { firstName: "Le prénom", lastName: "Le nom" };
 const nameField = (field, required) =>
   (required ? body(field) : body(field).optional())
-    .isString().withMessage(`${field} : texte`).bail().trim().isLength({ min: 1, max: 80 }).withMessage("1 à 80 caractères");
+    .isString().withMessage(`${NAME_LABELS[field]} est obligatoire`).bail().trim()
+    .notEmpty().withMessage(`${NAME_LABELS[field]} est obligatoire`).bail()
+    .isLength({ max: 80 }).withMessage(`${NAME_LABELS[field]} ne doit pas dépasser 80 caractères`);
 const flag = (field) => body(field).optional().isBoolean({ strict: true }).withMessage(`${field} : vrai ou faux`);
 const LANGUAGE_LIST = Object.values(LANGUAGES);
 const languageField = body("language").optional().isIn(LANGUAGE_LIST).withMessage(`language : ${LANGUAGE_LIST.join(", ")}`);
@@ -19,7 +22,7 @@ export const registerRules = [
   nameField("firstName", true),
   nameField("lastName", true),
   emailField(true),
-  passwordRule("password"),
+  passwordRule("password", MEMBER_PASSWORD_MIN),
   phoneField,
   languageField,
   flag("requestMembership"),
@@ -38,7 +41,7 @@ export const updateMeRules = [
   flag("newsOptIn"),
 ];
 
-export const deleteMeRules = [body("password").isString().notEmpty().withMessage("Mot de passe requis")];
+export const deleteMeRules = [body("password").isString().notEmpty().withMessage("Saisissez votre mot de passe pour confirmer")];
 
 // Administration (Super Admin)
 export const listMemberRules = [

@@ -19,7 +19,7 @@ export default {
     previous: "Previous page", next: "Next page", pagination: "Pagination",
     empty: "Nothing here yet.", emptyFiltered: "No results for these filters.", emptyTrash: "The trash is empty.",
   },
-  form: {
+  form: { showPassword: "Show password", hidePassword: "Hide password",
     content: "Content", contentHelp: "French is required, English is optional.", languages: "Languages", optional: "optional", choose: "Choose a file", remove: "Remove", noFile: "No file",
     preview: "Preview", fileReady: "File ready", uploading: "Uploading…", uploaded: "File uploaded.", tagsPlaceholder: "e.g. baptism, youth",
   },
@@ -29,7 +29,8 @@ export default {
     createFirst: "Save the content first: publishing and other actions will then be available.",
   },
   errors: {
-    title: "Error", network: "The server cannot be reached. Please check your connection.", generic: "Unexpected error ({status}).", invalid: "Some information needs to be corrected.",
+    title: "Error", network: "The server cannot be reached: check your Internet connection, then try again.", generic: "The action failed (code {status}). Try again; if it keeps failing, tell the Super Admin.", invalid: "Some information needs fixing: see the red messages under the fields.",
+    server: "The server is not responding properly right now. Please try again in a few minutes.", tooLarge: "The file is too large: pick a lighter image or document.",
     required: "This field is required.", passwordMismatch: "The two passwords do not match.",
     forbiddenTitle: "Access denied", forbidden: "You do not have permission to access this page.",
     notFoundTitle: "Page not found", notFound: "This page does not exist or has moved.",

@@ -21,7 +21,7 @@ const visibleWhere = {
   PHOTO: () => ({ model: "galleryItem", where: { album: publicAlbumWhere } }),
 };
 
-const notFound = () => new AppError("Publication introuvable", HTTP_STATUS.NOT_FOUND);
+const notFound = () => new AppError("Cette publication n'existe plus ou a été retirée", HTTP_STATUS.NOT_FOUND);
 const key = (type, id) => `${type}:${id}`;
 
 export async function assertTarget(type, id) {

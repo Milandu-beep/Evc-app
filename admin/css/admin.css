@@ -263,6 +263,11 @@ body.sidebar-collapsed .brand { justify-content: center; padding-inline: var(--s
 .input:focus { outline: none; border-color: var(--primary); box-shadow: var(--focus); }
 .input[readonly], .input:disabled, fieldset:disabled .input { opacity: 0.65; cursor: not-allowed; }
 .field--invalid .input { border-color: var(--error); }
+.reveal { position: relative; display: flex; }
+.reveal .input { padding-right: 48px; }
+.reveal__btn { position: absolute; inset: 0 0 0 auto; width: 46px; display: grid; place-items: center; border: 0; background: none; color: var(--text-muted, currentColor); cursor: pointer; border-radius: 0 10px 10px 0; }
+.reveal__btn:hover, .reveal__btn[aria-pressed="true"] { color: var(--primary); }
+.reveal__btn:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; }
 .textarea { resize: vertical; min-height: 96px; line-height: 1.6; }
 .select { appearance: none; padding-right: var(--s5); background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
 .select--compact { min-height: 36px; width: auto; padding: var(--s1) var(--s4) var(--s1) var(--s1); }

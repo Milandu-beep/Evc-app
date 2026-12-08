@@ -20,7 +20,7 @@ export default {
     previous: "Page précédente", next: "Page suivante", pagination: "Pagination",
     empty: "Aucun élément pour le moment.", emptyFiltered: "Aucun résultat pour ces critères.", emptyTrash: "La corbeille est vide.",
   },
-  form: {
+  form: { showPassword: "Afficher le mot de passe", hidePassword: "Masquer le mot de passe",
     content: "Contenu", contentHelp: "Le français est obligatoire, l'anglais facultatif.", languages: "Langues", optional: "facultatif", choose: "Choisir un fichier", remove: "Retirer", noFile: "Aucun fichier",
     preview: "Aperçu", fileReady: "Fichier prêt", uploading: "Envoi en cours…", uploaded: "Fichier envoyé.", tagsPlaceholder: "Ex. : baptême, jeunesse",
   },
@@ -30,7 +30,8 @@ export default {
     createFirst: "Enregistrez d'abord le contenu : la publication et les autres actions seront ensuite disponibles.",
   },
   errors: {
-    title: "Erreur", network: "Le serveur est injoignable. Vérifiez votre connexion.", generic: "Erreur inattendue ({status}).", invalid: "Certaines informations sont à corriger.",
+    title: "Erreur", network: "Le serveur est injoignable : vérifiez votre connexion Internet, puis réessayez.", generic: "L'action n'a pas abouti (code {status}). Réessayez ; si le problème continue, prévenez le Super Admin.", invalid: "Certaines informations sont à corriger : voyez les messages en rouge sous les champs.",
+    server: "Le serveur ne répond pas correctement pour le moment. Réessayez dans quelques minutes.", tooLarge: "Le fichier est trop lourd : choisissez une image ou un document plus léger.",
     required: "Ce champ est obligatoire.", passwordMismatch: "Les deux mots de passe ne correspondent pas.",
     forbiddenTitle: "Accès refusé", forbidden: "Vous n'avez pas la permission d'accéder à cette page.",
     notFoundTitle: "Page introuvable", notFound: "Cette page n'existe pas ou a été déplacée.",

@@ -5,7 +5,7 @@ import { authenticate, authenticateMember, authorize } from "../middleware/auth.
 import { loginLimiter, refreshLimiter, registerLimiter } from "../middleware/rateLimit.js";
 import { ROLES } from "../config/constants.js";
 import { idParam } from "../validators/common.js";
-import { changePasswordRules, loginRules, refreshTokenRules } from "../validators/auth.validator.js";
+import { loginRules, memberChangePasswordRules, refreshTokenRules } from "../validators/auth.validator.js";
 import { deleteMeRules, listMemberRules, registerRules, updateMeRules, updateMemberRules } from "../validators/member.validator.js";
 import * as c from "../controllers/member.controller.js";
 
@@ -19,7 +19,7 @@ publicMembers.get("/me", authenticateMember, asyncHandler(c.me));
 // Changer d'email vérifie le mot de passe : limiteur de la connexion dans ce cas seulement.
 const limitEmailChange = (req, res, next) => (req.body?.email !== undefined ? loginLimiter(req, res, next) : next());
 publicMembers.patch("/me", authenticateMember, limitEmailChange, updateMeRules, validate, asyncHandler(c.updateMe));
-publicMembers.patch("/me/password", authenticateMember, loginLimiter, changePasswordRules, validate, asyncHandler(c.changePassword));
+publicMembers.patch("/me/password", authenticateMember, loginLimiter, memberChangePasswordRules, validate, asyncHandler(c.changePassword));
 publicMembers.delete("/me", authenticateMember, loginLimiter, deleteMeRules, validate, asyncHandler(c.deleteMe));
 
 export const adminMembers = Router();

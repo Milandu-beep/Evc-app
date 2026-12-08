@@ -13,12 +13,14 @@ const nameField = (field, required) => {
 export const phoneField = body("phone").optional({ values: "null" })
   .isString().withMessage("phone : texte").bail().trim()
   .customSanitizer((v) => (v === "" ? null : v))
-  .custom((v) => v === null || /^[+0-9 ().-]{6,30}$/.test(v)).withMessage("Numéro de téléphone invalide");
+  .custom((v) => v === null || /^[+0-9 ().-]{6,30}$/.test(v)).withMessage("Numéro de téléphone invalide : chiffres, espaces et + uniquement (exemple : +243 81 000 0000)");
 // Photo de profil : identifiant d'un fichier envoyé dans « profiles/admins » ; null = retirée.
 export const photoField = body("photoId").optional({ values: "null" }).isUUID().withMessage("photoId : identifiant invalide");
 export const emailField = (required) =>
   (required ? body("email") : body("email").optional())
-    .isString().trim().isEmail().withMessage("Email invalide").bail().isLength({ max: 254 }).toLowerCase();
+    .isString().withMessage("L'adresse email est obligatoire").bail().trim()
+    .notEmpty().withMessage("L'adresse email est obligatoire").bail()
+    .isEmail().withMessage("Adresse email invalide : vérifiez son orthographe (exemple : nom@gmail.com)").bail().isLength({ max: 254 }).toLowerCase();
 
 const roleField = body("role").optional().isIn(ROLE_LIST).withMessage(`role : ${ROLE_LIST.join(", ")}`);
 // Liste de permissions : sans doublon (dédoublonnée), valeurs connues ; vide permis.

@@ -38,6 +38,20 @@ function shell(def, control, id, extra = null) {
   };
 }
 
+// Mot de passe : bouton « œil » pour afficher ou masquer ce qui est tapé.
+function reveal(input) {
+  const button = h("button", { type: "button", class: "reveal__btn", "aria-label": t("form.showPassword"), "aria-pressed": "false" }, icon("eye", { size: 18 }));
+  button.addEventListener("click", () => {
+    const shown = input.type === "password";
+    input.type = shown ? "text" : "password";
+    button.setAttribute("aria-pressed", String(shown));
+    button.setAttribute("aria-label", t(shown ? "form.hidePassword" : "form.showPassword"));
+    button.replaceChildren(icon(shown ? "eyeOff" : "eye", { size: 18 }));
+    input.focus();
+  });
+  return h("div", { class: "reveal" }, input, button);
+}
+
 const optionsOf = (def) => (typeof def.options === "function" ? def.options() : def.options ?? []);
 const optionLabel = (option) => (option.labelKey ? t(option.labelKey) : option.label ?? String(option.value));
 
@@ -62,7 +76,7 @@ function inputField(def) {
     autocomplete: def.autocomplete ?? (def.type === "password" ? "current-password" : "off"),
     readOnly: def.readOnly,
   });
-  const s = shell(def, input, id);
+  const s = shell(def, def.type === "password" ? reveal(input) : input, id);
   // Une couleur n'a pas de valeur « vide » dans le navigateur : on ne l'envoie que si elle a été choisie.
   let colorSet = false;
   if (def.type === "color") input.addEventListener("input", () => (colorSet = true));

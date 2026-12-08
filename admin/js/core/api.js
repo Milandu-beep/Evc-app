@@ -50,7 +50,11 @@ async function parse(res) {
   } catch {
     json = null;
   }
-  if (!res.ok) throw new ApiError(res.status, json?.message ?? t("errors.generic", { status: res.status }), json?.errors ?? null);
+  if (!res.ok) {
+    // Message explicite : serveur en panne (5xx) ou fichier trop lourd (413) ; sinon le message de l'API.
+    const message = res.status >= 500 ? t("errors.server") : res.status === 413 ? t("errors.tooLarge") : json?.message ?? t("errors.generic", { status: res.status });
+    throw new ApiError(res.status, message, json?.errors ?? null);
+  }
   return json ?? { data: null };
 }
 

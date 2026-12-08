@@ -10,7 +10,21 @@ export function field({ name, label, type = "text", value = "", hint = null, ...
   const error = h("p", { class: "field__error", id: `${id}-error`, hidden: true });
   const help = hint ? h("small", { class: "field__hint", id: `${id}-hint` }, hint) : null;
   const input = h("input", { id, name, type, value, class: "input", "aria-describedby": [help && `${id}-hint`, `${id}-error`].filter(Boolean).join(" "), ...attrs });
-  return h("div", { class: "field", dataset: { field: name } }, h("label", { for: id, class: "field__label" }, label), input, help, error);
+  return h("div", { class: "field", dataset: { field: name } }, h("label", { for: id, class: "field__label" }, label), type === "password" ? reveal(input) : input, help, error);
+}
+
+// Mot de passe : bouton « œil » pour afficher ou masquer ce qui est tapé.
+export function reveal(input) {
+  const button = h("button", { type: "button", class: "reveal__btn", "aria-label": t("form.showPassword"), "aria-pressed": "false" }, icon("eye", { size: 20 }));
+  button.addEventListener("click", () => {
+    const shown = input.type === "password";
+    input.type = shown ? "text" : "password";
+    button.setAttribute("aria-pressed", String(shown));
+    button.setAttribute("aria-label", t(shown ? "form.hidePassword" : "form.showPassword"));
+    button.replaceChildren(icon(shown ? "eyeOff" : "eye", { size: 20 }));
+    input.focus();
+  });
+  return h("div", { class: "reveal" }, input, button);
 }
 
 // Interrupteur (case à cocher stylée) avec texte d'aide.

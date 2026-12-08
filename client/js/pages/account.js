@@ -34,7 +34,7 @@ export async function renderJoin(params, query) {
       field({ name: "lastName", label: t("member.lastName"), autocomplete: "family-name", required: true, maxlength: 80 })),
     field({ name: "email", label: t("member.email"), type: "email", autocomplete: "email", required: true, inputmode: "email" }),
     field({ name: "phone", label: t("member.phone"), type: "tel", autocomplete: "tel", inputmode: "tel" }),
-    field({ name: "password", label: t("member.password"), type: "password", autocomplete: "new-password", required: true, minlength: 10, hint: t("member.passwordHint") }),
+    field({ name: "password", label: t("member.password"), type: "password", autocomplete: "new-password", required: true, minlength: 6, hint: t("member.passwordHint") }),
     toggle({ name: "newsOptIn", label: t("member.newsOptIn"), checked: true }),
     h("button", { type: "submit", class: "btn btn--primary btn--block" }, icon("userPlus", { size: 18 }), t("member.create")),
     h("p", { class: "auth__switch" }, t("member.haveAccount"), " ", h("a", { href: `#${withThen("/login", query)}` }, t("member.signIn"))));
@@ -111,7 +111,7 @@ export async function renderMe(params, query, token) {
 
   const password = onSubmit(h("form", { class: "card", novalidate: true }, h("h2", { class: "card__title" }, icon("lock", { size: 20 }), t("member.security")),
     field({ name: "currentPassword", label: t("member.currentPassword"), type: "password", autocomplete: "current-password", required: true }),
-    field({ name: "newPassword", label: t("member.newPassword"), type: "password", autocomplete: "new-password", required: true, minlength: 10, hint: t("member.passwordHint") }),
+    field({ name: "newPassword", label: t("member.newPassword"), type: "password", autocomplete: "new-password", required: true, minlength: 6, hint: t("member.passwordHint") }),
     h("button", { type: "submit", class: "btn btn--soft" }, t("member.changePassword"))), async (v) => {
     await member.changePassword(v.currentPassword, v.newPassword);
     password.reset();

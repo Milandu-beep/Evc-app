@@ -345,6 +345,11 @@ button { font: inherit; color: inherit; }
   color: var(--text); font: inherit; font-size: 16px; }
 .input:focus { outline: none; border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px var(--primary-soft); }
 .input[aria-invalid="true"] { border-color: var(--error-text); }
+.reveal { position: relative; display: flex; }
+.reveal .input { padding-right: 48px; }
+.reveal__btn { position: absolute; inset: 0 0 0 auto; width: 46px; display: grid; place-items: center; border: 0; background: none; color: var(--text-muted, currentColor); cursor: pointer; border-radius: 0 10px 10px 0; }
+.reveal__btn:hover, .reveal__btn[aria-pressed="true"] { color: var(--primary); }
+.reveal__btn:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; }
 .form__alert { display: flex; align-items: center; gap: var(--s1); margin: 0; padding: 10px 12px; border-radius: 10px;
   background: rgba(227, 27, 35, 0.1); color: var(--error-text); font-weight: 600; font-size: 14px; }
 .choices { display: grid; gap: var(--s1); margin: 0; padding: 0; border: 0; }
