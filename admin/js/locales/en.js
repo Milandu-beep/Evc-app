@@ -54,7 +54,7 @@ export default {
     sendDate: "Sending", sentAt: "Sent on", recipients: "Recipients reached", attempts: "Attempts", attempt: "attempt", error: "Error",
     reason: "Reason (optional)", language: "Language", email: "Email", password: "Password", currentPassword: "Current password",
     newPassword: "New password", confirmPassword: "Confirm password", initialPassword: "Initial password", role: "Role",
-    permissions: "Permissions", isActive: "Active account",
+    permissions: "Permissions", isActive: "Active account", phone: "Phone", profilePhoto: "Profile photo",
   },
   help: {
     endsAt: "Optional: without an end, the event ends at 11:59 pm on the same day.", capacity: "Empty = unlimited.",
@@ -67,6 +67,8 @@ export default {
     testDefault: "Empty = standard test message.", password: "At least 10 characters.", initialPassword: "At least 10 characters. Share it securely.",
     permissions: "Modules this administrator can manage. A Super Admin has them all.", selfRole: "You cannot change your own role.",
     deleteRule: "To delete this content, unpublish or archive it first.",
+    phone: "Optional. E.g. +243 81 234 5678.", emailChange: "Required only if you change your email.",
+    profilePhoto: "JPEG, PNG or WebP, 10 MB max. Shown in the admin.",
   },
   placeholders: { verse: "e.g. John 3:16", personTitle: "e.g. Senior Pastor", url: "/events/…" },
   actions: {
@@ -133,6 +135,9 @@ export default {
     sessionMeta: "Opened {created} · active {used}", closeSession: "Close", sessionClosed: "Session closed.",
     logoutAll: "Sign out everywhere", logoutAllHelp: "All your sessions will be closed, including this one.", loggedOutEverywhere: "All your sessions have been closed.",
     noPermission: "None (dashboard only)",
+    personal: "Personal information", saveProfile: "Save profile", profileSaved: "Profile updated.",
+    changePhoto: "Change photo", removePhoto: "Remove photo", photoSaved: "Profile photo updated.", photoRemoved: "Photo removed.",
+    uploading: "Uploading…", access: "Role and access",
   },
   codes: {
     state: {

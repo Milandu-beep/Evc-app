@@ -1,6 +1,7 @@
 import { h, mount } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { badge } from "../ui/badge.js";
+import { avatar } from "../ui/avatar.js";
 import { page } from "../ui/layout.js";
 import { createForm } from "../ui/form.js";
 import { confirm, formModal } from "../ui/modal.js";
@@ -18,6 +19,8 @@ const API = "/admin/admins";
 const PERMISSIONS = ["EVENTS", "NEWS", "DAILY_MESSAGES", "GALLERY", "SERMONS", "PEOPLE", "NOTIFICATIONS"];
 const permissionOptions = PERMISSIONS.map((p) => ({ value: p, labelKey: `codes.permission.${p}` }));
 const roleOptions = ["ADMIN", "SUPER_ADMIN"].map((r) => ({ value: r, labelKey: `codes.role.${r}` }));
+const PHOTO = { name: "photoId", type: "upload", kind: "image", folder: "profiles/admins", label: "fields.profilePhoto", nullable: true, wide: true, help: "help.profilePhoto" };
+const PHONE = { name: "phone", type: "tel", label: "fields.phone", max: 30, help: "help.phone", autocomplete: "tel" };
 const crumb = () => ({ label: t("modules.admins.title"), href: "#/admins" });
 
 // Les permissions ne s'appliquent qu'à un Admin : la case est grisée pour un Super Admin (il les a toutes).
@@ -41,7 +44,7 @@ export function renderAdminList(query = {}) {
       mount(results,
         dataTable({
           columns: [
-            { key: "name", label: "fields.name", render: (a) => h("span", { class: "cell-title" }, h("span", { class: "user-chip__avatar", "aria-hidden": "true" }, `${a.firstName[0] ?? ""}${a.lastName[0] ?? ""}`.toUpperCase()), h("span", {}, `${a.firstName} ${a.lastName}`, h("br"), h("small", { class: "muted" }, a.email))) },
+            { key: "name", label: "fields.name", render: (a) => h("span", { class: "cell-title" }, avatar(a), h("span", {}, `${a.firstName} ${a.lastName}`, h("br"), h("small", { class: "muted" }, a.email))) },
             { key: "role", label: "fields.role", render: (a) => badge(a.role, "role") },
             { key: "permissions", label: "fields.permissions", render: (a) => (a.role === "SUPER_ADMIN" ? t("admins.allPermissions") : t("admins.permissionCount", { count: a.permissions.length })), class: "hide-sm" },
             { key: "isActive", label: "fields.state", render: (a) => (a.deletedAt ? badge("DELETED", "state") : badge(a.isActive ? "ACTIVE" : "INACTIVE", "status")) },
@@ -85,10 +88,12 @@ export function renderAdminList(query = {}) {
     const form = createForm({ sections: [{ fields: [
       { name: "firstName", type: "text", label: "fields.firstName", required: true, max: 80 },
       { name: "lastName", type: "text", label: "fields.lastName", required: true, max: 80 },
-      { name: "email", type: "email", label: "fields.email", required: true, max: 254, wide: true },
+      { name: "email", type: "email", label: "fields.email", required: true, max: 254 },
+      PHONE,
       { name: "password", type: "password", label: "fields.initialPassword", required: true, minLength: 10, autocomplete: "new-password", help: "help.initialPassword", wide: true },
       { name: "role", type: "select", label: "fields.role", options: roleOptions, required: true, noEmpty: true },
       { name: "permissions", type: "checks", label: "fields.permissions", options: permissionOptions, wide: true, help: "help.permissions" },
+      PHOTO,
     ] }] });
     form.set({ role: "ADMIN", permissions: PERMISSIONS });
     bindRolePermissions(form);
@@ -128,12 +133,15 @@ export async function renderAdminEdit(id) {
     { title: "sections.general", fields: [
       { name: "firstName", type: "text", label: "fields.firstName", required: true, max: 80 },
       { name: "lastName", type: "text", label: "fields.lastName", required: true, max: 80 },
+      { name: "email", type: "email", label: "fields.email", required: true, max: 254 },
+      PHONE,
       { name: "role", type: "select", label: "fields.role", options: roleOptions, required: true, noEmpty: true, help: self ? "help.selfRole" : null },
       { name: "isActive", type: "checkbox", label: "fields.isActive" },
     ] },
+    { title: "fields.profilePhoto", fields: [{ ...PHOTO, label: "fields.photo" }] },
     { title: "fields.permissions", fields: [{ name: "permissions", type: "checks", label: "fields.permissions", options: permissionOptions, wide: true, help: "help.permissions" }] },
   ] });
-  form.set(admin);
+  form.set({ ...admin, photoId: admin.photo });
   bindRolePermissions(form);
   if (self) {
     form.fields.get("role").input.disabled = true;

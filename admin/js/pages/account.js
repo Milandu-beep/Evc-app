@@ -1,6 +1,7 @@
 import { h, mount } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { badge } from "../ui/badge.js";
+import { avatar } from "../ui/avatar.js";
 import { page } from "../ui/layout.js";
 import { createForm } from "../ui/form.js";
 import { confirm } from "../ui/modal.js";
@@ -11,7 +12,7 @@ import * as fmt from "../core/format.js";
 import * as session from "../core/session.js";
 import * as api from "../core/api.js";
 
-// Mon compte (docs/AUTH.md §2) : profil et permissions, sessions ouvertes, changement de mot de passe, déconnexion partout.
+// Mon compte (docs/AUTH.md §2) : informations personnelles (nom, téléphone, email, photo), rôle et permissions, sessions ouvertes, changement de mot de passe, déconnexion partout.
 const browserOf = (ua) => {
   if (!ua) return "—";
   const browser = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : null;
@@ -29,7 +30,7 @@ export function renderAccount({ onLoggedOutEverywhere }) {
       mount(sessionsHost, h("ul", { class: "session-list" }, sessions.map((s) => h("li", { class: ["session-list__item", s.current && "is-current"] },
         icon("monitor"),
         h("div", { class: "session-list__text" },
-          h("p", {}, h("strong", {}, browserOf(s.userAgent)), s.current ? h("span", { class: "badge badge--gold" }, t("account.thisSession")) : null),
+          h("p", {}, h("strong", {}, browserOf(s.userAgent)), s.current ? h("span", { class: "badge badge--primary" }, t("account.thisSession")) : null),
           h("p", { class: "muted" }, t("account.sessionMeta", { created: fmt.dateTime(s.createdAt), used: fmt.dateTime(s.lastUsedAt) }), s.ipAddress ? ` · ${s.ipAddress}` : "")),
         s.current ? null : h("button", { type: "button", class: "btn btn--ghost btn--small", onClick: async (e) => {
           e.currentTarget.disabled = true;
@@ -45,6 +46,71 @@ export function renderAccount({ onLoggedOutEverywhere }) {
       mount(sessionsHost, h("p", { class: "empty--error" }, err.message));
     }
   }
+
+  // Photo de profil : envoyée et associée en un seul appel (POST /auth/me/photo), même sans permission de module.
+  const photoInput = h("input", { id: "account-photo", type: "file", class: "visually-hidden", accept: "image/jpeg,image/png,image/webp" });
+  const photoStatus = h("span", { class: "upload__status", "aria-live": "polite" });
+  const photoActions = h("div", { class: "profile-photo__actions" },
+    h("label", { class: "btn btn--outline btn--small", for: "account-photo" }, icon("upload", { size: 16 }), t("account.changePhoto")),
+    admin.photo ? h("button", { type: "button", class: "btn btn--ghost btn--small", onClick: async (e) => {
+      e.currentTarget.disabled = true;
+      try {
+        session.updateProfile(await api.patch("/auth/me", { photoId: null }));
+        toast(t("account.photoRemoved"));
+        rerender();
+      } catch (err) {
+        toastError(err);
+        e.currentTarget.disabled = false;
+      }
+    } }, icon("trash", { size: 16 }), t("account.removePhoto")) : null,
+    photoStatus);
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files?.[0];
+    photoInput.value = "";
+    if (!file) return;
+    const data = new FormData();
+    data.append("file", file);
+    photoStatus.textContent = t("account.uploading");
+    try {
+      session.updateProfile(await api.upload("/auth/me/photo", data));
+      toast(t("account.photoSaved"));
+      rerender();
+    } catch (err) {
+      photoStatus.textContent = "";
+      toastError(err);
+    }
+  });
+  const photoBlock = h("div", { class: "profile-photo" }, avatar(admin, { size: "xl" }),
+    h("div", {}, h("p", { class: "field__label" }, t("fields.profilePhoto")), photoActions, h("p", { class: "field__help" }, t("help.profilePhoto"))), photoInput);
+
+  const profile = createForm({ sections: [{ fields: [
+    { name: "firstName", type: "text", label: "fields.firstName", required: true, max: 80, autocomplete: "given-name" },
+    { name: "lastName", type: "text", label: "fields.lastName", required: true, max: 80, autocomplete: "family-name" },
+    { name: "phone", type: "tel", label: "fields.phone", max: 30, help: "help.phone", autocomplete: "tel" },
+    { name: "email", type: "email", label: "fields.email", required: true, max: 254, autocomplete: "email" },
+    { name: "emailPassword", type: "password", label: "fields.currentPassword", help: "help.emailChange", autocomplete: "current-password", wide: true },
+  ] }] });
+  profile.set(admin);
+  const profileButton = h("button", { type: "submit", class: "btn btn--primary", form: profile.id }, icon("check", { size: 18 }), t("account.saveProfile"));
+  profile.onSubmit(async (v) => {
+    const body = {};
+    for (const key of ["firstName", "lastName", "phone"]) if (v[key] !== (admin[key] ?? null)) body[key] = v[key];
+    if (v.email && v.email.toLowerCase() !== admin.email) Object.assign(body, { email: v.email, currentPassword: v.emailPassword ?? "" });
+    if (!Object.keys(body).length) return toast(t("messages.noChanges"), "info");
+    let updated;
+    try {
+      updated = await api.patch("/auth/me", body);
+    } catch (err) {
+      // 403 : mot de passe actuel absent ou incorrect pour changer d'email.
+      if (err?.status === 403) return profile.setErrors([{ field: "emailPassword", message: err.message }], err.message);
+      if (err?.errors?.length) return profile.setErrors(err.errors.map((e) => (e.field === "currentPassword" ? { ...e, field: "emailPassword" } : e)), err.message);
+      throw err;
+    }
+    session.updateProfile(updated);
+    toast(t("account.profileSaved"));
+    rerender();
+  }, profileButton);
+  const rerender = () => renderAccount({ onLoggedOutEverywhere });
 
   const pwd = createForm({ sections: [{ fields: [
     { name: "currentPassword", type: "password", label: "fields.currentPassword", required: true, autocomplete: "current-password" },
@@ -83,10 +149,11 @@ export function renderAccount({ onLoggedOutEverywhere }) {
     breadcrumb: [{ label: t("nav.account") }],
     content: h("div", { class: "account" },
       h("section", { class: "card" },
-        h("h2", { class: "card__title" }, icon("user", { size: 18 }), t("account.profile")),
+        h("h2", { class: "card__title" }, icon("user", { size: 18 }), t("account.personal")),
+        photoBlock, profile.el, h("div", { class: "form__footer" }, profileButton)),
+      h("section", { class: "card" },
+        h("h2", { class: "card__title" }, icon("shield", { size: 18 }), t("account.access")),
         h("dl", { class: "meta" },
-          h("dt", {}, t("fields.name")), h("dd", {}, `${admin.firstName} ${admin.lastName}`),
-          h("dt", {}, t("fields.email")), h("dd", {}, admin.email),
           h("dt", {}, t("fields.role")), h("dd", {}, badge(admin.role, "role")),
           h("dt", {}, t("fields.permissions")), h("dd", { class: "cell-badges" }, admin.permissions.length ? admin.permissions.map((p) => h("span", { class: "badge badge--neutral" }, code("permission", p))) : t("account.noPermission")))),
       h("section", { class: "card" }, h("h2", { class: "card__title" }, icon("key", { size: 18 }), t("account.password")), pwd.el, h("div", { class: "form__footer" }, pwdButton)),

@@ -46,7 +46,7 @@ const optionLabel = (option) => (option.labelKey ? t(option.labelKey) : option.l
 // ---------------------------------------------------------------------------
 function inputField(def) {
   const id = uid();
-  const types = { text: "text", email: "email", password: "password", url: "url", number: "number", date: "date", datetime: "datetime-local", color: "color", search: "search" };
+  const types = { text: "text", email: "email", password: "password", url: "url", number: "number", date: "date", datetime: "datetime-local", color: "color", search: "search", tel: "tel" };
   const input = h("input", {
     id,
     name: def.path ?? def.name,
@@ -82,7 +82,7 @@ function inputField(def) {
       else if (def.type === "date") input.value = value ? String(value).slice(0, 10) : "";
       else if (def.type === "color") {
         colorSet = Boolean(value);
-        input.value = value ?? "#d4af37";
+        input.value = value ?? "#2f5da8";
       } else input.value = value ?? "";
     },
     setError: s.setError,

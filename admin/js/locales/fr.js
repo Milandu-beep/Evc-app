@@ -55,7 +55,7 @@ export default {
     sendDate: "Envoi", sentAt: "Envoyée le", recipients: "Destinataires atteints", attempts: "Tentatives", attempt: "tentative", error: "Erreur",
     reason: "Motif (facultatif)", language: "Langue", email: "Email", password: "Mot de passe", currentPassword: "Mot de passe actuel",
     newPassword: "Nouveau mot de passe", confirmPassword: "Confirmer le mot de passe", initialPassword: "Mot de passe initial", role: "Rôle",
-    permissions: "Permissions", isActive: "Compte actif",
+    permissions: "Permissions", isActive: "Compte actif", phone: "Téléphone", profilePhoto: "Photo de profil",
   },
   help: {
     endsAt: "Facultatif : sans fin, l'événement se termine à 23 h 59 le jour même.", capacity: "Vide = places illimitées.",
@@ -68,6 +68,8 @@ export default {
     testDefault: "Vide = message de test standard.", password: "10 caractères au moins.", initialPassword: "10 caractères au moins. À transmettre de façon sûre.",
     permissions: "Modules que cet administrateur peut gérer. Un Super Admin les a toutes.", selfRole: "Vous ne pouvez pas changer votre propre rôle.",
     deleteRule: "Pour supprimer ce contenu, dépubliez-le ou archivez-le d'abord.",
+    phone: "Facultatif. Ex. : +243 81 234 5678.", emailChange: "Requis seulement si vous changez votre email.",
+    profilePhoto: "JPEG, PNG ou WebP, 10 Mo au plus. Visible dans l'administration.",
   },
   placeholders: { verse: "Ex. : Jean 3:16", personTitle: "Ex. : Pasteur principal", url: "/events/…" },
   actions: {
@@ -134,6 +136,9 @@ export default {
     sessionMeta: "Ouverte le {created} · active le {used}", closeSession: "Fermer", sessionClosed: "Session fermée.",
     logoutAll: "Se déconnecter partout", logoutAllHelp: "Toutes vos sessions seront fermées, y compris celle-ci.", loggedOutEverywhere: "Toutes vos sessions ont été fermées.",
     noPermission: "Aucune (tableau de bord seulement)",
+    personal: "Informations personnelles", saveProfile: "Enregistrer le profil", profileSaved: "Profil mis à jour.",
+    changePhoto: "Changer la photo", removePhoto: "Retirer la photo", photoSaved: "Photo de profil mise à jour.", photoRemoved: "Photo retirée.",
+    uploading: "Envoi en cours…", access: "Rôle et accès",
   },
   codes: {
     state: {

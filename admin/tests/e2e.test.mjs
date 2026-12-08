@@ -429,13 +429,41 @@ try {
     await limitedCtx.close();
   });
 
+  await t("profil : téléphone et photo modifiés (avatar de la barre du haut), changement d'email sans mot de passe refusé", async () => {
+    await go("#/account");
+    await type("[name=phone]", "+243 81 234 5678");
+    await click("Enregistrer le profil");
+    await toastSeen("Profil mis à jour");
+    await idle();
+    must((await page.$eval("[name=phone]", (el) => el.value)) === "+243 81 234 5678", "téléphone enregistré");
+    const [chooser] = await Promise.all([page.waitForFileChooser(), page.click(".profile-photo label.btn")]);
+    await chooser.accept([await image("moi")]);
+    await toastSeen("Photo de profil mise à jour");
+    await page.waitForSelector(".topbar .user-chip__avatar img", { timeout: 8000 });
+    await idle();
+    await type("[name=email]", `autre-${tag}@example.test`);
+    await click("Enregistrer le profil");
+    await page.waitForSelector(".field--invalid [name=emailPassword]", { timeout: 8000 });
+    // Remise à l'état initial du compte de test.
+    await go("#/");
+    await go("#/account");
+    await page.$eval("[name=phone]", (el) => (el.value = ""));
+    await click("Enregistrer le profil");
+    await toastSeen("Profil mis à jour");
+    await idle();
+    await click("Retirer la photo");
+    await toastSeen("Photo retirée");
+    await idle();
+    must(!(await page.$(".topbar .user-chip__avatar img")), "photo retirée");
+  });
+
   await t("compte : sessions ouvertes, mot de passe actuel faux refusé, déconnexion de partout", async () => {
     await go("#/account");
     await page.waitForSelector(".session-list__item.is-current");
     await page.type("[name=currentPassword]", "pas-le-bon-mdp");
     await page.type("[name=newPassword]", "Nouveau-mot-de-passe-1");
     await page.type("[name=confirmPassword]", "Nouveau-mot-de-passe-1");
-    await page.click(".card button[type=submit]");
+    await click("Changer le mot de passe");
     await page.waitForSelector(".field__error:not([hidden])", { timeout: 8000 });
     must((await text()).includes("Mot de passe actuel incorrect"), "refus affiché");
   });

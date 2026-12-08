@@ -2,6 +2,7 @@ import { h, mount } from "./dom.js";
 import { icon } from "./icons.js";
 import { t, getLang, setLang, LANGUAGES } from "../core/i18n.js";
 import * as session from "../core/session.js";
+import { avatar } from "./avatar.js";
 
 // Mise en page de l'administration (UI_SYSTEM « Dashboard ») : barre latérale repliable, barre du haut fixe, fil d'Ariane.
 // nav : [{ path, label, icon, permission?, superAdmin? }] ; filtrée selon les permissions effectives.
@@ -42,7 +43,7 @@ function renderUser() {
   if (!admin) return null;
   return h("div", { class: "topbar__user" },
     h("a", { href: "#/account", class: "user-chip", title: t("nav.account") },
-      h("span", { class: "user-chip__avatar", "aria-hidden": "true" }, `${admin.firstName?.[0] ?? ""}${admin.lastName?.[0] ?? ""}`.toUpperCase()),
+      avatar(admin),
       h("span", { class: "user-chip__text" }, h("strong", {}, `${admin.firstName} ${admin.lastName}`), h("small", {}, t(`codes.role.${admin.role}`)))),
     h("button", { type: "button", class: "icon-btn", title: t("nav.logout"), "aria-label": t("nav.logout"), onClick: () => onLogout?.() }, icon("logout")));
 }
