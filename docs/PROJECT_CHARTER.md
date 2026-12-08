@@ -1,6 +1,7 @@
 # EVC APP - PROJECT CHARTER
-Version : 1.0
+Version : 1.15
 Statut : Validé
+Historique : 1.1 (2026-11-20) — roadmap révisée (Sprints 2.5 et 3 à 12) ; 1.2 (2026-11-20) — stockage : Cloudinary (images) + Supabase Storage (PDF, audio), Cloudflare R2 en évolution possible ; 1.3 (2026-11-20) — vidéos hébergées (MP4/WebM) via Cloudinary en plus des liens YouTube ; 1.4 (2026-11-20) — Cloudinary pour tous les fichiers (images, vidéos, PDF, audio), Supabase Storage abandonné ; 1.5 (2026-11-20) — roadmap : Événements en Sprint 4, authentification avancée en Sprint 5 ; 1.6 (2026-11-20) — roadmap en 15 étapes (Actualités, Messages du jour, Galerie, Prédications avant les notifications et le tableau de bord) ; 1.7 (2026-11-20) — Actualités (5) et Messages du jour (6) réalisés ; 1.8 (2026-11-20) — Galerie (7) réalisée ; 1.9 (2026-11-20) — Prédications (8) réalisées, avec la table générique People ; 1.10 (2026-11-20) — Notifications (9) : architecture découplée (NotificationService, FakeProvider, OneSignalProvider désactivé sans clés) ; 1.11 (2026-11-24) — Tableau de bord (10) : API en lecture seule (indicateurs, alertes, agenda, activité), voir docs/DASHBOARD.md ; 1.12 (2026-12-07) — Authentification avancée (11) : sessions, jeton de rafraîchissement à rotation, permissions par module, gestion des administrateurs, voir docs/AUTH.md ; 1.13 (2026-12-08) — Frontend administrateur (12) : interface HTML/CSS/JS sans framework dans admin/, voir docs/ADMIN_FRONTEND.md ; 1.14 (2026-12-08) — couleurs du logo (bleu, blanc, touche de rouge) pour l'administration et le site, profil personnel pour tous les administrateurs, rôles documentés (docs/ROLES.md), site public au style léger « Facebook Lite », interactions sociales en évolution ; 1.15 (2026-12-08) — site public (13) terminé : page Église façon page Facebook réglée depuis l'administration (docs/CHURCH.md), formulaires en panneaux, mode clair / sombre ; roadmap : comptes Membres (15) avant les interactions sociales (16), déploiement de production en 17
 Projet : Plateforme officielle de l'Église Vie Céleste (EVC)
 
 ---
@@ -63,6 +64,10 @@ Peut gérer :
 - notifications
 - messages quotidiens
 
+Le Super Admin peut restreindre un Admin à certains modules (permissions fines, voir docs/AUTH.md).
+
+Chaque administrateur gère son propre profil (nom, téléphone, email, photo). Utilité de chaque rôle et permission : docs/ROLES.md.
+
 ---
 
 # 5. Technologies
@@ -92,11 +97,17 @@ JWT
 
 ## Notifications
 
-OneSignal
+OneSignal, via un NotificationService indépendant du fournisseur (voir docs/NOTIFICATIONS.md) : les modules de contenu n'appellent
+jamais OneSignal, ils émettent des événements de domaine
 
 ## Stockage
 
-Supabase Storage
+Via un service unique (StorageService) et un fournisseur interchangeable :
+
+- Cloudinary : tous les fichiers (images, vidéos, PDF, audio)
+- Cloudflare R2 : évolution possible, sans modifier la logique métier
+
+La base de données ne stocke que les métadonnées. Voir docs/STORAGE_ARCHITECTURE.md.
 
 ---
 
@@ -142,6 +153,9 @@ src/
 - Médiathèque
 - Contact
 
+Présentation : fil d'actualités léger inspiré de « Facebook Lite » (cartes empilées, chargement progressif, images légères,
+fonctionne sur petits téléphones et connexions lentes), aux couleurs du logo. Le même site devient la PWA (14).
+
 ## Administration
 
 - Authentification
@@ -171,7 +185,8 @@ Formats supportés :
 - Images
 - PDF
 - MP3
-- Vidéos YouTube
+- Vidéos YouTube (liens)
+- Vidéos MP4/WebM hébergées (Cloudinary)
 
 ---
 
@@ -281,43 +296,27 @@ Supabase
 
 # 16. Roadmap
 
-Sprint 1
+1. Fondation et authentification ✅
+2. Base de données ✅
+3. Stockage (StorageService, Cloudinary) ✅
+4. Événements ✅
+5. Actualités ✅
+6. Messages du jour ✅
+7. Galerie ✅
+8. Prédications ✅
+9. Notifications OneSignal ✅ (fournisseur OneSignal prêt, activé dès que les clés sont fournies)
+10. Tableau de bord ✅ (API en lecture seule, voir docs/DASHBOARD.md ; 11 suites, 210 vérifications passées sur PostgreSQL 16 le 2026-12-07)
+11. Authentification avancée ✅ (sessions, jetons de rafraîchissement à rotation, permissions par module, gestion des administrateurs ; voir docs/AUTH.md)
+12. Frontend administrateur ✅ (admin/, HTML/CSS/JS sans compilation, FR/EN, responsive ; 18 parcours de bout en bout dans Chrome sur la vraie API ; voir docs/ADMIN_FRONTEND.md)
+13. Site public ✅ (fil d'actualités léger style « Facebook Lite », page Église façon page Facebook réglée dans l'administration, mode clair / sombre ; voir docs/PUBLIC_SITE.md et docs/CHURCH.md)
+14. PWA (installation sur le téléphone, hors connexion, notifications)
+15. Comptes Membres : « Rejoindre la communauté Vie Céleste » / « Devenir membre », suivre l'église, recevoir les nouvelles
+16. Interactions sociales : « j'aime », commentaires et partages sur les publications et les photos (réservés aux membres connectés)
+17. Déploiement de production (Vercel, Railway ou VPS, Cloudinary, nom de domaine)
 
-- Backend
-- Authentification
-- Base de données
+Déploiement de test actif depuis le 2026-12-08 : API sur Railway (base Neon), administration et site public sur Vercel.
 
-Sprint 2
-
-- Dashboard
-
-Sprint 3
-
-- Événements
-
-Sprint 4
-
-- Actualités
-
-Sprint 5
-
-- Messages quotidiens
-
-Sprint 6
-
-- Notifications
-
-Sprint 7
-
-- Médiathèque
-
-Sprint 8
-
-- PWA
-
-Sprint 9
-
-- Déploiement
+La médiathèque de la première version est répartie entre la Galerie (7) et les Prédications (8).
 
 ---
 

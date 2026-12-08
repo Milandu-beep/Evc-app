@@ -5,29 +5,54 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
+    "build": "prisma generate",
     "start": "node src/server.js",
-    "seed": "node prisma/seed.js"
+    "seed": "node prisma/seed.js",
+    "storage:cleanup": "node scripts/storage-cleanup.js",
+    "test": "node tests/run-all.mjs",
+    "test:auth": "node tests/auth.test.mjs",
+    "test:sessions": "node tests/sessions.test.mjs",
+    "test:admins": "node tests/admins.test.mjs",
+    "test:profile": "node tests/profile.test.mjs",
+    "test:storage": "node tests/storage.stub.test.mjs",
+    "test:storage:cloudinary": "node tests/storage.cloudinary.test.mjs",
+    "test:events": "node tests/events.test.mjs",
+    "test:news": "node tests/news.test.mjs",
+    "test:daily-messages": "node tests/dailyMessages.test.mjs",
+    "test:gallery": "node tests/gallery.test.mjs",
+    "test:people": "node tests/people.test.mjs",
+    "test:sermons": "node tests/sermons.test.mjs",
+    "test:notifications": "node tests/notifications.test.mjs",
+    "test:dashboard": "node tests/dashboard.test.mjs",
+    "test:dashboard:rules": "node tests/dashboard.rules.test.mjs",
+    "test:church": "node tests/church.test.mjs",
+    "db:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "bcrypt": "^6.0.0",
-    "cookie-parser": "^1.4.7",
+    "cloudinary": "^2.11.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
     "express-validator": "^7.3.2",
+    "file-type": "^22.3.0",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
     "pg": "^8.23.1",
-    "prisma": "^7.10.1"
+    "prisma": "^7.10.1",
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

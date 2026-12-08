@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#2f5da8">
+  <!-- Scripts et styles du site uniquement ; images et médias en HTTPS (Cloudinary, YouTube). Voir docs/ADMIN_FRONTEND.md §3. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' https: blob:; connect-src 'self' http://localhost:* https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>EVC Admin</title>
+  <link rel="icon" type="image/png" href="assets/icon-96.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="js/theme-init.js"></script>
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div id="app" aria-live="polite"></div>
+  <noscript><p class="noscript">L'administration EVC nécessite JavaScript. · EVC administration requires JavaScript.</p></noscript>
+</body>
+</html>

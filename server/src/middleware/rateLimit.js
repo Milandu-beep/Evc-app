@@ -11,3 +11,42 @@ export const loginLimiter = rateLimit({
   handler: (req, res) =>
     sendError(res, "Trop de tentatives, réessayez plus tard", HTTP_STATUS.TOO_MANY_REQUESTS),
 });
+
+// Rafraîchissement des sessions : 60 par 15 minutes et par IP (un appel toutes les 15 minutes par onglet suffit).
+export const refreshLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (req, res) =>
+    sendError(res, "Trop de requêtes, réessayez plus tard", HTTP_STATUS.TOO_MANY_REQUESTS),
+});
+
+// Limite les envois de fichiers : 100 par 15 minutes et par IP (galerie de photos comprise).
+export const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (req, res) =>
+    sendError(res, "Trop d'envois, réessayez plus tard", HTTP_STATUS.TOO_MANY_REQUESTS),
+});
+
+// Lecture publique : 1000 requêtes par 15 minutes et par IP (plusieurs visiteurs peuvent partager une IP).
+export const publicLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 1000,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (req, res) =>
+    sendError(res, "Trop de requêtes, réessayez plus tard", HTTP_STATUS.TOO_MANY_REQUESTS),
+});
+
+// Compteurs publics (vues, écoutes, téléchargements) : 120 par minute et par IP.
+export const counterLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 120,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (req, res) => sendError(res, "Trop de requêtes, réessayez plus tard", HTTP_STATUS.TOO_MANY_REQUESTS),
+});
