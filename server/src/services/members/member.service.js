@@ -15,10 +15,10 @@ const ENTITY = "members";
 const DUMMY_HASH = "$2b$12$2L4ZcSpvlPridB6JR3SxZOw60FLTpeTkL9rAIcBVgevNS1xJSyaZi";
 
 const emailTaken = () =>
-  new AppError("Cet email est déjà utilisé", HTTP_STATUS.CONFLICT, [{ field: "email", message: "Cet email est déjà utilisé" }]);
-const gone = () => new AppError("Compte introuvable ou désactivé", HTTP_STATUS.UNAUTHORIZED);
+  new AppError("Un compte existe déjà avec cet email : connectez-vous plutôt", HTTP_STATUS.CONFLICT, [{ field: "email", message: "Un compte existe déjà avec cet email : connectez-vous plutôt" }]);
+const gone = () => new AppError("Ce compte n'existe plus ou a été désactivé par l'église", HTTP_STATUS.UNAUTHORIZED);
 const notFound = () => new AppError("Membre introuvable", HTTP_STATUS.NOT_FOUND);
-const wrongPassword = () => new AppError("Mot de passe incorrect", HTTP_STATUS.FORBIDDEN, [{ field: "password", message: "Mot de passe incorrect" }]);
+const wrongPassword = () => new AppError("Mot de passe incorrect", HTTP_STATUS.FORBIDDEN, [{ field: "password", message: "Ce mot de passe ne correspond pas à votre compte" }]);
 
 // Profil renvoyé au membre lui-même : jamais le mot de passe.
 // eslint-disable-next-line no-unused-vars
@@ -51,7 +51,7 @@ export async function register({ requestMembership = false, ...input }, req) {
 export async function login(email, plainPassword, req) {
   const member = await prisma.member.findUnique({ where: { email } });
   const valid = await comparePassword(plainPassword, member?.password ?? DUMMY_HASH);
-  if (!member || !valid || !member.isActive) throw new AppError("Email ou mot de passe incorrect", HTTP_STATUS.UNAUTHORIZED);
+  if (!member || !valid || !member.isActive) throw new AppError("Email ou mot de passe incorrect : vérifiez les deux (le mot de passe tient compte des majuscules)", HTTP_STATUS.UNAUTHORIZED);
   const updated = await prisma.member.update({ where: { id: member.id }, data: { lastLoginAt: new Date() } });
   return { ...(await sessions.open(member.id, req)), member: toPublic(updated) };
 }
@@ -81,7 +81,7 @@ export async function updateProfile(id, fields) {
   if ("requestMembership" in input) Object.assign(data, membershipChange(current, input.requestMembership, new Date()));
   if ("email" in input && input.email !== current.email) {
     if (!input.currentPassword || !(await comparePassword(input.currentPassword, current.password))) {
-      throw new AppError("Mot de passe actuel incorrect", HTTP_STATUS.FORBIDDEN, [{ field: "currentPassword", message: "Mot de passe actuel incorrect" }]);
+      throw new AppError("Mot de passe actuel incorrect", HTTP_STATUS.FORBIDDEN, [{ field: "currentPassword", message: "Ce n'est pas votre mot de passe actuel" }]);
     }
     if (await prisma.member.findUnique({ where: { email: input.email }, select: { id: true } })) throw emailTaken();
     data.email = input.email;
@@ -94,7 +94,7 @@ export async function updateProfile(id, fields) {
 export async function changePassword(member, currentPassword, newPassword) {
   const row = await prisma.member.findUnique({ where: { id: member.id }, select: { password: true } });
   if (!row || !(await comparePassword(currentPassword, row.password))) {
-    throw new AppError("Mot de passe actuel incorrect", HTTP_STATUS.FORBIDDEN, [{ field: "currentPassword", message: "Mot de passe actuel incorrect" }]);
+    throw new AppError("Mot de passe actuel incorrect", HTTP_STATUS.FORBIDDEN, [{ field: "currentPassword", message: "Ce n'est pas votre mot de passe actuel" }]);
   }
   await prisma.member.update({ where: { id: member.id }, data: { password: await hashPassword(newPassword) } });
   return { sessionsClosed: await sessions.revokeAll(member.id, "PASSWORD_CHANGED", { exceptSessionId: member.sessionId }) };

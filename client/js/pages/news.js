@@ -1,6 +1,7 @@
 import { h, paragraphs } from "../ui/dom.js";
 import { show, setAlternates, redirectToLanguage } from "../ui/layout.js";
-import { spinner, errorState, picture, postHeader, pageHeader } from "../ui/components.js";
+import { spinner, errorState, postHeader, pageHeader } from "../ui/components.js";
+import { zoomable } from "./cards.js";
 import { isCurrent } from "../core/router.js";
 import { t } from "../core/i18n.js";
 import * as api from "../core/api.js";
@@ -25,8 +26,7 @@ export async function renderNews({ slug }, query, token) {
     h("article", { class: "card post post--full" },
       postHeader({ kind: "news", date: n.publishedAt, badge: n.isFeatured ? t("badges.featured") : null }),
       h("h1", { class: "post__title post__title--big" }, n.title),
-      n.coverImage ? h("div", { class: "post__media" }, picture(n.coverImage, { alt: n.title, thumb: false, eager: true })) : null,
+      zoomable(n.coverImage, { alt: n.title, title: n.title, path: `/news/${n.slug}`, eager: true }),
       h("div", { class: "prose" }, paragraphs(n.content)),
-      social.bar),
-    social.section);
+      social.bar));
 }

@@ -56,6 +56,8 @@ try {
     must(dup.s === 409 && dup.b.errors?.[0]?.field === "email", `doublon ${dup.s}`);
     const bad = await call("POST", "/members/register", { body: { firstName: "", lastName: "Y", email: "pas-un-email", password: "court" } });
     must(bad.s === 422 && ["firstName", "email", "password"].every((f) => bad.b.errors.some((e) => e.field === f)), "validations");
+    const pwd = bad.b.errors.find((e) => e.field === "password");
+    must(/au moins 6 caractères/.test(pwd.message), `minimum membre : ${pwd.message}`);
   });
 
   await t("cloisonnement : un jeton de membre n'ouvre pas l'administration, un jeton d'administrateur n'ouvre pas un compte membre", async () => {

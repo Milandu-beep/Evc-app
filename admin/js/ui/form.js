@@ -38,6 +38,20 @@ function shell(def, control, id, extra = null) {
   };
 }
 
+// Mot de passe : bouton « œil » pour afficher ou masquer ce qui est tapé.
+function reveal(input) {
+  const button = h("button", { type: "button", class: "reveal__btn", "aria-label": t("form.showPassword"), "aria-pressed": "false" }, icon("eye", { size: 18 }));
+  button.addEventListener("click", () => {
+    const shown = input.type === "password";
+    input.type = shown ? "text" : "password";
+    button.setAttribute("aria-pressed", String(shown));
+    button.setAttribute("aria-label", t(shown ? "form.hidePassword" : "form.showPassword"));
+    button.replaceChildren(icon(shown ? "eyeOff" : "eye", { size: 18 }));
+    input.focus();
+  });
+  return h("div", { class: "reveal" }, input, button);
+}
+
 const optionsOf = (def) => (typeof def.options === "function" ? def.options() : def.options ?? []);
 const optionLabel = (option) => (option.labelKey ? t(option.labelKey) : option.label ?? String(option.value));
 
@@ -62,7 +76,7 @@ function inputField(def) {
     autocomplete: def.autocomplete ?? (def.type === "password" ? "current-password" : "off"),
     readOnly: def.readOnly,
   });
-  const s = shell(def, input, id);
+  const s = shell(def, def.type === "password" ? reveal(input) : input, id);
   // Une couleur n'a pas de valeur « vide » dans le navigateur : on ne l'envoie que si elle a été choisie.
   let colorSet = false;
   if (def.type === "color") input.addEventListener("input", () => (colorSet = true));
@@ -257,13 +271,13 @@ export const field = (def) => (FACTORIES[def.type] ?? inputField)(def);
 // ---------------------------------------------------------------------------
 // Icône d'en-tête de chaque panneau (mise en page « panels »), d'après le titre de la section.
 const SECTION_ICONS = {
-  "sections.general": "edit", "sections.schedule": "calendar", "sections.media": "image", "sections.options": "star",
+  "sections.general": "edit", "sections.schedule": "calendar", "sections.media": "image", "sections.options": "star", "sections.sharing": "bell",
   "sections.profile": "user", "sections.message": "send", "sections.sending": "bell", "fields.permissions": "shield",
   "fields.profilePhoto": "image",
 };
 
 // En-tête de panneau : pastille d'icône, titre, description facultative.
-export const panelHead = (title, iconName, description) => h("legend", { class: "panel__head" },
+export const panelHead = (title, iconName, description, tag = "legend") => h(tag, { class: "panel__head" },
   h("span", { class: "panel__icon", "aria-hidden": "true" }, icon(iconName ?? "file", { size: 18 })),
   h("span", { class: "panel__titles" }, h("span", { class: "panel__title" }, t(title)), description ? h("span", { class: "panel__desc" }, t(description)) : null));
 
@@ -274,15 +288,19 @@ export function createForm({ sections = [], translations = null, layout = "stack
   const fields = new Map(); // chemin -> champ
   const general = h("div", { class: "form__errors", role: "alert", hidden: true });
 
-  const sectionEls = sections.map((section) =>
-    h("fieldset", { class: ["form__section", section.class, panels && "panel"] },
+  const grid = (section) => h("div", { class: "form__grid" }, section.fields.map((def) => {
+    const f = field({ ...def, path: def.name });
+    fields.set(def.name, f);
+    return f.el;
+  }));
+  // Section « collapsed » : options secondaires repliées (formulaire plus léger), dépliées d'un toucher ou en cas d'erreur.
+  const sectionEls = sections.map((section) => (section.collapsed
+    ? h("details", { class: ["form__section form__section--more", section.class, panels && "panel"] },
+      h("summary", { class: "panel__summary" }, panelHead(section.title ?? "sections.more", section.icon ?? SECTION_ICONS[section.title] ?? "sliders", section.description ?? "form.moreHelp", "span"), icon("chevronDown", { size: 18 })),
+      grid(section))
+    : h("fieldset", { class: ["form__section", section.class, panels && "panel"] },
       section.title ? (panels ? panelHead(section.title, section.icon ?? SECTION_ICONS[section.title], section.description) : h("legend", { class: "form__legend" }, t(section.title))) : null,
-      h("div", { class: "form__grid" }, section.fields.map((def) => {
-        const f = field({ ...def, path: def.name });
-        fields.set(def.name, f);
-        return f.el;
-      }))),
-  );
+      grid(section))));
 
   let translationEl = null;
   if (translations) {
@@ -366,6 +384,7 @@ export function createForm({ sections = [], translations = null, layout = "stack
         general.append(h("p", {}, message ?? t("errors.invalid")), rest.length ? h("ul", {}, rest.map((m) => h("li", {}, m))) : null);
       }
       if (first) {
+        first.f.el.closest("details")?.setAttribute("open", "");
         const lang = first.path.match(/^translations\.(\w+)\./)?.[1];
         if (lang && translationEl) translationEl.selectLanguage(lang);
         first.f.focus();

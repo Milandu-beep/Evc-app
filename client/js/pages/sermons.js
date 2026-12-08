@@ -1,13 +1,13 @@
 import { h, paragraphs } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { show, setAlternates, redirectToLanguage } from "../ui/layout.js";
-import { spinner, errorState, picture, pageHeader, moreButton, empty } from "../ui/components.js";
+import { spinner, errorState, pageHeader, moreButton, empty } from "../ui/components.js";
 import { isCurrent, navigate } from "../core/router.js";
 import { t } from "../core/i18n.js";
 import * as fmt from "../core/format.js";
 import * as api from "../core/api.js";
 import { socialBlock } from "../ui/social.js";
-import { sermonCard } from "./cards.js";
+import { sermonCard, zoomable } from "./cards.js";
 
 // Prédications : liste avec recherche ; détail avec lecteur (audio, vidéo hébergée ou YouTube chargé au toucher) et documents.
 export async function renderSermons(params, query, token) {
@@ -68,7 +68,7 @@ export async function renderSermon({ slug }, query, token) {
   };
   const video = s.youtube ? youtubePlayer(s.youtube, s.title)
     : s.video ? h("div", { class: "player player--video" }, h("video", { src: s.video.url, poster: s.video.thumbnailUrl ?? s.cover?.url ?? null, controls: true, preload: "none", playsinline: true, onPlay }))
-      : s.cover ? h("div", { class: "post__media post__media--top" }, picture(s.cover, { alt: s.title, thumb: false, eager: true })) : null;
+      : zoomable(s.cover, { alt: s.title, title: s.title, path: `/sermons/${s.slug}`, className: "post__media post__media--top", eager: true });
   if (s.youtube) video.addEventListener("click", onPlay, { once: true });
   const social = socialBlock({ type: "SERMON", id: s.id, title: s.title, path: `/sermons/${s.slug}` });
   show(s.title,
@@ -88,6 +88,5 @@ export async function renderSermon({ slug }, query, token) {
       s.documents?.length ? h("div", { class: "docs" }, h("h2", { class: "section-title" }, t("sermons.documents")),
         h("ul", {}, s.documents.filter((d) => d.url).map((d) => h("li", {}, h("a", { href: d.url, target: "_blank", rel: "noopener noreferrer", onClick: () => api.count(`/sermons/${s.id}/downloads`) },
           icon("file", { size: 18 }), h("span", {}, d.title), d.bytes ? h("small", {}, ` · ${Math.max(1, Math.round(d.bytes / 1024))} Ko`) : null))))) : null,
-      social.bar),
-    social.section);
+      social.bar));
 }

@@ -67,20 +67,20 @@ export const events = {
   form: {
     translations: { required: ["fr"], fields: [
       { name: "title", type: "text", label: "fields.title", required: true, max: 150, wide: true },
-      { name: "description", type: "textarea", label: "fields.description", required: true, max: 10000, rows: 8, wide: true },
       { name: "location", type: "text", label: "fields.location", max: 200, nullable: true, wide: true },
+      { name: "description", type: "textarea", label: "fields.description", max: 10000, rows: 5, nullable: true, wide: true, help: "help.optionalDescription" },
     ] },
+    // L'essentiel d'abord (titre, date, lieu, affiche) ; le reste replié dans « Plus d'options ».
     sections: [
       { title: "sections.schedule", fields: [
         { name: "startsAt", type: "datetime", label: "fields.startsAt", required: true },
-        { name: "endsAt", type: "datetime", label: "fields.endsAt", nullable: true, help: "help.endsAt" },
         { name: "type", type: "select", label: "fields.type", options: opts(["SERVICE", "CONFERENCE", "SEMINAR", "RETREAT", "YOUTH", "PRAYER", "EVANGELISM", "OTHER"], "eventType"), required: true, noEmpty: true },
-        { name: "capacity", type: "number", label: "fields.capacity", min: 1, max: 1000000, nullable: true, help: "help.capacity" },
       ] },
       { title: "sections.media", fields: [{ name: "coverImageId", type: "upload", kind: "image", folder: "events/covers", label: "fields.coverImage", nullable: true, wide: true }] },
-      { title: "sections.options", fields: [
-        featured,
-        { name: "notifyOnPublish", type: "checkbox", label: "fields.notifyOnPublish" },
+      { title: "sections.sharing", fields: [{ name: "notifyOnPublish", type: "checkbox", label: "fields.notifyOnPublish" }, featured] },
+      { collapsed: true, fields: [
+        { name: "endsAt", type: "datetime", label: "fields.endsAt", nullable: true, help: "help.endsAt" },
+        { name: "capacity", type: "number", label: "fields.capacity", min: 1, max: 1000000, nullable: true, help: "help.capacity" },
         { name: "registrationRequired", type: "checkbox", label: "fields.registrationRequired" },
         { name: "registrationUrl", type: "url", label: "fields.registrationUrl", nullable: true, max: 500 },
         { name: "color", type: "color", label: "fields.color", nullable: true },
@@ -125,7 +125,7 @@ export const news = {
     ] },
     sections: [
       { title: "sections.media", fields: [{ name: "coverImageId", type: "upload", kind: "image", folder: "news/covers", label: "fields.coverImage", nullable: true, wide: true }] },
-      { title: "sections.options", fields: [featured, { name: "notifyOnPublish", type: "checkbox", label: "fields.notifyOnPublish" }] },
+      { title: "sections.sharing", fields: [{ name: "notifyOnPublish", type: "checkbox", label: "fields.notifyOnPublish" }, featured] },
     ],
   },
   toForm: (i) => ({ ...i, coverImageId: i.coverImage, translations: translationsOf(i, ["title", "excerpt", "content"]) }),
@@ -207,9 +207,6 @@ export const sermons = {
       { title: "sections.general", fields: [
         { name: "date", type: "date", label: "fields.date", required: true },
         { name: "preacherId", type: "select", label: "fields.preacher", load: relation("/admin/people", (p) => p.name), nullable: true, help: "help.preacher" },
-        { name: "seriesId", type: "select", label: "fields.series", load: relation("/admin/sermon-series", (s) => titleOf(s)), nullable: true },
-        { name: "seriesPosition", type: "number", label: "fields.seriesPosition", min: 1, max: 1000, nullable: true },
-        { name: "tags", type: "tags", label: "fields.tags", wide: true },
       ] },
       { title: "sections.media", fields: [
         { name: "audioFileId", type: "upload", kind: "audio", folder: "sermons/audio", label: "fields.audio", nullable: true },
@@ -217,7 +214,12 @@ export const sermons = {
         { name: "youtubeUrl", type: "url", label: "fields.youtubeUrl", nullable: true, max: 300, wide: true },
         { name: "coverImageId", type: "upload", kind: "image", folder: "sermons/thumbnails", label: "fields.coverImage", nullable: true, help: "help.sermonCover" },
       ] },
-      { title: "sections.options", fields: [featured, { name: "notifyOnPublish", type: "checkbox", label: "fields.notifyOnPublish" }] },
+      { title: "sections.sharing", fields: [{ name: "notifyOnPublish", type: "checkbox", label: "fields.notifyOnPublish" }, featured] },
+      { collapsed: true, fields: [
+        { name: "seriesId", type: "select", label: "fields.series", load: relation("/admin/sermon-series", (s) => titleOf(s)), nullable: true },
+        { name: "seriesPosition", type: "number", label: "fields.seriesPosition", min: 1, max: 1000, nullable: true },
+        { name: "tags", type: "tags", label: "fields.tags", wide: true },
+      ] },
     ],
   },
   defaults: () => ({ date: fmt.todayYmd() }),
@@ -338,9 +340,8 @@ export const gallery = {
       { title: "sections.general", fields: [
         { name: "date", type: "date", label: "fields.date" },
         { name: "linkedEventId", type: "select", label: "fields.linkedEvent", load: relation("/admin/events", (e) => `${titleOf(e)} (${fmt.day(e.startsAt?.slice(0, 10))})`, { sort: "startsAt", order: "desc" }), nullable: true },
-        featured,
-        sortOrder,
       ] },
+      { collapsed: true, fields: [featured, sortOrder] },
       { title: "sections.media", fields: [{ name: "coverImageId", type: "upload", kind: "image", folder: "gallery", label: "fields.coverImage", nullable: true, wide: true, help: "help.albumCover" }] },
     ],
   },

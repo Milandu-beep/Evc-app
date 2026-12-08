@@ -8,7 +8,7 @@ const validate = (req, res, next) => {
   if (result.isEmpty()) return next();
 
   const errors = result.array().map((e) => ({ field: e.path, message: e.msg }));
-  return next(new AppError("Données invalides", HTTP_STATUS.UNPROCESSABLE, errors));
+  return next(new AppError("Certaines informations sont à corriger : voyez les messages sous les champs", HTTP_STATUS.UNPROCESSABLE, errors));
 };
 
 export default validate;

@@ -20,8 +20,33 @@ const url = (path, query = {}) => {
   return u;
 };
 
+// Message d'erreur explicite : le serveur ne répond pas (5xx), trop d'essais (429), sinon le message de l'API.
+function failure(status, json, page = false) {
+  if (status === 404 && (page || !json?.message)) return new ApiError(status, t("errors.notFound"));
+  if (status === 429) return new ApiError(status, json?.message ?? t("errors.tooMany"));
+  if (status >= 500) return new ApiError(status, t("errors.server"));
+  return new ApiError(status, json?.message ?? t("errors.generic"), json?.errors ?? []);
+}
+
+// Réponses récentes gardées en mémoire 60 s : revenir sur un écran (onglet, retour) l'affiche tout de suite,
+// et deux écrans qui demandent la même chose ne font qu'une requête.
+const FRESH_MS = 60 * 1000;
+const memory = new Map(); // url -> { at, promise }
+const MEMORY_MAX = 80;
+
 // Renvoie le corps complet : { data, meta? }.
-export async function get(path, query) {
+export function get(path, query) {
+  const key = url(path, query).href;
+  const hit = memory.get(key);
+  if (hit && Date.now() - hit.at < FRESH_MS) return hit.promise;
+  const promise = fetchJson(path, query);
+  memory.set(key, { at: Date.now(), promise });
+  promise.catch(() => memory.delete(key));
+  if (memory.size > MEMORY_MAX) memory.delete(memory.keys().next().value);
+  return promise;
+}
+
+async function fetchJson(path, query) {
   let res;
   try {
     res = await fetch(url(path, query), { headers: { Accept: "application/json" }, credentials: "omit" });
@@ -29,7 +54,7 @@ export async function get(path, query) {
     throw new ApiError(0, t("errors.network"));
   }
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, res.status === 404 ? t("errors.notFound") : (json?.message ?? t("errors.generic")));
+  if (!res.ok) throw failure(res.status, json, true);
   return json ?? { data: null };
 }
 
@@ -66,7 +91,7 @@ export async function send(method, path, { body, token } = {}) {
     throw new ApiError(0, t("errors.network"));
   }
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, json?.message ?? t("errors.generic"), json?.errors ?? []);
+  if (!res.ok) throw failure(res.status, json);
   return json ?? { data: null };
 }
 

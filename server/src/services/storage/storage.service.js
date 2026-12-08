@@ -3,6 +3,8 @@ import { stat, unlink } from "node:fs/promises";
 import prisma, { prismaRaw } from "../../config/prisma.js";
 import {
   DEFAULT_PROVIDER,
+  PLACEHOLDER_WIDTH,
+  RESPONSIVE_WIDTHS,
   FILE_KINDS,
   FOLDERS,
   isValidFolder,
@@ -89,12 +91,23 @@ export function toDto(file, extra = {}) {
     duration: file.duration,
     url: provider.urlFor(file),
     thumbnailUrl: hasThumbnail ? provider.urlFor(file, { thumbnail: true }) : null,
+    ...imageVariants(file),
     createdAt: file.createdAt,
     ...extra,
   };
 }
 
 export const urlFor = (file, options) => getProvider(file.provider).urlFor(file, options);
+
+// Variantes d'une image pour un affichage net et rapide : srcset (le navigateur prend la largeur adaptée à l'écran)
+// et aperçu minuscule (flou de chargement, couleur dominante). Rien pour une vidéo ou un document.
+export function imageVariants(file) {
+  if (file?.resourceType !== "IMAGE") return {};
+  const widths = RESPONSIVE_WIDTHS.filter((w) => !file.width || w < file.width);
+  const srcset = widths.map((w) => `${urlFor(file, { width: w })} ${w}w`);
+  if (file.width) srcset.push(`${urlFor(file)} ${file.width}w`);
+  return { srcset: srcset.join(", "), placeholderUrl: urlFor(file, { width: PLACEHOLDER_WIDTH }) };
+}
 
 // ---------------------------------------------------------------------------
 // Envoi

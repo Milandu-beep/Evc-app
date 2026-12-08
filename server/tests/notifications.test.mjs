@@ -389,6 +389,35 @@ await t("administration : liste (statut, type, audience, texte, dates, tri avec 
   for (const qs of ["limit=1000", "status=FOO", "type=X", "audience=KING", "sort=title", "from=x"]) must((await api("GET", `${N}?${qs}`)).s === 422, qs);
   must((await api("GET", `${N}/00000000-0000-4000-8000-000000000000`)).s === 404 && (await api("GET", `${N}/abc`)).s === 422 && (await api("GET", `${N}/00000000-0000-4000-8000-000000000000/history`)).s === 404, "inconnue / invalide");
 });
+await t("CLOCHE DU SITE : /notifications/feed — envoyées seulement, ni test ni admins, audience selon le profil, langue, plus récentes d'abord, 60 jours", async () => {
+  const sent = (over, fr = "feed", en = null) => prismaRaw.notification.create({ data: { type: "GENERAL", status: "SENT", sentAt: new Date(), ...over,
+    translations: { create: [{ language: "fr", title: `ntf-${tag} ${fr}`, message: "corps fr", url: "/events/x" }, ...(en ? [{ language: "en", title: en, message: "body en" }] : [])] } } });
+  const all = await sent({ audience: "ALL", sentAt: new Date(Date.now() - 60e3) }, "tous", "everyone");
+  const visitors = await sent({ audience: "VISITORS" }, "visiteurs");
+  const members = await sent({ audience: "MEMBERS" }, "membres");
+  const admins = await sent({ audience: "ADMINS" }, "admins");
+  const test = await sent({ audience: "ALL", type: "TEST" }, "test");
+  const old = await sent({ audience: "ALL", sentAt: new Date(Date.now() - 61 * D) }, "ancienne");
+  const draft = await prismaRaw.notification.create({ data: { status: "DRAFT", translations: { create: [{ language: "fr", title: `ntf-${tag} brouillon`, message: "m" }] } } });
+  const ids = (r) => r.b.data.map((n) => n.id);
+  const visitor = await api("GET", "/notifications/feed", null, { auth: false });
+  must(visitor.s === 200 && visitor.h.get("cache-control").includes("no-store"), "lecture publique sans cache partagé");
+  must(ids(visitor).includes(all.id) && ids(visitor).includes(visitors.id), "tous + visiteurs");
+  must(![members, admins, test, old, draft].some((n) => ids(visitor).includes(n.id)), "ni membres, ni admins, ni test, ni ancienne, ni brouillon");
+  must(ids(visitor).indexOf(visitors.id) < ids(visitor).indexOf(all.id), "plus récentes d'abord");
+  const item = visitor.b.data.find((n) => n.id === all.id);
+  must(item.title === `ntf-${tag} tous` && item.body === "corps fr" && item.path === "/events/x" && item.sentAt && item.image === null, JSON.stringify(item));
+  const en = (await api("GET", "/notifications/feed?lang=en", null, { auth: false })).b.data.find((n) => n.id === all.id);
+  must(en.title === "everyone" && en.body === "body en", "traduction anglaise");
+  const email = `feed-${tag}@example.com`;
+  const reg = await api("POST", "/members/register", { firstName: "Cloche", lastName: "Test", email, password: `Feed-${tag}` }, { auth: false });
+  const member = await fetch(base + "/notifications/feed", { headers: { authorization: "Bearer " + reg.b.data.token } }).then((r) => r.json());
+  const mids = member.data.map((n) => n.id);
+  must(mids.includes(all.id) && mids.includes(members.id) && !mids.includes(visitors.id), "membre : tous + membres, pas visiteurs");
+  must((await api("GET", "/notifications/feed?limit=0", null, { auth: false })).s === 422, "limit invalide -> 422");
+  await prismaRaw.member.deleteMany({ where: { email } });
+});
+
 await t("audit : actions des administrateurs tracées (jamais les textes) ; création automatique sans administrateur", async () => {
   const log = (action) => prismaRaw.auditLog.findMany({ where: { entity: "notifications", action, createdAt: { gte: started } } });
   const [c, u, st, d, r] = await Promise.all(["CREATE", "UPDATE", "STATUS_CHANGE", "DELETE", "RESTORE"].map(log));

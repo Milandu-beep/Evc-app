@@ -83,6 +83,7 @@ export const publicList = async (req, res) => {
     type: q.type,
     when: q.when ?? "upcoming",
     featured: q.featured,
+    order: q.order,
     page: q.page ?? 1,
     limit: q.limit ?? 12,
   });

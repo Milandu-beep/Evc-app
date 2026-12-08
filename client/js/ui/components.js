@@ -17,12 +17,28 @@ export function errorState(err, retry) {
 
 export const empty = (text) => h("div", { class: "state" }, h("p", {}, text));
 
-// Image hébergée : miniature dans les listes, dimensions réservées (pas de saut à l'affichage), chargement différé.
-export function picture(file, { alt = "", thumb = true, className = "media", eager = false } = {}) {
+// Image hébergée, nette sur tous les écrans : le navigateur choisit dans srcset la largeur adaptée à l'écran et à sa densité
+// de pixels (sizes : place occupée dans la page). Dimensions réservées (pas de saut), aperçu flou pendant le chargement.
+export const SIZES = { feed: "(min-width: 720px) 680px, 100vw", tile: "(min-width: 720px) 220px, 50vw", thumb: "(min-width: 720px) 170px, 34vw" };
+export function picture(file, { alt = "", thumb = true, className = "media", eager = false, sizes = SIZES.feed } = {}) {
   if (!file) return null;
-  const src = (thumb && file.thumbnailUrl) || file.url;
+  const src = (thumb && !file.srcset && file.thumbnailUrl) || file.url;
   const ratio = file.width && file.height ? `${file.width} / ${file.height}` : null;
-  return h("img", { src, alt, class: className, loading: eager ? "eager" : "lazy", decoding: "async", width: file.width ?? null, height: file.height ?? null, style: ratio ? { aspectRatio: ratio } : null });
+  const img = h("img", {
+    src, alt, class: [className, file.placeholderUrl && "is-loading-img"], loading: eager ? "eager" : "lazy", decoding: "async", fetchpriority: eager ? "high" : null,
+    srcset: file.srcset ?? null, sizes: file.srcset ? sizes : null,
+    width: file.width ?? null, height: file.height ?? null,
+    style: { ...(ratio && { aspectRatio: ratio }), ...(file.placeholderUrl && { backgroundImage: `url("${file.placeholderUrl}")` }) },
+  });
+  if (file.placeholderUrl) {
+    const done = () => {
+      img.classList.remove("is-loading-img");
+      img.style.backgroundImage = "";
+    };
+    if (img.complete) done();
+    else img.addEventListener("load", done, { once: true });
+  }
+  return img;
 }
 
 // Toast discret (copie du lien…)
@@ -56,31 +72,14 @@ export async function share({ title, path }) {
   }
 }
 
-export const shareButton = (title, path) =>
-  h("button", { type: "button", class: "action", onClick: () => share({ title, path }) }, icon("share", { size: 18 }), h("span", {}, t("actions.share")));
-
-export const actionLink = (href, iconName, label) => h("a", { href, class: "action" }, icon(iconName, { size: 18 }), h("span", {}, label));
-
-// En-tête de publication façon fil d'actualités : logo de l'église, nom, type et date.
+// En-tête de publication façon fil d'actualités : logo de l'église (vers sa page), nom, type, date et « public ».
 export function postHeader({ kind, date, badge = null }) {
   return h("div", { class: "post__head" },
-    h("img", { src: "assets/icon-96.png", alt: "", class: "post__avatar", width: 40, height: 40 }),
+    h("a", { href: "#/church", class: "post__avatar-link", "aria-label": t("app.church") }, h("img", { src: "assets/icon-96.png", alt: "", class: "post__avatar", width: 40, height: 40 })),
     h("div", { class: "post__who" },
-      h("strong", {}, t("app.church")),
-      h("span", { class: "post__meta" }, t(`kinds.${kind}`), date ? ` · ${relative(date)}` : "")),
+      h("a", { href: "#/church", class: "post__name" }, t("app.church")),
+      h("span", { class: "post__meta" }, h("span", { class: "post__kind" }, t(`kinds.${kind}`)), date ? ` · ${relative(date)} · ` : " · ", icon("globe", { size: 12 }))),
     badge ? h("span", { class: "badge badge--accent" }, badge) : null);
-}
-
-// Carte de publication : { kind, date, title, text, media, href, actions[] ou footer (barre sociale), badge }
-export function postCard({ kind, date, title, text, media = null, href, actions = [], footer = null, badge = null, extra = null }) {
-  return h("article", { class: "card post" },
-    postHeader({ kind, date, badge }),
-    h("a", { href, class: "post__body" },
-      h("h2", { class: "post__title" }, title),
-      text ? h("p", { class: "post__text" }, text) : null,
-      extra,
-      media ? h("div", { class: "post__media" }, media) : null),
-    footer ?? h("div", { class: "post__actions" }, actions));
 }
 
 // Bouton « Voir plus » : appelle load() puis se retire s'il n'y a plus rien à charger.
@@ -92,13 +91,30 @@ export function moreButton(load) {
     try {
       const hasMore = await load();
       if (!hasMore) btn.remove();
+      delete btn.dataset.failed;
     } catch (err) {
+      btn.dataset.failed = "1"; // plus de chargement automatique : la personne réessaie elle-même
       toast(err.message);
     } finally {
       btn.disabled = false;
       btn.classList.remove("is-loading");
     }
   });
+  return btn;
+}
+
+// Défilement continu : le bouton « Voir plus » se déclenche tout seul quand il arrive à l'écran (il reste cliquable).
+export function autoMore(btn) {
+  if (!("IntersectionObserver" in window)) return btn;
+  const io = new IntersectionObserver((entries) => {
+    if (!btn.isConnected) return io.disconnect();
+    if (!entries.some((e) => e.isIntersecting) || btn.disabled || btn.dataset.failed) return;
+    btn.click();
+    // Après le chargement, on observe à nouveau : si le bouton est encore visible, la page suivante suit.
+    const again = () => (btn.disabled ? setTimeout(again, 150) : btn.isConnected && !btn.dataset.failed && (io.unobserve(btn), io.observe(btn)));
+    setTimeout(again, 150);
+  }, { rootMargin: "600px 0px" });
+  io.observe(btn);
   return btn;
 }
 

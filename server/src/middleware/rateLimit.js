@@ -9,7 +9,7 @@ export const loginLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
   handler: (req, res) =>
-    sendError(res, "Trop de tentatives, réessayez plus tard", HTTP_STATUS.TOO_MANY_REQUESTS),
+    sendError(res, "Trop de tentatives en peu de temps : par sécurité, patientez 15 minutes avant de réessayer", HTTP_STATUS.TOO_MANY_REQUESTS),
 });
 
 // Inscriptions des membres du site : 10 comptes par heure et par IP (anti création en masse).
@@ -29,7 +29,7 @@ export const commentLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
   handler: (req, res) =>
-    sendError(res, "Trop de commentaires, réessayez dans quelques minutes", HTTP_STATUS.TOO_MANY_REQUESTS),
+    sendError(res, "Vous avez envoyé beaucoup de commentaires d'un coup : patientez quelques minutes avant d'en écrire un autre", HTTP_STATUS.TOO_MANY_REQUESTS),
 });
 
 // Rafraîchissement des sessions : 60 par 15 minutes et par IP (un appel toutes les 15 minutes par onglet suffit).

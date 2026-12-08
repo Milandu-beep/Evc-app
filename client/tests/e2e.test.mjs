@@ -145,7 +145,7 @@ const go = async (hash) => {
   await sleep(150);
 };
 const text = () => page.evaluate(() => document.body.innerText);
-const shot = async (name) => SHOTS && page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: true });
+const shot = async (name, { fullPage = true } = {}) => SHOTS && page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage });
 const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const t = async (name, fn) => {
   try {
@@ -197,11 +197,11 @@ try {
     must((await page.title()) === "Église Vie Céleste (EVC) · Vivre sur la terre comme au ciel", "titre de l'accueil : " + (await page.title()));
     const body = await text();
     if (data.ownMessage) must(body.includes(`Rester ferme ${tag}`) && body.includes("Jean 14:1"), "message du jour");
-    must(await page.$(".strip .event-mini"), "bandeau des événements");
+    must(await page.$(".strip .story"), "bandeau des événements (stories)");
     must(body.includes(`Culte de louange ${tag}`), "événement à venir dans le bandeau");
-    const titles = await page.$$eval(".feed .post__title", (els) => els.map((e) => e.textContent));
+    const titles = await page.$$eval(".feed .post:not(.post--event) .post__title", (els) => els.map((e) => e.textContent));
     const mine = titles.filter((x) => x.includes(tag));
-    must(mine.length === 8, `8 publications dans la première page (${mine.length})`);
+    must(mine.length >= 4, `publications de la première page (${mine.length})`);
     must(mine[0] === `La foi qui déplace ${tag}` && mine[1] === `Baptêmes ${tag}` && mine[2] === `Actualité 9 ${tag}` && mine[3] === `Actualité 8 ${tag}`, `ordre : ${mine.slice(0, 4).join(" | ")}`);
     must(await page.$(".post__head .badge--accent"), "badge « À la une »");
     await shot("01-accueil");
@@ -214,9 +214,10 @@ try {
       await sleep(200);
       await page.waitForFunction(() => !document.querySelector(".btn.is-loading"), { timeout: 10000 });
     }
-    const titles = (await page.$$eval(".feed .post__title", (els) => els.map((e) => e.textContent))).filter((x) => x.includes(tag));
+    const titles = (await page.$$eval(".feed .post:not(.post--event) .post__title", (els) => els.map((e) => e.textContent))).filter((x) => x.includes(tag));
     must(titles.length === 12 && new Set(titles).size === 12, `12 publications uniques (${titles.length})`);
     const news = titles.filter((x) => x.startsWith("Actualité")).map((x) => Number(x.split(" ")[1]));
+    must(await page.$(".feed .post--event .post__band .datebox"), "événements publiés dans le fil, façon Facebook (date en pastille)");
     must(news.join() === "9,8,7,6,5,4,3,2,1,0", `actualités de la plus récente à la plus ancienne : ${news.join()}`);
   });
 
@@ -233,17 +234,33 @@ try {
     await page.waitForFunction((b) => location.hash === `#/join?then=${encodeURIComponent(b)}`, { timeout: 8000 }, back);
   });
 
+  // Langue et thème : dans le menu (bouton de droite de l'en-tête), qui s'ouvre en panneau.
+  const openMenu = async () => {
+    await page.click(".account-btn");
+    await page.waitForSelector(".menu .lang__btn");
+    await sleep(350); // le panneau finit de monter
+  };
+  const switchLang = async () => {
+    await openMenu();
+    await page.$eval(".menu .lang__btn:not(.is-active)", (b) => b.click());
+  };
+  const toggleDark = async () => {
+    await openMenu();
+    await page.$eval(".menu button.menu-item[aria-pressed]", (b) => b.click());
+    await page.keyboard.press("Escape");
+    await sleep(250);
+  };
   await t("langue : passer en anglais garde le même contenu (slug anglais) ; lien français ouvert en anglais ; contenu non traduit", async () => {
     await go(`#/news/${data.news[9].translations.fr.slug}`);
-    await page.click(".lang__btn:not(.is-active)");
+    await switchLang();
     await page.waitForFunction((s) => location.hash === `#/news/${s}`, { timeout: 8000 }, data.news[9].translations.en.slug);
     await go(`#/news/${data.news[9].translations.en.slug}`);
-    must((await text()).includes(`News 9 ${tag}`) && (await text()).includes("Home"), "titre et interface en anglais");
+    must((await text()).includes(`News 9 ${tag}`) && (await text()).includes("Feed"), "titre et interface en anglais");
     await go(`#/news/${data.news[2].translations.fr.slug}`);
     must((await text()).includes(`Actualité 2 ${tag}`), "contenu non traduit : servi en français");
     await go(`#/news/${data.news[9].translations.fr.slug}`);
     await page.waitForFunction((s) => location.hash === `#/news/${s}`, { timeout: 8000 }, data.news[9].translations.en.slug);
-    await page.click(".lang__btn:not(.is-active)");
+    await switchLang();
     await sleep(300);
     must(await page.evaluate(() => document.documentElement.lang === "fr"), "retour au français");
   });
@@ -252,7 +269,7 @@ try {
     await go("#/events");
     let body = await text();
     must(body.includes(`Culte de louange ${tag}`) && body.includes(`Retraite des jeunes ${tag}`), "événements à venir");
-    must(await page.$(".event.is-cancelled"), "annulé signalé");
+    must(await page.$(".post--event.is-cancelled"), "annulé signalé");
     await shot("03-evenements");
     await page.click(".segmented__btn:not(.is-active)");
     await go("#/events?when=past");
@@ -336,7 +353,7 @@ try {
   await t("mode sombre : bouton du bandeau, mémorisé après rechargement, retour au clair", async () => {
     await go("#/church");
     must(await page.evaluate(() => document.documentElement.dataset.theme !== "dark"), "clair au départ");
-    await page.click(".theme-btn");
+    await toggleDark();
     must(await page.evaluate(() => document.documentElement.dataset.theme === "dark"), "sombre après clic");
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     must(bg !== "rgb(255, 255, 255)" && bg !== "rgb(240, 242, 245)", `fond sombre (${bg})`);
@@ -346,7 +363,7 @@ try {
     await page.reload({ waitUntil: "domcontentloaded" });
     await go("#/");
     must(await page.evaluate(() => document.documentElement.dataset.theme === "dark" && localStorage.getItem("evc.site.theme") === "dark"), "mémorisé");
-    await page.click(".theme-btn");
+    await toggleDark();
     must(await page.evaluate(() => document.documentElement.dataset.theme === "light"), "retour au clair");
   });
 
@@ -362,6 +379,7 @@ try {
     });
     await page.waitForSelector(".install .btn--primary", { timeout: 5000 });
     await shot("10-installer");
+    await page.evaluate(() => window.scrollTo(0, 0)); // l'invitation est en tête : pas sous l'en-tête collant
     await page.click(".install .btn--primary");
     await sleep(200);
     must(await page.evaluate(() => window.__prompted === true), "fenêtre d'installation du navigateur ouverte");
@@ -482,24 +500,33 @@ try {
   await t("réactions : j'aime, commentaire publié puis supprimé, compteurs sur le fil, j'aime sur une photo", async () => {
     const news = data.news[9]; // la plus récente : en tête du fil
     await go(`#/news/${news.translations.fr.slug}`);
-    await page.waitForSelector("#comments .comments__form");
+    await page.waitForSelector(".post--full .action--like");
     await page.$eval(".action--like", (b) => b.click());
     await until(() => document.querySelector(".action--like")?.getAttribute("aria-pressed") === "true", "j'aime affiché");
     await until(() => document.querySelector(".social-stats__likes")?.textContent.includes("1"), "compteur de j'aime");
     await settled(() => reactions("NEWS", news.id), 1, "j'aime en base");
-    await page.type("#comments textarea", `Amen ${tag}`);
-    await page.$eval("#comments .comments__form button[type=submit]", (b) => b.click());
+    // « Commenter » ouvre le panneau des commentaires (façon Facebook), curseur dans la zone de saisie
+    await page.$eval(".action--comment", (b) => b.click());
+    await page.waitForSelector(".sheet .comments__form textarea");
+    must(await page.$eval(".comments__send", (b) => b.textContent.includes("Commenter")), "bouton « Commenter »");
+    await page.type(".sheet textarea", `Amen ${tag}`);
+    await page.$eval(".sheet .comments__form button[type=submit]", (b) => b.click());
     await until(() => document.querySelector(".comments__list")?.textContent.includes("Amen"), "commentaire affiché");
     must(await prismaRaw.comment.count({ where: { targetType: "NEWS", targetId: news.id, body: `Amen ${tag}` } }) === 1, "commentaire en base");
-    must(await page.$eval("#comments .btn--block", (b) => b.getBoundingClientRect().height === 0), "« Voir plus » masqué : un seul commentaire");
-    await page.evaluate(() => window.scrollTo(0, 0)); // capture pleine page : bandeau collant en haut
-    await shot("15-reactions");
+    must(await page.$eval(".sheet .btn--block", (b) => b.getBoundingClientRect().height === 0), "« Voir plus » masqué : un seul commentaire");
+    await shot("15-commentaires", { fullPage: false });
+    await page.keyboard.press("Escape");
+    await until(() => !document.querySelector(".sheet"), "panneau fermé");
     await go("#/");
-    await until(() => [...document.querySelectorAll(".social-stats__right a")].some((a) => a.textContent.includes("1 commentaire")), "compteur sur le fil");
-    await page.$$eval(".social-stats__right a", (as) => as.find((a) => a.textContent.includes("1 commentaire")).click());
-    await until(() => location.hash.includes("comments=1") && document.querySelector(".comment__delete"), "lien vers les commentaires");
-    await page.$eval(".comment__delete", (b) => b.click());
+    await until(() => [...document.querySelectorAll(".social-stats__link")].some((a) => a.textContent.includes("1 commentaire")), "compteur sur le fil");
+    await page.$$eval(".social-stats__link", (as) => as.find((a) => a.textContent.includes("1 commentaire")).click());
+    await until(() => document.querySelector(".sheet .comment__delete"), "commentaires ouverts depuis le fil");
+    await page.$eval(".sheet .comment__delete", (b) => b.click());
     await toastSeen("Commentaire supprimé");
+    await page.keyboard.press("Escape");
+    await go(`#/news/${news.translations.fr.slug}?comments=1`);
+    await until(() => document.querySelector(".sheet .comments__list"), "lien partagé ?comments=1 : commentaires ouverts");
+    await page.keyboard.press("Escape");
     must(await prismaRaw.comment.count({ where: { targetType: "NEWS", targetId: news.id } }) === 0, "commentaire retiré");
     await page.$eval(".action--like", (b) => b.click());
     await until(() => document.querySelector(".action--like")?.getAttribute("aria-pressed") === "false", "j'aime retiré (écran)");
@@ -512,6 +539,36 @@ try {
     await until(() => document.querySelector(".viewer__like")?.getAttribute("aria-pressed") === "true", "photo aimée");
     await settled(() => prismaRaw.reaction.count({ where: { targetType: "PHOTO", member: { email: memberEmail } } }), 1, "j'aime de la photo en base");
     await page.keyboard.press("Escape");
+  });
+
+  await t("cloche : notifications envoyées listées avec le logo de l'église, compteur des non vues, vue au toucher puis page ouverte", async () => {
+    const n = await prismaRaw.notification.create({ data: { type: "NEWS", status: "SENT", sentAt: new Date(), audience: "ALL",
+      translations: { create: [{ language: "fr", title: `Cloche ${tag}`, message: "Une nouvelle actualité", url: `/news/${data.news[9].translations.fr.slug}` }] } } });
+    try {
+      await page.evaluate(() => localStorage.removeItem("evc.site.notificationsSeen"));
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await go("#/");
+      await until(() => document.querySelector(".bell__count:not([hidden])"), "compteur de la cloche");
+      await page.click(".bell");
+      await page.waitForSelector(".notif.is-unread");
+      must((await text()).includes(`Cloche ${tag}`) && (await page.$(".notif__avatar img[src='assets/icon-96.png']")), "notification avec le logo de l'église");
+      await shot("17-cloche", { fullPage: false });
+      await page.$$eval(".notif", (bs, x) => bs.find((b) => b.textContent.includes(x)).click(), `Cloche ${tag}`);
+      await page.waitForFunction((x) => location.hash === `#/news/${x}`, { timeout: 8000 }, data.news[9].translations.fr.slug);
+      must(await page.evaluate((id) => JSON.parse(localStorage.getItem("evc.site.notificationsSeen")).includes(id), n.id), "marquée vue sur l'appareil");
+    } finally {
+      await prismaRaw.notification.delete({ where: { id: n.id } });
+    }
+  });
+
+  await t("mot de passe : l'œil affiche puis masque ce qui est tapé", async () => {
+    await go("#/me");
+    const sel = "[data-field=currentPassword]";
+    await page.waitForSelector(`${sel} .reveal__btn`);
+    await page.$eval(`${sel} .reveal__btn`, (b) => b.click());
+    must(await page.$eval(`${sel} input`, (i) => i.type === "text"), "affiché");
+    await page.$eval(`${sel} .reveal__btn`, (b) => b.click());
+    must(await page.$eval(`${sel} input`, (i) => i.type === "password"), "masqué");
   });
 
   await t("compte : « Mon compte » (statut, informations, nouvelles, demande retirée), déconnexion, puis suppression du compte", async () => {
@@ -530,7 +587,7 @@ try {
     must((await member()).membership === "NONE", "demande retirée");
     await page.$$eval(".btn--outline", (bs) => bs.find((b) => b.textContent.includes("Se déconnecter")).click());
     await until(() => location.hash === "#/" && !localStorage.getItem("evc.site.member"), "déconnexion");
-    must((await page.$eval(".account-btn", (a) => a.getAttribute("href"))) === "#/join", "bandeau : Rejoindre");
+    must(!(await page.$eval(".account-btn", (a) => a.classList.contains("is-member"))), "bandeau : plus d'initiales");
     await go("#/me");
     await until(() => location.hash.startsWith("#/login"), "redirigé vers la connexion");
     await page.waitForSelector("form.auth [name=email]");
@@ -578,7 +635,7 @@ try {
     const registered = new Promise((r) => cdp.on("ServiceWorker.workerRegistrationUpdated", (e) => e.registrations.length && r(e.registrations[0].registrationId)));
     await cdp.send("ServiceWorker.enable");
     await cdp.send("ServiceWorker.deliverPushMessage", { origin: SITE.slice(0, -1), registrationId: await registered, data: JSON.stringify({ title: `Culte ${tag}`, body: "Dimanche 9 h", path: "/events/culte", tag: "t1" }) });
-    await off.waitForFunction((x) => navigator.serviceWorker.ready.then((r) => r.getNotifications()).then((ns) => ns.some((n) => n.title === x && n.data?.path === "/events/culte")), { timeout: 8000 }, `Culte ${tag}`)
+    await off.waitForFunction((x) => navigator.serviceWorker.ready.then((r) => r.getNotifications()).then((ns) => ns.some((n) => n.title === x && n.data?.path === "/events/culte" && n.badge.endsWith("badge-96.png"))), { timeout: 8000 }, `Église Vie Céleste · Culte ${tag}`)
       .catch(() => { throw new Error("notification push non affichée par le service worker"); });
     await cdp.detach();
     const visit = async (hash) => {

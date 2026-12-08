@@ -4,20 +4,22 @@ import { installMode, install, dismissInstall, onInstallChange } from "../core/p
 import { pushInvite } from "../ui/push.js";
 import { hasAccount } from "../core/member.js";
 import { show } from "../ui/layout.js";
-import { skeletonFeed, errorState, moreButton, empty } from "../ui/components.js";
+import { skeletonFeed, errorState, moreButton, autoMore, empty } from "../ui/components.js";
 import { isCurrent } from "../core/router.js";
 import { t } from "../core/i18n.js";
 import * as api from "../core/api.js";
-import { newsCard, sermonCard, albumCard, messageCard, eventMini } from "./cards.js";
+import { newsCard, sermonCard, albumCard, messageCard, eventCard, eventStory } from "./cards.js";
 
-// Fil d'accueil (docs/PUBLIC_SITE.md §2) : message du jour épinglé, bandeau des prochains événements, puis actualités,
-// prédications et albums mêlés du plus récent au plus ancien. « Voir plus » demande la page suivante de chaque source.
+// Fil d'actualité (docs/PUBLIC_SITE.md §2) : message du jour épinglé, prochains événements en « stories », puis tout ce que
+// l'église publie (événements, actualités, prédications, albums) mêlé du plus récent au plus ancien, façon Facebook.
+// La page suivante se charge toute seule en arrivant au bas du fil (bouton « Voir plus » en secours).
 const PAGE = 8;
 const LIMIT = 6;
 const dayKey = (ymd) => (ymd ? `${ymd}T12:00:00.000Z` : "");
 
 const SOURCES = [
   { path: "/news", key: (n) => n.publishedAt ?? "", card: newsCard },
+  { path: "/events", query: { when: "all", order: "recent" }, key: (e) => e.publishedAt ?? "", card: eventCard },
   { path: "/sermons", key: (s) => dayKey(s.date), card: sermonCard },
   { path: "/gallery/albums", key: (a) => dayKey(a.date), card: albumCard },
 ];
@@ -39,7 +41,7 @@ export function createFeed() {
 
   async function fill() {
     await Promise.all(sources.filter((s) => !s.done && !s.buffer.length).map(async (s) => {
-      const { data, meta } = await api.get(s.path, { page: s.page + 1, limit: LIMIT });
+      const { data, meta } = await api.get(s.path, { ...s.query, page: s.page + 1, limit: LIMIT });
       s.page += 1;
       s.done = !data?.length || !meta || s.page >= meta.totalPages;
       s.buffer.push(...(data ?? []).map((item) => ({ item, sortKey: s.key(item), card: s.card })));
@@ -104,11 +106,11 @@ export async function renderHome(params, query, token) {
 
   const list = h("div", { class: "feed" }, first.value.map((x) => x.card(x.item)));
   const upcoming = events.status === "fulfilled" ? events.value.data ?? [] : [];
-  const more = feed.hasMore() ? moreButton(async () => {
+  const more = feed.hasMore() ? autoMore(moreButton(async () => {
     const items = await feed.next();
     list.append(...items.map((x) => x.card(x.item)));
     return feed.hasMore();
-  }) : null;
+  })) : null;
 
   renderInstall();
   show(null,
@@ -118,7 +120,7 @@ export async function renderHome(params, query, token) {
     message.status === "fulfilled" && message.value.data ? messageCard(message.value.data) : null,
     upcoming.length ? h("section", { class: "strip", "aria-labelledby": "strip-title" },
       h("div", { class: "strip__head" }, h("h2", { id: "strip-title" }, t("events.next")), h("a", { href: "#/events" }, t("common.seeAll"))),
-      h("div", { class: "strip__scroller" }, upcoming.map(eventMini))) : null,
+      h("div", { class: "strip__scroller" }, upcoming.map(eventStory))) : null,
     first.value.length ? list : empty(t("feed.empty")),
     more);
 }

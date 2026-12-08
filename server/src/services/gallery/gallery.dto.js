@@ -1,7 +1,7 @@
 import { DEFAULT_LANGUAGE } from "../../config/constants.js";
 import { isEventPublic } from "../events/event.state.js";
 import { coverDto } from "../content/dto.js";
-import { urlFor } from "../storage/storage.service.js";
+import { imageVariants, urlFor } from "../storage/storage.service.js";
 import { dateString } from "../dailyMessages/dailyMessage.state.js";
 
 // Relations chargées avec un album : couverture, événement lié, premier média (couverture de repli) et nombre de médias actifs.
@@ -30,6 +30,7 @@ function fileDto(file) {
   return {
     url: urlFor(file),
     thumbnailUrl: hasThumb ? urlFor(file, { thumbnail: true }) : null,
+    ...imageVariants(file),
     width: file.width,
     height: file.height,
     duration: file.duration, // secondes (vidéos)

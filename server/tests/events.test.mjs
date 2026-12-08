@@ -59,7 +59,11 @@ await t("validation : fr manquant, langue inconnue, dates, URL, slug, titre cour
   await bad({ ...ok, translations: { fr: { ...ok.translations.fr, slug: "Pas Valide" } } }, "slug");
   await bad({ ...ok, translations: { fr: { title: "ab", description: "d" } } }, "titre court");
   await bad({ ...ok, startsAt: "demain" }, "date");
-  await bad({ ...ok, translations: { ...ok.translations, en: { title: "Sans description" } } }, "en incomplet");
+  await bad({ ...ok, translations: { ...ok.translations, en: { description: "Sans titre" } } }, "en incomplet (sans titre)");
+  const short = await api("POST", A, { startsAt: iso(D), translations: { fr: { title: `Sans description ${tag}` } } });
+  must(short.s === 201 && short.b.data.translations.fr.description === "", "description facultative : " + short.s);
+  must((await api("POST", `${A}/${short.b.data.id}/publish`)).s === 200, "publiable sans description");
+  made.push(short.b.data.id);
 });
 let ev;
 await t("création : DRAFT, slug sans accents ni symboles, champs par défaut", async () => {
@@ -158,6 +162,11 @@ await t("état « terminé » : déduit des dates, filtres when=upcoming / past"
   await api("POST", `${A}/${dbNoEnd.id}/publish`);
   const pastList = await api("GET", "/events?when=past&limit=100", null, { auth: false });
   must(pastList.b.data.some((e) => e.id === dbNoEnd.id && e.state === "ENDED"), "sans fin, commencé il y a 2 j : doit être terminé");
+  // Fil d'actualité : order=recent classe par date de publication (dernier publié d'abord), quelle que soit la date de l'événement.
+  const recent = (await api("GET", "/events?when=all&order=recent&limit=100", null, { auth: false })).b.data;
+  const times = recent.map((e) => Date.parse(e.publishedAt ?? 0));
+  must(recent[0]?.id === dbNoEnd.id && times.every((x, i) => i === 0 || times[i - 1] >= x), "order=recent : dernier publié d'abord");
+  must((await api("GET", "/events?order=nope", null, { auth: false })).s === 422, "order invalide -> 422");
   const adminEnded = await api("GET", `${A}?state=ENDED&q=${tag}&limit=100`);
   must(adminEnded.b.data.some((e) => e.id === past.id) && adminEnded.b.data.every((e) => e.state === "ENDED"), "filtre admin ENDED");
 });

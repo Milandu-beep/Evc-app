@@ -1,9 +1,14 @@
 // Site text in English.
 export default {
   app: { church: "Église Vie Céleste", short: "EVC", slogan: "Living on earth as in heaven" },
-  nav: { home: "Home", events: "Events", sermons: "Sermons", gallery: "Gallery", church: "Church", language: "Language", main: "Main navigation", darkMode: "Dark mode", lightMode: "Light mode", skip: "Skip to content" },
-  common: { loading: "Loading…", retry: "Try again", more: "See more", back: "Back", seeAll: "See all", close: "Close", previous: "Previous", next: "Next" },
-  errors: { network: "No connection. Check your Internet access.", notFound: "This page does not exist or is no longer available.", generic: "Something went wrong. Please try again shortly." },
+  nav: { home: "Feed", menu: "Menu", darkModeLabel: "Dark mode", on: "On", off: "Off", events: "Events", sermons: "Sermons", gallery: "Gallery", church: "Church", language: "Language", main: "Main navigation", darkMode: "Dark mode", lightMode: "Light mode", skip: "Skip to content" },
+  common: { seeMore: "See more", loading: "Loading…", retry: "Try again", more: "See more", back: "Back", seeAll: "See all", close: "Close", previous: "Previous", next: "Next" },
+  form: { showPassword: "Show password", hidePassword: "Hide password" },
+  errors: {
+    network: "No Internet connection: check your Wi-Fi or mobile data, then try again.", notFound: "This page does not exist or is no longer available.",
+    generic: "This action could not be completed. Please try again shortly.", server: "The church server is not responding right now. Please try again in a few minutes.",
+    tooMany: "Too many attempts in a short time: please wait a few minutes before trying again.",
+  },
   share: { copied: "Link copied: paste it into WhatsApp, Facebook…" },
   actions: { share: "Share", read: "Read", watch: "Watch", listen: "Listen", viewAlbum: "View album", readMessage: "Read the message", details: "Details" },
   kinds: { news: "News", sermon: "Sermon", album: "Photo album", event: "Event" },
@@ -24,14 +29,14 @@ export default {
     enlarge: "Enlarge", coverAlt: "Church cover photo", logoAlt: "Church logo", category: "Church · Kinshasa",
   },
   member: {
-    join: "Join", account: "My account", signIn: "Sign in", signOut: "Sign out",
+    join: "Join", joinShort: "Like, comment and follow the church", account: "My account", signIn: "Sign in", signOut: "Sign out",
     joinTitle: "Join the Vie Céleste community",
     joinLead: "Follow the church, get its news and, soon, like and comment on posts.",
     choice: "I would like to",
     communityTitle: "Join the community", communityText: "Follow the church and get its news.",
     memberTitle: "Become a church member", memberText: "Your request will be reviewed by the church.",
     firstName: "First name", lastName: "Last name", email: "Email", phone: "Phone (optional)", password: "Password",
-    passwordHint: "At least 10 characters.", newsOptIn: "Get news from the church",
+    passwordHint: "At least 6 characters.", newsOptIn: "Get news from the church",
     create: "Create my account", haveAccount: "Already joined?", noAccount: "No account yet?",
     loginTitle: "Sign in", loginLead: "Get back to your Vie Céleste account.",
     welcome: "Welcome, {name}!", welcomeBack: "Good to see you again, {name}!",
@@ -47,6 +52,10 @@ export default {
     confirmDelete: "Delete permanently", deleted: "Your account was deleted.", signedOut: "You are signed out.",
     invite: "Join the Vie Céleste community", inviteText: "Follow the church and get its news. It's free.",
     later: "Not now",
+  },
+  notifications: {
+    title: "Notifications", unread: "Unread", unreadCount: "{n} unread|{n} unread", markAll: "Mark all as read",
+    emptyTitle: "No notifications yet", empty: "News from the church (events, news, sermons, message of the day) will show up here.",
   },
   push: {
     inviteTitle: "Get church news",
@@ -68,7 +77,7 @@ export default {
   social: {
     like: "Like", liked: "Liked", comment: "Comment", comments: "Comments",
     commentsCount: "{n} comment|{n} comments", sharesCount: "{n} share|{n} shares",
-    placeholder: "Write a comment…", send: "Post", none: "Be the first to comment.",
+    placeholder: "Write a comment…", send: "Comment", empty: "Write something before sending your comment.", none: "Be the first to comment.",
     joinToComment: "Join the Vie Céleste community to like and comment.", moreComments: "See more comments",
     delete: "Delete", deleted: "Comment deleted.", churchMember: "Member",
     facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok",

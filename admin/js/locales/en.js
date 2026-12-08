@@ -19,7 +19,7 @@ export default {
     previous: "Previous page", next: "Next page", pagination: "Pagination",
     empty: "Nothing here yet.", emptyFiltered: "No results for these filters.", emptyTrash: "The trash is empty.",
   },
-  form: {
+  form: { moreHelp: "Optional: open only if needed.", showPassword: "Show password", hidePassword: "Hide password",
     content: "Content", contentHelp: "French is required, English is optional.", languages: "Languages", optional: "optional", choose: "Choose a file", remove: "Remove", noFile: "No file",
     preview: "Preview", fileReady: "File ready", uploading: "Uploading…", uploaded: "File uploaded.", tagsPlaceholder: "e.g. baptism, youth",
   },
@@ -29,12 +29,14 @@ export default {
     createFirst: "Save the content first: publishing and other actions will then be available.",
   },
   errors: {
-    title: "Error", network: "The server cannot be reached. Please check your connection.", generic: "Unexpected error ({status}).", invalid: "Some information needs to be corrected.",
+    title: "Error", network: "The server cannot be reached: check your Internet connection, then try again.", generic: "The action failed (code {status}). Try again; if it keeps failing, tell the Super Admin.", invalid: "Some information needs fixing: see the red messages under the fields.",
+    server: "The server is not responding properly right now. Please try again in a few minutes.", tooLarge: "The file is too large: pick a lighter image or document.",
     required: "This field is required.", passwordMismatch: "The two passwords do not match.",
     forbiddenTitle: "Access denied", forbidden: "You do not have permission to access this page.",
     notFoundTitle: "Page not found", notFound: "This page does not exist or has moved.",
   },
   sections: {
+    more: "More options", sharing: "Sharing",
     general: "Details", schedule: "Date and time", media: "Media", options: "Options", status: "Status", history: "History",
     profile: "Title and biography", message: "Message", sending: "Delivery",
   },
@@ -60,6 +62,7 @@ export default {
     scheduleLabel: "Label", scheduleLabelEn: "Label (English)", activeShort: "Active", phone: "Phone", profilePhoto: "Profile photo", membership: "Membership",
   },
   help: {
+    optionalDescription: "Optional: a title, a date and a place are enough.",
     endsAt: "Optional: without an end, the event ends at 11:59 pm on the same day.", capacity: "Empty = unlimited.",
     icon: "Icon name in lowercase with dashes, e.g. church.", excerpt: "Optional: otherwise the beginning of the text is used.",
     dailyDate: "One message per day. It becomes visible on this date.", lines: "One reference per line.",
@@ -105,6 +108,10 @@ export default {
     platform: "Platform", storage: "Stored files", provider: "Push notifications", today: "Today", admins: "{active} active out of {total}",
     sentRecent: "{n} sent recently ({days} d)|{n} sent recently ({days} d)",
     recent: "{n} recent publication ({days} d)|{n} recent publications ({days} d)", see: "View", system: "Automatic",
+    morning: "Good morning, {name}", afternoon: "Good afternoon, {name}", evening: "Good evening, {name}",
+    heroLead: "What would you like to share with the church today?", quickTitle: "Quick actions",
+    dailyReadyToday: "Message of the day ready", dailyMissingToday: "No message of the day yet: write it",
+    quick: { event: "Event", news: "News", daily: "Message of the day", sermon: "Sermon", album: "Photo album", notification: "Notification" },
     dailyOk: "Message ready", dailyMissing: "No message", dailyCovered: "A daily message is published or scheduled", nothing: "Nothing planned.",
   },
   alerts: {
@@ -131,7 +138,9 @@ export default {
     identity: "Identity", identityHelp: "Name, profile photo (logo) and cover photo.", presentation: "Presentation", presentationHelp: "Page texts, in French and English.",
     contact: "Contact details", contactHelp: "Shown on the Church page.", social: "Social networks", socialHelp: "Full links, starting with https://.",
     schedules: "Service times", schedulesHelp: "Inactive times are kept but hidden on the site.", addSchedule: "Add a service time",
-    removeSchedule: "Remove this time", saved: "Church page saved.", viewSite: "View on the site", noSchedule: "No service times.",
+    removeSchedule: "Remove this time", saved: "Church page saved.",
+    changeCover: "Edit cover photo", changeLogo: "Edit profile picture", enlargeCover: "Enlarge cover photo", enlargeLogo: "Enlarge profile picture",
+    logoChanged: "Profile picture updated.", coverChanged: "Cover photo updated.", category: "Church · Kinshasa", viewSite: "View on the site", noSchedule: "No service times.",
   },
   admins: {
     allPermissions: "All", permissionCount: "{n} module|{n} modules", openSessions: "Open sessions", setPassword: "Set a password",

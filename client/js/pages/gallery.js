@@ -1,7 +1,7 @@
 import { h } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { show, setAlternates, redirectToLanguage } from "../ui/layout.js";
-import { spinner, errorState, picture, pageHeader, moreButton, empty } from "../ui/components.js";
+import { spinner, errorState, picture, pageHeader, moreButton, empty, SIZES } from "../ui/components.js";
 import { isCurrent } from "../core/router.js";
 import { t } from "../core/i18n.js";
 import * as fmt from "../core/format.js";
@@ -11,7 +11,7 @@ import { openViewer } from "../ui/viewer.js";
 
 // Galerie : albums en grille ; un album = grille de miniatures, agrandissement au toucher (photo ou vidéo).
 const albumTile = (a) => h("a", { href: `#/gallery/${a.slug}`, class: "tile" },
-  h("span", { class: "tile__media" }, picture(a.cover, { alt: "" }) ?? icon("image", { size: 32 })),
+  h("span", { class: "tile__media" }, picture(a.cover, { alt: "", sizes: SIZES.tile }) ?? icon("image", { size: 32 })),
   h("span", { class: "tile__text" }, h("strong", {}, a.title), h("small", {}, t("gallery.count", { count: a.itemCount }), a.date ? ` · ${fmt.day(a.date, { month: "short", year: "numeric" })}` : "")));
 
 export async function renderAlbums(params, query, token) {
@@ -50,7 +50,7 @@ export async function renderAlbum({ slug }, query, token) {
   setAlternates("/gallery/", a.alternates);
   const items = [...a.items];
   const thumb = (it, index) => h("button", { type: "button", class: "thumb", "aria-label": it.altText ?? t("gallery.open"), onClick: (e) => openViewer(items, index, e.currentTarget, { shareOf: () => ({ title: a.title, path: `/gallery/${a.slug}` }), social: true }) },
-    h("img", { src: it.thumbnailUrl ?? it.url, alt: "", loading: "lazy", decoding: "async" }),
+    it.type === "VIDEO" ? h("img", { src: it.thumbnailUrl ?? it.url, alt: "", loading: "lazy", decoding: "async" }) : picture(it, { alt: "", className: "", sizes: SIZES.thumb }),
     it.type === "VIDEO" ? h("span", { class: "thumb__badge" }, icon("play", { size: 16 })) : null);
   const grid = h("div", { class: "thumbs" }, items.map(thumb));
   const more = body.meta && body.meta.totalPages > 1 ? moreButton(async () => {
@@ -70,6 +70,5 @@ export async function renderAlbum({ slug }, query, token) {
       a.description ? h("p", { class: "post__text" }, a.description) : null,
       items.length ? grid : empty(t("gallery.emptyAlbum")),
       more,
-      social.bar),
-    social.section);
+      social.bar));
 }

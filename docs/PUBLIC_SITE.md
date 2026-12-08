@@ -1,4 +1,4 @@
-# Site public (Sprints 13 et 14)
+# Site public (Sprints 13 et 14, refonte façon Facebook)
 
 Site des fidèles et des visiteurs, dans `client/` (charte §6), installable comme une application depuis le Sprint 14 (§6).
 Pile de la charte : **HTML5, CSS3, JavaScript ES6**, sans framework ni compilation ; il ne lit que les routes **publiques** de l'API.
@@ -29,6 +29,28 @@ de Kinshasa.
 - **Sécurité** : le texte venant de l'API n'est jamais interprété comme du HTML (construction du DOM nœud par nœud) ; politique de
   sécurité du contenu stricte (`vercel.json`) ; aucun jeton, aucun compte.
 
+### Refonte façon Facebook (décision du 8 décembre 2026)
+
+Le site garde la légèreté ci-dessus mais se vit comme l'application Facebook sur téléphone, moins « site sérieux » :
+
+- **Barre de navigation en bas** (à portée du pouce) : Fil d'actu, Événements, Prédications, Galerie, Église. Toucher l'onglet
+  ouvert remonte en haut. L'en-tête ne garde que le logo, la **cloche** et le **menu** (compte, mode sombre, langue, en panneau).
+- **Fil d'actualité** : tout ce que l'église publie, **événements compris** (`/events?when=all&order=recent`), du plus récent au
+  plus ancien ; les prochains événements en « stories » (affiche plein cadre, date en pastille). La suite se charge toute seule en
+  arrivant en bas (« Voir plus » reste en secours, et reprend la main après une erreur réseau).
+- **Publication** : en-tête (logo, nom, type en couleur, « il y a 3 h », public), texte court (3 lignes, « Voir plus » déplie),
+  grande image qui **s'ouvre en grand au toucher**, puis un **bandeau du titre aux couleurs de l'image** : la couleur dominante est
+  lue sur l'aperçu de 24 px servi par l'API (`placeholderUrl`, `js/ui/tint.js`), assombrie si besoin pour que le texte blanc reste
+  lisible ; sans elle, couleurs du thème. Événements : seulement date, titre, heure, lieu (et places s'il y en a).
+- **J'aime · Commenter · Partager** animés au toucher (rebond, éclat, inclinaison). **Commenter** ouvre les commentaires dans un
+  **panneau qui monte du bas** (liste qui défile, zone de saisie en bas qui grandit avec le texte, bouton « Commenter ») ; un lien
+  avec `?comments=1` (partage, notification, modération) ouvre ce panneau sur la page de la publication.
+- **Images nettes** : `srcset` (480 à 1600 px) et `sizes`, le navigateur choisit selon l'écran et sa densité ; aperçu flou pendant
+  le chargement. Les anciennes vignettes de 400 px étirées sur les téléphones haute densité rendaient les photos floues.
+- **Rapidité** : connexions à l'API et à Cloudinary ouvertes d'avance (`preconnect`), réponses gardées 60 s en mémoire (retour sur
+  un écran instantané, une seule requête pour deux écrans), entrée douce des écrans et des cartes. Mouvements désactivés si le
+  téléphone demande moins d'animations. Icônes au trait uniquement, aucun autocollant.
+
 ## 2. Écrans
 
 | Route | Écran | API |
@@ -39,6 +61,7 @@ de Kinshasa.
 | `#/sermons` · `#/sermons/:slug` | Prédications ; détail avec lecteur audio, vidéo ou YouTube, documents | `/sermons`, `/sermons/:slug` (+ compteurs `views`, `plays`, `downloads`) |
 | `#/gallery` · `#/gallery/:slug` | Albums ; photos et vidéos d'un album, agrandissement au toucher | `/gallery/albums`, `/gallery/albums/:slug` |
 | `#/messages` · `#/messages/:date` | Archive des messages du jour ; un message | `/daily-messages`, `/daily-messages/:date` |
+| `#/notifications` | Cloche : notifications envoyées par l'église (logo de l'église, pastille du type, image du contenu) ; non vues en couleur, vue au toucher puis page ouverte ; « Tout marquer comme vu » ; réglage des notifications de l'appareil | `/notifications/feed` |
 | `#/join` · `#/login` · `#/me` | Comptes des membres : rejoindre la communauté ou devenir membre, se connecter, mon compte (`docs/MEMBERS.md`) | `/members/*` |
 | `#/church` · `?tab=about` · `?tab=photos` | Page Église façon page Facebook : couverture et logo agrandissables (visionneuse avec partage), boutons Partager / Itinéraire / Écrire (WhatsApp), onglets Publications (présentation + fil), À propos (mission, horaires, adresse, contact, réseaux) et Photos | `/church`, fil, `/gallery/items?type=PHOTO` |
 

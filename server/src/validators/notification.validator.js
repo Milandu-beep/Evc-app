@@ -40,6 +40,12 @@ export const testRules = [
   body("message").optional().isString().trim().isLength({ min: 1, max: NOTIFICATION.MESSAGE_MAX }).withMessage(`message : 1 à ${NOTIFICATION.MESSAGE_MAX} caractères`),
 ];
 
+// Cloche du site : notifications déjà envoyées (lecture publique).
+export const feedRules = [
+  query("lang").optional().isIn(LANGS).withMessage(`lang : ${LANGS.join(", ")}`),
+  query("limit").optional().isInt({ min: 1, max: 50 }).withMessage("limit : entre 1 et 50").toInt(),
+];
+
 export const listNotificationRules = [
   ...pagingRules,
   query("status").optional().isIn(STATUSES).withMessage(`status : ${STATUSES.join(", ")}`),

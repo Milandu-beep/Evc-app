@@ -1,7 +1,7 @@
 import { h, mount } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { page } from "../ui/layout.js";
-import { createForm, panelHead } from "../ui/form.js";
+import { createForm, panelHead, uploadFile } from "../ui/form.js";
 import { spinner } from "../ui/table.js";
 import { toast } from "../ui/toast.js";
 import { t } from "../core/i18n.js";
@@ -38,6 +38,68 @@ function scheduleEditor(initial) {
   });
   const el = h("fieldset", { class: "form__section panel" }, panelHead("settings.schedules", "clock", "settings.schedulesHelp"), list, h("div", { class: "schedules__add" }, add));
   return { el, get: () => [...list.children].map((r) => r.value()) };
+}
+
+// Photo en grand (toucher la couverture ou le logo), comme sur le site.
+function lightbox(url, alt, opener) {
+  const close = () => {
+    document.removeEventListener("keydown", onKey);
+    box.remove();
+    opener?.focus();
+  };
+  const onKey = (e) => e.key === "Escape" && close();
+  const box = h("div", { class: "lightbox", role: "dialog", "aria-modal": "true", "aria-label": alt, onClick: (e) => e.target === box && close() },
+    h("img", { src: url, alt }),
+    h("button", { type: "button", class: "lightbox__close", "aria-label": t("common.close"), onClick: close }, icon("x", { size: 24 })));
+  document.addEventListener("keydown", onKey);
+  document.body.append(box);
+  box.querySelector("button").focus();
+}
+
+// En-tête façon page Facebook, identique au site : couverture, logo qui chevauche, nom et slogan.
+// Le bouton appareil photo change la photo tout de suite (envoi puis enregistrement), sans passer par le formulaire.
+function profileHeader(data, onPhoto) {
+  const head = h("section", { class: "church-profile" });
+  const camera = (field, folder, label, cls) => {
+    const input = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", class: "visually-hidden", "aria-label": label });
+    const btn = h("button", { type: "button", class: `church-profile__camera ${cls}`, title: label, "aria-label": label, onClick: () => input.click() }, icon("camera", { size: 18 }), h("span", {}, label));
+    input.addEventListener("change", async () => {
+      const file = input.files?.[0];
+      input.value = "";
+      if (!file) return;
+      btn.classList.add("is-loading");
+      btn.disabled = true;
+      try {
+        const uploaded = await uploadFile(file, folder);
+        await onPhoto(field, uploaded);
+      } catch (err) {
+        toast(err.message, "error");
+      } finally {
+        btn.classList.remove("is-loading");
+        btn.disabled = false;
+      }
+    });
+    return [btn, input];
+  };
+  const paint = (d) => {
+    const cover = d.cover?.url
+      ? h("button", { type: "button", class: "church-profile__cover-img", "aria-label": t("settings.enlargeCover"), onClick: (e) => lightbox(d.cover.url, t("fields.cover"), e.currentTarget) }, h("img", { src: d.cover.url, alt: "" }))
+      : h("div", { class: "church-profile__cover-img church-profile__cover-img--empty" });
+    const logoUrl = d.logo?.url ?? "assets/logo-light.png";
+    head.replaceChildren(
+      h("div", { class: "church-profile__cover" }, cover, camera("coverId", "branding/covers", t("settings.changeCover"), "church-profile__camera--cover")),
+      h("div", { class: "church-profile__main" },
+        h("div", { class: "church-profile__avatar" },
+          h("button", { type: "button", class: "church-profile__logo", "aria-label": t("settings.enlargeLogo"), onClick: (e) => lightbox(logoUrl, t("fields.logo"), e.currentTarget) }, h("img", { src: logoUrl, alt: "" })),
+          camera("logoId", "branding/logos", t("settings.changeLogo"), "church-profile__camera--logo")),
+        h("div", { class: "church-profile__names" },
+          h("h2", {}, d.name),
+          d.translations?.fr?.slogan ? h("p", { class: "church-profile__slogan" }, d.translations.fr.slogan) : null,
+          h("p", { class: "muted" }, t("settings.category")))));
+  };
+  paint(data);
+  head.paint = paint;
+  return head;
 }
 
 export async function renderSettings() {
@@ -87,6 +149,15 @@ export async function renderSettings() {
   const scheduleKey = (list) => JSON.stringify(list);
   let initialSchedules = scheduleKey(schedules.get());
 
+  // Photo changée depuis l'en-tête : enregistrée aussitôt, le champ du formulaire suit (les autres saisies restent).
+  const header = profileHeader(data, async (field, file) => {
+    const saved = await api.patch(API, { [field]: file.id });
+    form.fields.get(field).set(field === "logoId" ? saved.logo : saved.cover);
+    initial = { ...initial, [field]: file.id };
+    header.paint(saved);
+    toast(t(field === "logoId" ? "settings.logoChanged" : "settings.coverChanged"));
+  });
+
   const save = h("button", { type: "submit", class: "btn btn--primary", form: form.id }, icon("check", { size: 18 }), t("common.save"));
   form.onSubmit(async (values) => {
     const body = buildPayload(values, initial, { requiredLanguages: ["fr", "en"] });
@@ -96,6 +167,7 @@ export async function renderSettings() {
     const saved = await api.patch(API, body);
     form.set(toForm(saved));
     initial = form.get();
+    header.paint(saved);
     const fresh = scheduleEditor(saved.schedules);
     schedules.el.replaceWith(fresh.el);
     schedules = fresh;
@@ -108,6 +180,6 @@ export async function renderSettings() {
     title: t("settings.title"),
     breadcrumb: [{ label: t("settings.title") }],
     actions: [site ? h("a", { href: `${site}/#/church`, class: "btn btn--ghost", target: "_blank", rel: "noopener" }, icon("eye", { size: 18 }), t("settings.viewSite")) : null, save].filter(Boolean),
-    content: h("div", { class: "settings" }, h("p", { class: "page__lead" }, t("settings.lead")), form.el),
+    content: h("div", { class: "settings" }, header, h("p", { class: "page__lead" }, t("settings.lead")), form.el),
   });
 }

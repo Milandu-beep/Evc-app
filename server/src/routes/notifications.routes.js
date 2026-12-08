@@ -1,16 +1,17 @@
 import { Router } from "express";
 import asyncHandler from "../utils/asyncHandler.js";
 import validate from "../middleware/validate.js";
-import { authenticate, requirePermission } from "../middleware/auth.js";
+import { authenticate, optionalMember, requirePermission } from "../middleware/auth.js";
 import { publicLimiter } from "../middleware/rateLimit.js";
 import { PERMISSIONS } from "../config/constants.js";
 import { idParam } from "../validators/common.js";
-import { cancelRules, createNotificationRules, historyRules, listNotificationRules, scheduleRules, testRules, updateNotificationRules } from "../validators/notification.validator.js";
+import { cancelRules, createNotificationRules, feedRules, historyRules, listNotificationRules, scheduleRules, testRules, updateNotificationRules } from "../validators/notification.validator.js";
 import * as c from "../controllers/notification.controller.js";
 
-// Public : /api/notifications/config
+// Public : /api/notifications/config et /api/notifications/feed (cloche du site)
 export const publicRouter = Router();
 publicRouter.get("/config", publicLimiter, asyncHandler(c.publicConfig));
+publicRouter.get("/feed", publicLimiter, optionalMember, feedRules, validate, asyncHandler(c.feed));
 
 // Administration (Super Admin et Admin avec la permission NOTIFICATIONS) : /api/admin/notifications
 export const adminRouter = Router();

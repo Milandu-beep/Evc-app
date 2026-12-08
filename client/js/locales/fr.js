@@ -1,9 +1,14 @@
 // Textes du site public en français (langue par défaut).
 export default {
   app: { church: "Église Vie Céleste", short: "EVC", slogan: "Vivre sur la terre comme au ciel" },
-  nav: { home: "Accueil", events: "Événements", sermons: "Prédications", gallery: "Galerie", church: "Église", language: "Langue", main: "Navigation principale", darkMode: "Mode sombre", lightMode: "Mode clair", skip: "Aller au contenu" },
-  common: { loading: "Chargement…", retry: "Réessayer", more: "Voir plus", back: "Retour", seeAll: "Tout voir", close: "Fermer", previous: "Précédent", next: "Suivant" },
-  errors: { network: "Connexion impossible. Vérifiez votre accès à Internet.", notFound: "Cette page n'existe pas ou n'est plus disponible.", generic: "Une erreur est survenue. Réessayez dans un instant." },
+  nav: { home: "Fil d'actu", menu: "Menu", darkModeLabel: "Mode sombre", on: "Activé", off: "Désactivé", events: "Événements", sermons: "Prédications", gallery: "Galerie", church: "Église", language: "Langue", main: "Navigation principale", darkMode: "Mode sombre", lightMode: "Mode clair", skip: "Aller au contenu" },
+  common: { seeMore: "Voir plus", loading: "Chargement…", retry: "Réessayer", more: "Voir plus", back: "Retour", seeAll: "Tout voir", close: "Fermer", previous: "Précédent", next: "Suivant" },
+  form: { showPassword: "Afficher le mot de passe", hidePassword: "Masquer le mot de passe" },
+  errors: {
+    network: "Pas de connexion Internet : vérifiez le Wi-Fi ou les données mobiles, puis réessayez.", notFound: "Cette page n'existe pas ou n'est plus disponible.",
+    generic: "L'action n'a pas pu aboutir. Réessayez dans un instant.", server: "Le serveur de l'église ne répond pas pour le moment. Réessayez dans quelques minutes.",
+    tooMany: "Trop d'essais en peu de temps : patientez quelques minutes avant de réessayer.",
+  },
   share: { copied: "Lien copié : collez-le dans WhatsApp, Facebook…" },
   actions: { share: "Partager", read: "Lire", watch: "Regarder", listen: "Écouter", viewAlbum: "Voir l'album", readMessage: "Lire le message", details: "Détails" },
   kinds: { news: "Actualité", sermon: "Prédication", album: "Album photo", event: "Événement" },
@@ -24,14 +29,14 @@ export default {
     enlarge: "Agrandir", coverAlt: "Photo de couverture de l'église", logoAlt: "Logo de l'église", category: "Église · Kinshasa",
   },
   member: {
-    join: "Rejoindre", account: "Mon compte", signIn: "Se connecter", signOut: "Se déconnecter",
+    join: "Rejoindre", joinShort: "Aimer, commenter et suivre l'église", account: "Mon compte", signIn: "Se connecter", signOut: "Se déconnecter",
     joinTitle: "Rejoindre la communauté Vie Céleste",
     joinLead: "Suivez l'église, recevez ses nouvelles et, bientôt, aimez et commentez les publications.",
     choice: "Je souhaite",
     communityTitle: "Rejoindre la communauté", communityText: "Suivre l'église et recevoir ses nouvelles.",
     memberTitle: "Devenir membre de l'église", memberText: "Votre demande sera examinée par l'église.",
     firstName: "Prénom", lastName: "Nom", email: "Email", phone: "Téléphone (facultatif)", password: "Mot de passe",
-    passwordHint: "10 caractères au moins.", newsOptIn: "Recevoir les nouvelles de l'église",
+    passwordHint: "6 caractères au moins.", newsOptIn: "Recevoir les nouvelles de l'église",
     create: "Créer mon compte", haveAccount: "Déjà inscrit ?", noAccount: "Pas encore de compte ?",
     loginTitle: "Se connecter", loginLead: "Retrouvez votre compte Vie Céleste.",
     welcome: "Bienvenue, {name} !", welcomeBack: "Content de vous revoir, {name} !",
@@ -47,6 +52,10 @@ export default {
     confirmDelete: "Supprimer définitivement", deleted: "Votre compte a été supprimé.", signedOut: "Vous êtes déconnecté.",
     invite: "Rejoignez la communauté Vie Céleste", inviteText: "Suivez l'église et recevez ses nouvelles. C'est gratuit.",
     later: "Plus tard",
+  },
+  notifications: {
+    title: "Notifications", unread: "Non vue", unreadCount: "{n} non vue|{n} non vues", markAll: "Tout marquer comme vu",
+    emptyTitle: "Aucune notification pour l'instant", empty: "Les nouvelles de l'église (événements, actualités, prédications, message du jour) apparaîtront ici.",
   },
   push: {
     inviteTitle: "Recevoir les nouvelles de l'église",
@@ -68,7 +77,7 @@ export default {
   social: {
     like: "J'aime", liked: "J'aime", comment: "Commenter", comments: "Commentaires",
     commentsCount: "{n} commentaire|{n} commentaires", sharesCount: "{n} partage|{n} partages",
-    placeholder: "Écrire un commentaire…", send: "Publier", none: "Soyez le premier à commenter.",
+    placeholder: "Écrire un commentaire…", send: "Commenter", empty: "Écrivez quelque chose avant d'envoyer votre commentaire.", none: "Soyez le premier à commenter.",
     joinToComment: "Rejoignez la communauté Vie Céleste pour aimer et commenter.", moreComments: "Voir plus de commentaires",
     delete: "Supprimer", deleted: "Commentaire supprimé.", churchMember: "Membre",
     facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok",

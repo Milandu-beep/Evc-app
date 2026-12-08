@@ -72,6 +72,10 @@ export const CLEANUP = Object.freeze({
 
 // Vignettes (largeur en px) servies par urlFor().
 export const THUMBNAIL_WIDTH = 400;
+// Largeurs proposées au navigateur (srcset) : il choisit selon l'écran et sa densité de pixels (images nettes sur mobile).
+export const RESPONSIVE_WIDTHS = Object.freeze([480, 800, 1200, 1600]);
+// Aperçu minuscule (quelques centaines d'octets) affiché flou pendant le chargement, et lu pour la couleur dominante.
+export const PLACEHOLDER_WIDTH = 24;
 
 // Dossier temporaire de réception des envois (nettoyé après chaque requête).
 export const UPLOAD_TMP_DIR = new URL("../uploads/tmp/", import.meta.url);
