@@ -157,7 +157,7 @@ try {
     const body = await text();
     must(body.includes("Tableau de bord") && body.includes("À traiter") && body.includes("prochains jours") && body.includes("Activité récente"), "blocs du tableau de bord");
     must((await page.$$(".stat-card")).length === 7, "7 cartes (Super Admin)");
-    must((await page.$$(".nav__link")).length === 11, "menu complet : " + (await page.$$(".nav__link")).length);
+    must((await page.$$(".nav__link")).length === 12, "menu complet : " + (await page.$$(".nav__link")).length);
     must(await page.evaluate(() => !localStorage.getItem("evc.admin.refresh") && Boolean(sessionStorage.getItem("evc.admin.refresh"))), "jeton de rafraîchissement dans sessionStorage uniquement");
   });
 
@@ -427,6 +427,30 @@ try {
     await other.waitForSelector(".login .alert", { timeout: 10000 });
     must((await text(other)).includes("Your session has expired"), "message d'expiration");
     await limitedCtx.close();
+  });
+
+  await t("page Église (Super Admin) : panneaux, lien Facebook refusé puis enregistré, horaire ajouté puis retiré", async () => {
+    const before = await prismaRaw.churchSetting.findUnique({ where: { id: 1 } });
+    await go("#/settings");
+    must((await page.$$(".form--panels fieldset.panel")).length === 5, "cinq panneaux");
+    await type("[name=facebookUrl]", "https://example.com/evc");
+    await page.click(".page__actions button[type=submit]");
+    await page.waitForSelector(".field--invalid [name=facebookUrl]", { timeout: 8000 });
+    await type("[name=facebookUrl]", `https://www.facebook.com/${tag}`);
+    const rows = (await page.$$(".schedule-row")).length;
+    await click("Ajouter un horaire");
+    must((await page.$$(".schedule-row")).length === rows + 1, "ligne ajoutée");
+    await page.click(".page__actions button[type=submit]");
+    await toastSeen("Page Église enregistrée");
+    await idle();
+    const saved = await prismaRaw.churchSetting.findUnique({ where: { id: 1 } });
+    must(saved.facebookUrl === `https://www.facebook.com/${tag}` && (await prismaRaw.serviceSchedule.count()) === rows + 1, "enregistré en base");
+    await page.$$eval(".schedule-row", (els) => els.at(-1).querySelector(".icon-btn").click());
+    await page.$eval("[name=facebookUrl]", (el, v) => (el.value = v), before?.facebookUrl ?? "");
+    await page.click(".page__actions button[type=submit]");
+    await toastSeen("Page Église enregistrée");
+    await idle();
+    must((await prismaRaw.serviceSchedule.count()) === rows && (await prismaRaw.churchSetting.findUnique({ where: { id: 1 } })).facebookUrl === (before?.facebookUrl ?? null), "état d'origine rétabli");
   });
 
   await t("profil : téléphone et photo modifiés (avatar de la barre du haut), changement d'email sans mot de passe refusé", async () => {

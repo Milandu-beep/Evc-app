@@ -21,7 +21,7 @@ export default {
     empty: "Aucun élément pour le moment.", emptyFiltered: "Aucun résultat pour ces critères.", emptyTrash: "La corbeille est vide.",
   },
   form: {
-    content: "Contenu", languages: "Langues", optional: "facultatif", choose: "Choisir un fichier", remove: "Retirer", noFile: "Aucun fichier",
+    content: "Contenu", contentHelp: "Le français est obligatoire, l'anglais facultatif.", languages: "Langues", optional: "facultatif", choose: "Choisir un fichier", remove: "Retirer", noFile: "Aucun fichier",
     preview: "Aperçu", fileReady: "Fichier prêt", uploading: "Envoi en cours…", uploaded: "Fichier envoyé.", tagsPlaceholder: "Ex. : baptême, jeunesse",
   },
   messages: {
@@ -55,7 +55,10 @@ export default {
     sendDate: "Envoi", sentAt: "Envoyée le", recipients: "Destinataires atteints", attempts: "Tentatives", attempt: "tentative", error: "Erreur",
     reason: "Motif (facultatif)", language: "Langue", email: "Email", password: "Mot de passe", currentPassword: "Mot de passe actuel",
     newPassword: "Nouveau mot de passe", confirmPassword: "Confirmer le mot de passe", initialPassword: "Mot de passe initial", role: "Rôle",
-    permissions: "Permissions", isActive: "Compte actif", phone: "Téléphone", profilePhoto: "Photo de profil",
+    permissions: "Permissions", isActive: "Compte actif", churchName: "Nom de l'église", logo: "Photo de profil (logo)", cover: "Photo de couverture",
+    slogan: "Slogan", about: "Présentation (À propos)", mission: "Mission", address: "Adresse", addressReference: "Repères",
+    whatsapp: "WhatsApp", facebookUrl: "Page Facebook", youtubeUrl: "Chaîne YouTube", tiktokUrl: "Compte TikTok", day: "Jour", startTime: "Début", endTime: "Fin",
+    scheduleLabel: "Libellé", scheduleLabelEn: "Libellé (anglais)", activeShort: "Actif", phone: "Téléphone", profilePhoto: "Photo de profil",
   },
   help: {
     endsAt: "Facultatif : sans fin, l'événement se termine à 23 h 59 le jour même.", capacity: "Vide = places illimitées.",
@@ -68,10 +71,11 @@ export default {
     testDefault: "Vide = message de test standard.", password: "10 caractères au moins.", initialPassword: "10 caractères au moins. À transmettre de façon sûre.",
     permissions: "Modules que cet administrateur peut gérer. Un Super Admin les a toutes.", selfRole: "Vous ne pouvez pas changer votre propre rôle.",
     deleteRule: "Pour supprimer ce contenu, dépubliez-le ou archivez-le d'abord.",
+    cover: "Format large conseillé : 1640 × 624 pixels.", logo: "Image carrée conseillée.",
     phone: "Facultatif. Ex. : +243 81 234 5678.", emailChange: "Requis seulement si vous changez votre email.",
     profilePhoto: "JPEG, PNG ou WebP, 10 Mo au plus. Visible dans l'administration.",
   },
-  placeholders: { verse: "Ex. : Jean 3:16", personTitle: "Ex. : Pasteur principal", url: "/events/…" },
+  placeholders: { verse: "Ex. : Jean 3:16", personTitle: "Ex. : Pasteur principal", url: "/events/…", facebook: "https://www.facebook.com/…", youtube: "https://www.youtube.com/@…", tiktok: "https://www.tiktok.com/@…" },
   actions: {
     publish: "Publier", schedule: "Programmer", unpublish: "Dépublier", cancel: "Annuler l'événement", cancelNotification: "Annuler l'envoi", archive: "Archiver", unarchive: "Désarchiver",
     send: "Envoyer maintenant", retry: "Relancer", delete: "Supprimer", restore: "Restaurer", remove: "Retirer",
@@ -123,6 +127,13 @@ export default {
     history: "Historique", noHistory: "Aucun historique.", automatic: "automatique", test: "Notification de test",
     testHelp: "Envoyée immédiatement aux administrateurs, pour vérifier la configuration.", testSent: "Notification de test envoyée.", bothLanguages: "Français et anglais",
   },
+  settings: {
+    title: "Page Église", lead: "Ce que les visiteurs voient sur la page Église du site : photos, présentation, coordonnées, réseaux et horaires.",
+    identity: "Identité", identityHelp: "Nom, photo de profil (logo) et photo de couverture.", presentation: "Présentation", presentationHelp: "Textes de la page, en français et en anglais.",
+    contact: "Coordonnées", contactHelp: "Affichées sur la page Église.", social: "Réseaux sociaux", socialHelp: "Liens complets, commençant par https://.",
+    schedules: "Horaires des cultes", schedulesHelp: "Les horaires inactifs sont gardés mais masqués sur le site.", addSchedule: "Ajouter un horaire",
+    removeSchedule: "Retirer cet horaire", saved: "Page Église enregistrée.", viewSite: "Voir sur le site", noSchedule: "Aucun horaire.",
+  },
   admins: {
     allPermissions: "Toutes", permissionCount: "{n} module|{n} modules", openSessions: "Sessions ouvertes", setPassword: "Définir un mot de passe",
     setPasswordHelp: "Toutes les sessions de ce compte seront fermées.", passwordSet: "Mot de passe défini ({n} session fermée).|Mot de passe défini ({n} sessions fermées).",
@@ -152,6 +163,7 @@ export default {
     audience: { ALL: "Tout le monde", ADMINS: "Administrateurs", MEMBERS: "Membres", VISITORS: "Visiteurs" },
     notificationType: { GENERAL: "Générale", EVENT: "Événement", NEWS: "Actualité", DAILY_MESSAGE: "Message du jour", SERMON: "Prédication", TEST: "Test" },
     role: { SUPER_ADMIN: "Super Admin", ADMIN: "Admin" },
+    weekday: { MONDAY: "Lundi", TUESDAY: "Mardi", WEDNESDAY: "Mercredi", THURSDAY: "Jeudi", FRIDAY: "Vendredi", SATURDAY: "Samedi", SUNDAY: "Dimanche" },
     permission: { EVENTS: "Événements", NEWS: "Actualités", DAILY_MESSAGES: "Messages du jour", GALLERY: "Galerie", SERMONS: "Prédications et séries", PEOPLE: "Personnes", NOTIFICATIONS: "Notifications" },
     auditAction: {
       CREATE: "création", UPDATE: "modification", DELETE: "suppression", RESTORE: "restauration", LOGIN: "connexion", UPLOAD_FILE: "envoi de fichier",

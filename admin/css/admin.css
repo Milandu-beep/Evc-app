@@ -202,6 +202,24 @@ body.sidebar-collapsed .brand { justify-content: center; padding-inline: var(--s
 .form__section + .form__section { border-top: 1px solid var(--border); padding-top: var(--s3); }
 .form__legend { font: 600 16px var(--font-title); margin-bottom: var(--s2); padding: 0; color: var(--text); }
 .form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s3); }
+/* Mise en page « panneaux » : chaque section est une carte avec un en-tête (pastille d'icône, titre, description). */
+.form--panels { display: grid; gap: var(--s3); }
+.form--panels .form__section + .form__section { border-top: 0; padding-top: 0; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 0 var(--s3) var(--s3); min-width: 0; }
+.panel__head { display: flex; align-items: center; gap: 12px; width: 100%; padding: var(--s2) 0; margin: 0 0 var(--s2); border-bottom: 1px solid var(--border); float: left; }
+.panel__head + * { clear: both; }
+.panel__icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: var(--primary-soft); color: var(--primary); }
+.panel__titles { display: flex; flex-direction: column; line-height: 1.25; }
+.panel__title { font: 600 16px var(--font-title); color: var(--text); }
+.panel__desc { font-size: 13px; color: var(--text-muted); }
+.form--panels .form__errors { margin: 0; }
+.settings { max-width: 960px; }
+.schedules { display: grid; gap: var(--s1); }
+.schedule-row { display: grid; grid-template-columns: 140px 290px minmax(0, 1fr) minmax(0, 1fr) auto 40px; gap: var(--s1); align-items: center; padding: var(--s1); border: 1px solid var(--border); border-radius: var(--r-btn); background: var(--surface-2); }
+.schedule-row__times { display: flex; align-items: center; gap: 6px; }
+.schedule-row__times .input { min-width: 0; }
+.schedule-row .check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.schedules__add { margin-top: var(--s2); }
 .form__footer { display: flex; justify-content: flex-end; margin-top: var(--s3); }
 .form__errors { padding: var(--s2); border-radius: var(--r-btn); background: rgba(198, 40, 40, 0.12); border: 1px solid rgba(198, 40, 40, 0.6); }
 .form__errors ul { margin: var(--s1) 0 0; padding-left: var(--s3); }
@@ -395,8 +413,12 @@ input[type="color"].input { padding: var(--s1); height: 44px; }
   .page__actions { width: 100%; }
   .page__actions > * { flex: 1; }
   .card { padding: var(--s2); }
+  .panel { padding: 0 var(--s2) var(--s2); }
   .list { padding: 0; }
   .form__grid { grid-template-columns: minmax(0, 1fr); }
+  .schedule-row { grid-template-columns: minmax(0, 1fr) 40px; }
+  .schedule-row > :nth-child(n+2):not(:last-child) { grid-column: 1; }
+  .schedule-row > :last-child { grid-row: 1; grid-column: 2; }
   .toolbar .select { flex: 1 1 140px; min-width: 0; }
   /* Tableaux en cartes */
   .table thead { display: none; }

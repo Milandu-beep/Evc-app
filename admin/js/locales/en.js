@@ -20,7 +20,7 @@ export default {
     empty: "Nothing here yet.", emptyFiltered: "No results for these filters.", emptyTrash: "The trash is empty.",
   },
   form: {
-    content: "Content", languages: "Languages", optional: "optional", choose: "Choose a file", remove: "Remove", noFile: "No file",
+    content: "Content", contentHelp: "French is required, English is optional.", languages: "Languages", optional: "optional", choose: "Choose a file", remove: "Remove", noFile: "No file",
     preview: "Preview", fileReady: "File ready", uploading: "Uploading…", uploaded: "File uploaded.", tagsPlaceholder: "e.g. baptism, youth",
   },
   messages: {
@@ -54,7 +54,10 @@ export default {
     sendDate: "Sending", sentAt: "Sent on", recipients: "Recipients reached", attempts: "Attempts", attempt: "attempt", error: "Error",
     reason: "Reason (optional)", language: "Language", email: "Email", password: "Password", currentPassword: "Current password",
     newPassword: "New password", confirmPassword: "Confirm password", initialPassword: "Initial password", role: "Role",
-    permissions: "Permissions", isActive: "Active account", phone: "Phone", profilePhoto: "Profile photo",
+    permissions: "Permissions", isActive: "Active account", churchName: "Church name", logo: "Profile photo (logo)", cover: "Cover photo",
+    slogan: "Slogan", about: "Presentation (About)", mission: "Mission", address: "Address", addressReference: "Landmarks",
+    whatsapp: "WhatsApp", facebookUrl: "Facebook page", youtubeUrl: "YouTube channel", tiktokUrl: "TikTok account", day: "Day", startTime: "Start", endTime: "End",
+    scheduleLabel: "Label", scheduleLabelEn: "Label (English)", activeShort: "Active", phone: "Phone", profilePhoto: "Profile photo",
   },
   help: {
     endsAt: "Optional: without an end, the event ends at 11:59 pm on the same day.", capacity: "Empty = unlimited.",
@@ -67,10 +70,11 @@ export default {
     testDefault: "Empty = standard test message.", password: "At least 10 characters.", initialPassword: "At least 10 characters. Share it securely.",
     permissions: "Modules this administrator can manage. A Super Admin has them all.", selfRole: "You cannot change your own role.",
     deleteRule: "To delete this content, unpublish or archive it first.",
+    cover: "Wide format recommended: 1640 × 624 pixels.", logo: "Square image recommended.",
     phone: "Optional. E.g. +243 81 234 5678.", emailChange: "Required only if you change your email.",
     profilePhoto: "JPEG, PNG or WebP, 10 MB max. Shown in the admin.",
   },
-  placeholders: { verse: "e.g. John 3:16", personTitle: "e.g. Senior Pastor", url: "/events/…" },
+  placeholders: { verse: "e.g. John 3:16", personTitle: "e.g. Senior Pastor", url: "/events/…", facebook: "https://www.facebook.com/…", youtube: "https://www.youtube.com/@…", tiktok: "https://www.tiktok.com/@…" },
   actions: {
     publish: "Publish", schedule: "Schedule", unpublish: "Unpublish", cancel: "Cancel event", cancelNotification: "Cancel sending", archive: "Archive", unarchive: "Unarchive",
     send: "Send now", retry: "Retry", delete: "Delete", restore: "Restore", remove: "Remove",
@@ -122,6 +126,13 @@ export default {
     history: "History", noHistory: "No history.", automatic: "automatic", test: "Test notification",
     testHelp: "Sent immediately to administrators to check the configuration.", testSent: "Test notification sent.", bothLanguages: "French and English",
   },
+  settings: {
+    title: "Church page", lead: "What visitors see on the site's Church page: photos, presentation, contact details, social links and service times.",
+    identity: "Identity", identityHelp: "Name, profile photo (logo) and cover photo.", presentation: "Presentation", presentationHelp: "Page texts, in French and English.",
+    contact: "Contact details", contactHelp: "Shown on the Church page.", social: "Social networks", socialHelp: "Full links, starting with https://.",
+    schedules: "Service times", schedulesHelp: "Inactive times are kept but hidden on the site.", addSchedule: "Add a service time",
+    removeSchedule: "Remove this time", saved: "Church page saved.", viewSite: "View on the site", noSchedule: "No service times.",
+  },
   admins: {
     allPermissions: "All", permissionCount: "{n} module|{n} modules", openSessions: "Open sessions", setPassword: "Set a password",
     setPasswordHelp: "All sessions of this account will be closed.", passwordSet: "Password set ({n} session closed).|Password set ({n} sessions closed).",
@@ -151,6 +162,7 @@ export default {
     audience: { ALL: "Everyone", ADMINS: "Administrators", MEMBERS: "Members", VISITORS: "Visitors" },
     notificationType: { GENERAL: "General", EVENT: "Event", NEWS: "News", DAILY_MESSAGE: "Daily message", SERMON: "Sermon", TEST: "Test" },
     role: { SUPER_ADMIN: "Super Admin", ADMIN: "Admin" },
+    weekday: { MONDAY: "Monday", TUESDAY: "Tuesday", WEDNESDAY: "Wednesday", THURSDAY: "Thursday", FRIDAY: "Friday", SATURDAY: "Saturday", SUNDAY: "Sunday" },
     permission: { EVENTS: "Events", NEWS: "News", DAILY_MESSAGES: "Daily messages", GALLERY: "Gallery", SERMONS: "Sermons and series", PEOPLE: "People", NOTIFICATIONS: "Notifications" },
     auditAction: {
       CREATE: "created", UPDATE: "updated", DELETE: "deleted", RESTORE: "restored", LOGIN: "signed in", UPLOAD_FILE: "file uploaded",

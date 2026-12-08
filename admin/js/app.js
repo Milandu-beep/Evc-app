@@ -15,6 +15,7 @@ import { renderList } from "./pages/resourceList.js";
 import { renderEdit } from "./pages/resourceEdit.js";
 import { renderAccount } from "./pages/account.js";
 import { renderAdminList, renderAdminEdit } from "./pages/admins.js";
+import { renderSettings } from "./pages/settings.js";
 import { formModal } from "./ui/modal.js";
 import { createForm } from "./ui/form.js";
 
@@ -28,6 +29,7 @@ configure({
     { path: "/", label: "dashboard.title", icon: "dashboard" },
     ...MODULES.map((m) => ({ path: `/${m.route}`, label: `modules.${m.key}.title`, icon: m.icon, permission: m.permission })),
     { path: "/admins", label: "modules.admins.title", icon: "shield", superAdmin: true },
+    { path: "/settings", label: "settings.title", icon: "church", superAdmin: true },
     { path: "/account", label: "nav.account", icon: "user" },
   ],
   logout: async () => {
@@ -70,6 +72,7 @@ route("/", renderDashboard);
 route("/account", () => renderAccount({ onLoggedOutEverywhere: () => { session.close("logout"); showLogin({ type: "success", text: t("account.loggedOutEverywhere") }); } }));
 route("/admins", (p, q) => renderAdminList(q), { superAdmin: true });
 route("/admins/:id", ({ id }) => renderAdminEdit(id), { superAdmin: true });
+route("/settings", () => renderSettings(), { superAdmin: true });
 
 for (const mod of MODULES) {
   route(`/${mod.route}`, (p, q) => renderList(mod, q, mod === notifications ? [testNotificationButton()] : []), { permission: mod.permission });

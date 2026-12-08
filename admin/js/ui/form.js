@@ -255,14 +255,28 @@ export const field = (def) => (FACTORIES[def.type] ?? inputField)(def);
 // ---------------------------------------------------------------------------
 // Formulaire : sections de champs + traductions par langue (onglets FR / EN)
 // ---------------------------------------------------------------------------
+// Icône d'en-tête de chaque panneau (mise en page « panels »), d'après le titre de la section.
+const SECTION_ICONS = {
+  "sections.general": "edit", "sections.schedule": "calendar", "sections.media": "image", "sections.options": "star",
+  "sections.profile": "user", "sections.message": "send", "sections.sending": "bell", "fields.permissions": "shield",
+  "fields.profilePhoto": "image",
+};
+
+// En-tête de panneau : pastille d'icône, titre, description facultative.
+export const panelHead = (title, iconName, description) => h("legend", { class: "panel__head" },
+  h("span", { class: "panel__icon", "aria-hidden": "true" }, icon(iconName ?? "file", { size: 18 })),
+  h("span", { class: "panel__titles" }, h("span", { class: "panel__title" }, t(title)), description ? h("span", { class: "panel__desc" }, t(description)) : null));
+
+// layout : "stack" (sections empilées dans une seule carte) ou "panels" (chaque section est une carte à part, avec en-tête).
 export function createForm({ sections = [], translations = null, layout = "stack" } = {}) {
+  const panels = layout === "panels";
   const id = uid("form");
   const fields = new Map(); // chemin -> champ
   const general = h("div", { class: "form__errors", role: "alert", hidden: true });
 
   const sectionEls = sections.map((section) =>
-    h("fieldset", { class: ["form__section", section.class] },
-      section.title ? h("legend", { class: "form__legend" }, t(section.title)) : null,
+    h("fieldset", { class: ["form__section", section.class, panels && "panel"] },
+      section.title ? (panels ? panelHead(section.title, section.icon ?? SECTION_ICONS[section.title], section.description) : h("legend", { class: "form__legend" }, t(section.title))) : null,
       h("div", { class: "form__grid" }, section.fields.map((def) => {
         const f = field({ ...def, path: def.name });
         fields.set(def.name, f);
@@ -273,7 +287,7 @@ export function createForm({ sections = [], translations = null, layout = "stack
   let translationEl = null;
   if (translations) {
     const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": t("form.languages") });
-    const panels = [];
+    const langPanels = [];
     LANGUAGES.forEach((lang, index) => {
       const tabId = uid("tab");
       const panelId = uid("panel");
@@ -288,23 +302,25 @@ export function createForm({ sections = [], translations = null, layout = "stack
           return f.el;
         })));
       tabs.append(tab);
-      panels.push({ tab, panel });
+      langPanels.push({ tab, panel });
     });
-    const select = (index) => panels.forEach(({ tab, panel }, i) => {
+    const select = (index) => langPanels.forEach(({ tab, panel }, i) => {
       tab.setAttribute("aria-selected", i === index ? "true" : "false");
       tab.tabIndex = i === index ? 0 : -1;
       panel.hidden = i !== index;
     });
-    panels.forEach(({ tab }, i) => {
+    langPanels.forEach(({ tab }, i) => {
       tab.addEventListener("click", () => select(i));
       tab.addEventListener("keydown", (e) => {
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        const next = (i + (e.key === "ArrowRight" ? 1 : panels.length - 1)) % panels.length;
+        const next = (i + (e.key === "ArrowRight" ? 1 : langPanels.length - 1)) % langPanels.length;
         select(next);
-        panels[next].tab.focus();
+        langPanels[next].tab.focus();
       });
     });
-    translationEl = h("fieldset", { class: "form__section form__section--translations" }, h("legend", { class: "form__legend" }, t(translations.title ?? "form.content")), tabs, panels.map((p) => p.panel));
+    translationEl = h("fieldset", { class: ["form__section form__section--translations", panels && "panel"] },
+      panels ? panelHead(translations.title ?? "form.content", "globe", translations.description ?? "form.contentHelp") : h("legend", { class: "form__legend" }, t(translations.title ?? "form.content")),
+      tabs, langPanels.map((p) => p.panel));
     translationEl.selectLanguage = (lang) => select(LANGUAGES.indexOf(lang));
   }
 

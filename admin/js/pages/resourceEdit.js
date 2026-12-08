@@ -34,7 +34,7 @@ export async function renderEdit(mod, id) {
   function showForm(item) {
     // Champs réservés à la création (ex. date d'envoi d'une notification : ensuite, action « Planifier »)
     const formDef = isNew ? mod.form : { ...mod.form, sections: (mod.form.sections ?? []).map((sec) => ({ ...sec, fields: sec.fields.filter((f) => !f.createOnly) })).filter((sec) => sec.fields.length) };
-    const form = createForm(formDef);
+    const form = createForm({ ...formDef, layout: "panels" });
     const defaults = typeof mod.defaults === "function" ? mod.defaults() : mod.defaults ?? {};
     form.set(item ? mod.toForm(item) : { ...defaults, translations: {} });
     const initial = item ? form.get() : null;
@@ -70,7 +70,7 @@ export async function renderEdit(mod, id) {
       content: h("div", { class: "edit" },
         h("div", { class: "edit__main" },
           locked ? h("div", { class: "alert alert--info", role: "note" }, icon("info"), h("p", {}, t(item.deletedAt ? "messages.inTrash" : "messages.readOnly"))) : null,
-          h("section", { class: "card" }, form.el),
+          form.el,
           item ? (mod.extensions ?? []).map((name) => EXTENSIONS[name]?.(item, { mod, reload: () => renderEdit(mod, item.id), locked })) : null),
         item ? sidePanel(item) : h("aside", { class: "edit__side" }, h("section", { class: "card" }, h("p", { class: "muted" }, t("messages.createFirst"))))),
     });

@@ -140,7 +140,7 @@ export async function renderAdminEdit(id) {
     ] },
     { title: "fields.profilePhoto", fields: [{ ...PHOTO, label: "fields.photo" }] },
     { title: "fields.permissions", fields: [{ name: "permissions", type: "checks", label: "fields.permissions", options: permissionOptions, wide: true, help: "help.permissions" }] },
-  ] });
+  ], layout: "panels" });
   form.set({ ...admin, photoId: admin.photo });
   bindRolePermissions(form);
   if (self) {
@@ -211,7 +211,7 @@ export async function renderAdminEdit(id) {
     wide: true,
     actions: [h("a", { href: "#/admins", class: "btn btn--ghost" }, icon("chevronLeft", { size: 18 }), t("common.back")), save],
     content: h("div", { class: "edit" },
-      h("div", { class: "edit__main" }, h("section", { class: "card" }, form.el)),
+      h("div", { class: "edit__main" }, form.el),
       h("aside", { class: "edit__side" },
         h("section", { class: "card status-card" },
           h("h2", { class: "card__title" }, t("sections.status")),
