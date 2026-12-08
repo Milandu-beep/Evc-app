@@ -1,7 +1,7 @@
 import { h, mount, paragraphs } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { show } from "../ui/layout.js";
-import { spinner, errorState, moreButton, empty, share, skeletonFeed, toast } from "../ui/components.js";
+import { spinner, errorState, moreButton, autoMore, empty, share, skeletonFeed, toast, picture, SIZES } from "../ui/components.js";
 import { openViewer } from "../ui/viewer.js";
 import { isCurrent, navigate } from "../core/router.js";
 import { t, code } from "../core/i18n.js";
@@ -16,11 +16,13 @@ const mapsLink = (address) => `https://www.google.com/maps/search/?api=1&query=$
 const waLink = (number) => `https://wa.me/${number.replace(/[^0-9]/g, "")}`;
 
 // Image agrandissable (couverture, logo) : ouvre la visionneuse avec un bouton « Partager » vers la page.
-function zoomable(file, { className, alt, fallback, title }) {
-  const img = file ? h("img", { src: file.url, alt, class: className, decoding: "async" }) : fallback;
-  if (!file) return img;
+// Sans photo choisie, le logo de l'église s'agrandit aussi ; une couverture absente reste un dégradé.
+function zoomable(file, { className, alt, fallback, title, sizes = "100vw" }) {
+  if (!file) return fallback;
+  const img = file.srcset ? picture(file, { alt, className, eager: true, sizes }) : h("img", { src: file.url, alt, class: [className, file.isDefault && `${className}--default`], decoding: "async" });
   return h("button", { type: "button", class: `${className}-btn`, "aria-label": `${t("church.enlarge")} : ${alt}`, onClick: (e) => openViewer([{ type: "PHOTO", url: file.url, altText: alt, title }], 0, e.currentTarget, { shareOf: () => ({ title, path: "/church" }) }) }, img);
 }
+const DEFAULT_LOGO = { url: "assets/logo-light.png", isDefault: true };
 
 function intro(c) {
   return h("section", { class: "card intro" },
@@ -40,10 +42,10 @@ async function postsTab(c, host, token) {
   if (!isCurrent(token)) return;
   if (first instanceof Error) return mount(host, intro(c), errorState(first));
   const list = h("div", { class: "feed" }, first.map((x) => x.card(x.item)));
-  mount(host, intro(c), first.length ? list : empty(t("feed.empty")), feed.hasMore() ? moreButton(async () => {
+  mount(host, intro(c), first.length ? list : empty(t("feed.empty")), feed.hasMore() ? autoMore(moreButton(async () => {
     list.append(...(await feed.next()).map((x) => x.card(x.item)));
     return feed.hasMore();
-  }) : null);
+  })) : null);
 }
 
 function aboutTab(c, host) {
@@ -83,7 +85,7 @@ async function photosTab(host, token) {
   const items = [...first.data];
   const shareOf = (it) => ({ title: it.album?.title ?? t("nav.church"), path: it.album ? `/gallery/${it.album.slug}` : "/church" });
   const thumb = (it, index) => h("button", { type: "button", class: "thumb", "aria-label": it.altText ?? t("gallery.open"), onClick: (e) => openViewer(items, index, e.currentTarget, { shareOf }) },
-    h("img", { src: it.thumbnailUrl ?? it.url, alt: "", loading: "lazy", decoding: "async" }));
+    picture(it, { alt: "", className: "", sizes: SIZES.thumb }));
   const grid = h("div", { class: "thumbs thumbs--page" }, items.map(thumb));
   mount(host, h("section", { class: "card" }, h("h2", { class: "card__title" }, icon("image", { size: 20 }), t("church.photos")),
     items.length ? grid : empty(t("gallery.none")),
@@ -140,7 +142,7 @@ export async function renderChurch(params, query, token) {
     h("section", { class: "profile" },
       h("div", { class: "profile__cover" }, zoomable(c.cover, { className: "profile__cover-img", alt: t("church.coverAlt"), title: c.name, fallback: h("div", { class: "profile__cover-img profile__cover-img--empty", "aria-hidden": "true" }) })),
       h("div", { class: "profile__main" },
-        h("div", { class: "profile__avatar" }, zoomable(c.logo, { className: "profile__avatar-img", alt: t("church.logoAlt"), title: c.name, fallback: h("img", { src: "assets/logo-light.png", alt: "", class: "profile__avatar-img profile__avatar-img--default" }) })),
+        h("div", { class: "profile__avatar" }, zoomable(c.logo ?? DEFAULT_LOGO, { className: "profile__avatar-img", alt: t("church.logoAlt"), title: c.name, sizes: "160px" })),
         h("div", { class: "profile__names" }, h("h1", {}, c.name), c.slogan ? h("p", { class: "profile__slogan" }, c.slogan) : null, h("p", { class: "profile__meta" }, t("church.category"))),
         actions),
       tabs),

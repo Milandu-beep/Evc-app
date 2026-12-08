@@ -1,54 +1,104 @@
 import { h } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
-import { postCard, picture, shareButton, actionLink } from "../ui/components.js";
+import { picture, postHeader } from "../ui/components.js";
 import { socialBar } from "../ui/social.js";
+import { openViewer } from "../ui/viewer.js";
+import { tintFrom } from "../ui/tint.js";
 import { t, code } from "../core/i18n.js";
 import * as fmt from "../core/format.js";
 
-// Cartes réutilisées par le fil d'accueil et les listes (une seule définition par type de contenu).
+// Publications du fil, façon Facebook (docs/PUBLIC_SITE.md §2) : en-tête de l'église, texte court, grande image
+// (un toucher l'affiche en grand), bandeau du titre aux couleurs de l'image, puis J'aime · Commenter · Partager.
+// Une seule définition par type de contenu, réutilisée par le fil, la page Église et les listes.
 
-export const newsCard = (n) => postCard({
-  kind: "news",
-  date: n.publishedAt,
-  title: n.title,
-  text: n.excerpt,
-  media: picture(n.coverImage, { alt: n.title }),
-  href: `#/news/${n.slug}`,
-  badge: n.isFeatured ? t("badges.featured") : null,
-  footer: socialBar({ type: "NEWS", id: n.id, title: n.title, path: `/news/${n.slug}`, commentsHref: `#/news/${n.slug}?comments=1` }),
-});
+// Image d'une publication : un toucher l'ouvre en plein écran (avec Partager vers la publication).
+export function zoomable(file, { alt, title, path, className = "post__media", eager = false } = {}) {
+  if (!file) return null;
+  return h("button", { type: "button", class: [className, "zoom"], "aria-label": `${t("gallery.open")} : ${alt}`,
+    onClick: (e) => openViewer([{ type: "PHOTO", url: file.url, altText: alt, title }], 0, e.currentTarget, { shareOf: () => ({ title, path }) }) },
+  picture(file, { alt, eager, thumb: false }));
+}
 
-const playOverlay = (media) => (media ? h("div", { class: "media-play" }, media, h("span", { class: "media-play__btn" }, icon("play", { size: 26 }))) : null);
+// Bandeau sous l'image : titre et détails, sur la couleur dominante de l'image quand elle est connue.
+function band({ href, title, meta = null, lead = null, cover = null, cta = null }) {
+  return tintFrom(cover, h("a", { href, class: "post__band" },
+    lead,
+    h("span", { class: "post__band-text" },
+      h("strong", { class: "post__title" }, title),
+      meta ? h("span", { class: "post__band-meta" }, meta) : null),
+    cta ? h("span", { class: "post__cta" }, cta) : icon("chevronRight", { size: 20 })));
+}
 
-export const sermonCard = (s) => postCard({
-  kind: "sermon",
-  date: s.date,
-  title: s.title,
-  text: s.excerpt,
-  extra: h("p", { class: "post__facts" },
-    s.preacher ? h("span", {}, icon("mic", { size: 16 }), s.preacher.name) : null,
-    s.durationSeconds ? h("span", {}, icon("clock", { size: 16 }), fmt.duration(s.durationSeconds)) : null,
-    s.series ? h("span", {}, icon("book", { size: 16 }), s.series.title) : null),
-  media: playOverlay(picture(s.cover, { alt: s.title })),
-  href: `#/sermons/${s.slug}`,
-  badge: s.isFeatured ? t("badges.featured") : null,
-  footer: socialBar({ type: "SERMON", id: s.id, title: s.title, path: `/sermons/${s.slug}`, commentsHref: `#/sermons/${s.slug}?comments=1` }),
-});
+// Texte de la publication : 3 lignes, « Voir plus » déplie sur place.
+function lead(text) {
+  if (!text) return null;
+  const p = h("p", { class: "post__text" }, text);
+  const more = h("button", { type: "button", class: "post__more", hidden: true }, t("common.seeMore"));
+  more.addEventListener("click", () => {
+    p.classList.add("is-open");
+    more.remove();
+  });
+  requestAnimationFrame(() => (more.hidden = p.scrollHeight <= p.clientHeight + 2));
+  return h("div", { class: "post__lead" }, p, more);
+}
 
-export const albumCard = (a) => postCard({
-  kind: "album",
-  date: a.date,
-  title: a.title,
-  text: a.description,
-  extra: h("p", { class: "post__facts" }, h("span", {}, icon("image", { size: 16 }), t("gallery.count", { count: a.itemCount }))),
-  media: picture(a.cover, { alt: a.title }),
-  href: `#/gallery/${a.slug}`,
-  footer: socialBar({ type: "ALBUM", id: a.id, title: a.title, path: `/gallery/${a.slug}`, commentsHref: `#/gallery/${a.slug}?comments=1` }),
-});
+const post = ({ kind, date, badge = null, className = null }, ...children) =>
+  h("article", { class: ["card post", `post--${kind}`, className] }, postHeader({ kind, date, badge }), children);
 
-// Message du jour, épinglé en haut du fil (style « carte à la une »).
+const media = (file, title, path, { play = false, href = null } = {}) => {
+  if (!file) return null;
+  if (play) return h("a", { href, class: "post__media media-play", "aria-label": title }, picture(file, { alt: title, thumb: false }), h("span", { class: "media-play__btn" }, icon("play", { size: 28 })));
+  return zoomable(file, { alt: title, title, path });
+};
+
+export function newsCard(n) {
+  const path = `/news/${n.slug}`;
+  return post({ kind: "news", date: n.publishedAt, badge: n.isFeatured ? t("badges.featured") : null },
+    lead(n.excerpt),
+    media(n.coverImage, n.title, path),
+    band({ href: `#${path}`, title: n.title, cover: n.coverImage, cta: t("actions.read") }),
+    socialBar({ type: "NEWS", id: n.id, title: n.title, path }));
+}
+
+export function sermonCard(s) {
+  const path = `/sermons/${s.slug}`;
+  const meta = [s.preacher?.name, s.durationSeconds ? fmt.duration(s.durationSeconds) : null].filter(Boolean).join(" · ");
+  return post({ kind: "sermon", date: s.date, badge: s.isFeatured ? t("badges.featured") : null },
+    lead(s.excerpt),
+    media(s.cover, s.title, path, { play: true, href: `#${path}` }),
+    band({ href: `#${path}`, title: s.title, meta, cover: s.cover, cta: t("actions.listen") }),
+    socialBar({ type: "SERMON", id: s.id, title: s.title, path }));
+}
+
+export function albumCard(a) {
+  const path = `/gallery/${a.slug}`;
+  return post({ kind: "album", date: a.date },
+    lead(a.description),
+    a.cover ? h("a", { href: `#${path}`, class: "post__media" }, picture(a.cover, { alt: a.title, thumb: false }),
+      h("span", { class: "post__count" }, icon("image", { size: 16 }), t("gallery.count", { count: a.itemCount }))) : null,
+    band({ href: `#${path}`, title: a.title, cover: a.cover, cta: t("actions.viewAlbum") }),
+    socialBar({ type: "ALBUM", id: a.id, title: a.title, path }));
+}
+
+const datebox = (iso) => {
+  const d = fmt.badgeDate(iso);
+  return h("span", { class: "datebox" }, h("small", {}, d.month), h("strong", {}, d.day));
+};
+
+// Événement publié, comme un événement Facebook : affiche, date en pastille, titre, heure et lieu. Rien de plus.
+export function eventCard(e) {
+  const path = `/events/${e.slug}`;
+  const cancelled = e.state === "CANCELLED";
+  const meta = [fmt.shortDateTime(e.startsAt), e.location].filter(Boolean).join(" · ");
+  return post({ kind: "event", date: e.publishedAt, badge: cancelled ? t("events.cancelled") : e.isFeatured ? t("badges.featured") : null, className: cancelled && "is-cancelled" },
+    media(e.coverImage, e.title, path),
+    band({ href: `#${path}`, title: e.title, meta, lead: datebox(e.startsAt), cover: e.coverImage, cta: t("actions.details") }),
+    socialBar({ type: "EVENT", id: e.id, title: e.title, path }));
+}
+
+// Message du jour, épinglé en haut du fil (carte à la une, dégradé de la marque).
 export function messageCard(m) {
-  const excerpt = m.content && m.content.length > 280 ? `${m.content.slice(0, 280).trimEnd()}…` : m.content;
+  const excerpt = m.content && m.content.length > 220 ? `${m.content.slice(0, 220).trimEnd()}…` : m.content;
   return h("article", { class: "card post post--message" },
     h("div", { class: "post__head" },
       h("span", { class: "post__icon" }, icon("sun", { size: 22 })),
@@ -57,33 +107,13 @@ export function messageCard(m) {
       h("h2", { class: "post__title" }, m.title),
       m.verseReference ? h("p", { class: "verse" }, m.verseText ? h("q", {}, m.verseText) : null, h("cite", {}, m.verseReference)) : null,
       excerpt ? h("p", { class: "post__text" }, excerpt) : null),
-    socialBar({ type: "DAILY_MESSAGE", id: m.id, title: m.title, path: `/messages/${m.date}`, commentsHref: `#/messages/${m.date}?comments=1` }));
+    socialBar({ type: "DAILY_MESSAGE", id: m.id, title: m.title, path: `/messages/${m.date}` }));
 }
 
-// Événement en vignette (bandeau horizontal de l'accueil)
-export function eventMini(e) {
-  const d = fmt.badgeDate(e.startsAt);
-  return h("a", { href: `#/events/${e.slug}`, class: "event-mini" },
-    h("span", { class: "datebox" }, h("strong", {}, d.day), h("small", {}, d.month)),
-    h("span", { class: "event-mini__text" },
-      h("strong", {}, e.title),
-      h("small", {}, fmt.time(e.startsAt), e.location ? ` · ${e.location}` : "")));
-}
-
-// Événement en carte (liste des événements)
-export function eventCard(e) {
-  const d = fmt.badgeDate(e.startsAt);
-  const cancelled = e.state === "CANCELLED";
-  return h("article", { class: ["card event", cancelled && "is-cancelled"] },
-    h("a", { href: `#/events/${e.slug}`, class: "event__link" },
-      e.coverImage ? h("div", { class: "event__media" }, picture(e.coverImage, { alt: e.title })) : null,
-      h("div", { class: "event__body" },
-        h("span", { class: "datebox" }, h("strong", {}, d.day), h("small", {}, d.month)),
-        h("div", {},
-          h("p", { class: "event__type" }, code("eventType", e.type), cancelled ? h("span", { class: "badge badge--accent" }, t("events.cancelled")) : null),
-          h("h2", { class: "event__title" }, e.title),
-          h("p", { class: "post__facts" },
-            h("span", {}, icon("clock", { size: 16 }), fmt.dateTime(e.startsAt)),
-            e.location ? h("span", {}, icon("mapPin", { size: 16 }), e.location) : null)))),
-    h("div", { class: "post__actions" }, actionLink(`#/events/${e.slug}`, "calendar", t("actions.details")), shareButton(e.title, `/events/${e.slug}`)));
+// Prochain événement en « story » (bandeau horizontal de l'accueil) : affiche plein cadre, date et titre par-dessus.
+export function eventStory(e) {
+  return h("a", { href: `#/events/${e.slug}`, class: ["story", !e.coverImage && "story--plain"] },
+    e.coverImage ? picture(e.coverImage, { alt: "", className: "story__img", sizes: "120px" }) : null,
+    h("span", { class: "story__date" }, datebox(e.startsAt)),
+    h("span", { class: "story__text" }, h("strong", {}, e.title), h("small", {}, code("eventType", e.type))));
 }

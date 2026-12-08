@@ -13,6 +13,8 @@ import { renderAlbums, renderAlbum } from "./pages/gallery.js";
 import { renderMessages, renderMessage } from "./pages/messages.js";
 import { renderChurch } from "./pages/church.js";
 import { renderJoin, renderLogin, renderMe } from "./pages/account.js";
+import { renderNotifications } from "./pages/notifications.js";
+import { startNotifications } from "./core/notifications.js";
 import { loadMember } from "./core/member.js";
 import { enrichChurch } from "./core/seo.js";
 
@@ -31,6 +33,7 @@ route("/church", renderChurch);
 route("/join", renderJoin);
 route("/login", renderLogin);
 route("/me", renderMe);
+route("/notifications", renderNotifications);
 setNotFound(() => show(t("errors.notFound"), h("div", { class: "card state" }, h("p", {}, t("errors.notFound")), h("a", { href: "#/", class: "btn btn--primary" }, t("nav.home")))));
 
 // Nouvel écran : on remonte en haut et on oublie les slugs de l'écran précédent.
@@ -50,5 +53,6 @@ onLangChange((lang) => {
 followSystem();
 registerServiceWorker();
 loadMember(); // session du membre reprise en arrière-plan (avatar du bandeau)
+startNotifications(); // cloche : notifications envoyées par l'église, non vues
 enrichChurch(); // fiche schema.org de l'église complétée (référencement)
 start();

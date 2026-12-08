@@ -1,12 +1,13 @@
 import { h, paragraphs } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { show } from "../ui/layout.js";
-import { spinner, errorState, picture, pageHeader, moreButton, empty } from "../ui/components.js";
+import { spinner, errorState, pageHeader, moreButton, empty } from "../ui/components.js";
 import { isCurrent } from "../core/router.js";
 import { t } from "../core/i18n.js";
 import * as fmt from "../core/format.js";
 import * as api from "../core/api.js";
 import { socialBlock } from "../ui/social.js";
+import { zoomable } from "./cards.js";
 
 // Messages du jour : archive (du plus récent au plus ancien) et lecture d'un message.
 const row = (m) => h("a", { href: `#/messages/${m.date}`, class: "card row" },
@@ -48,12 +49,11 @@ export async function renderMessage({ date }, query, token) {
   show(m.title,
     pageHeader(t("messages.today"), "#/messages"),
     h("article", { class: "card post post--full post--message-full" },
-      m.image ? h("div", { class: "post__media post__media--top" }, picture(m.image, { alt: m.title, thumb: false, eager: true })) : null,
+      zoomable(m.image, { alt: m.title, title: m.title, path: `/messages/${m.date}`, className: "post__media post__media--top", eager: true }),
       h("p", { class: "post__meta" }, fmt.day(m.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), m.estimatedReadingTime ? ` · ${t("messages.readingTime", { count: m.estimatedReadingTime })}` : ""),
       h("h1", { class: "post__title post__title--big" }, m.title),
       m.theme ? h("p", { class: "event__type" }, m.theme) : null,
       m.verseReference ? h("blockquote", { class: "verse verse--big" }, m.verseText ? h("q", {}, m.verseText) : null, h("cite", {}, m.verseReference)) : null,
       h("div", { class: "prose" }, paragraphs(m.content)),
-      social.bar),
-    social.section);
+      social.bar));
 }

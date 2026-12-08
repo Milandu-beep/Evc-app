@@ -4,7 +4,7 @@
 // - images : photos (Cloudinary), réserve d'abord, limitée aux IMAGE_LIMIT plus récentes.
 // Changer VERSION vide les anciennes réserves au prochain passage. La liste SHELL est vérifiée par tests/pwa.test.mjs.
 // Il reçoit aussi les notifications push (docs/NOTIFICATIONS.md) : affichage, puis ouverture de la page au toucher.
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL_CACHE = `evc-shell-${VERSION}`;
 const API_CACHE = `evc-api-${VERSION}`;
 const IMAGE_CACHE = `evc-images-${VERSION}`;
@@ -17,6 +17,7 @@ const SHELL = [
   "manifest.webmanifest",
   "css/site.css",
   "assets/apple-touch-icon.png",
+  "assets/badge-96.png",
   "assets/icon-192.png",
   "assets/icon-512.png",
   "assets/icon-96.png",
@@ -28,6 +29,7 @@ const SHELL = [
   "js/core/format.js",
   "js/core/i18n.js",
   "js/core/member.js",
+  "js/core/notifications.js",
   "js/core/push.js",
   "js/core/pwa.js",
   "js/core/router.js",
@@ -44,6 +46,7 @@ const SHELL = [
   "js/pages/home.js",
   "js/pages/messages.js",
   "js/pages/news.js",
+  "js/pages/notifications.js",
   "js/pages/sermons.js",
   "js/ui/components.js",
   "js/ui/dom.js",
@@ -51,7 +54,9 @@ const SHELL = [
   "js/ui/icons.js",
   "js/ui/layout.js",
   "js/ui/push.js",
+  "js/ui/sheet.js",
   "js/ui/social.js",
+  "js/ui/tint.js",
   "js/ui/viewer.js",
 ];
 
@@ -121,6 +126,8 @@ self.addEventListener("fetch", (event) => {
 
 // --- Notifications push ---
 // Contenu envoyé par l'API (providers/webpush.provider.js) : { title, body, path, tag }.
+// En-tête aux couleurs de l'église : son logo en grande icône, sa silhouette en petite icône de la barre d'état (Android),
+// son nom devant le titre. L'application ouverte est prévenue (la cloche se met à jour).
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -128,12 +135,19 @@ self.addEventListener("push", (event) => {
   } catch {
     data = { body: event.data?.text() ?? "" };
   }
-  event.waitUntil(self.registration.showNotification(data.title || "Église Vie Céleste", {
-    body: data.body || "",
-    icon: "assets/icon-192.png",
-    tag: data.tag || undefined,
-    data: { path: data.path || "/" },
-  }));
+  const church = "Église Vie Céleste";
+  const title = data.title ? `${church} · ${data.title}` : church;
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(title, {
+      body: data.body || "",
+      icon: "assets/icon-192.png",
+      badge: "assets/badge-96.png",
+      tag: data.tag || undefined,
+      timestamp: Date.now(),
+      data: { path: data.path || "/" },
+    }),
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((tabs) => tabs.forEach((c) => c.postMessage({ type: "push" }))),
+  ]));
 });
 
 // Toucher : la page de la publication s'ouvre dans l'onglet du site déjà ouvert, sinon dans un nouveau.

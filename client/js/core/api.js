@@ -28,8 +28,25 @@ function failure(status, json, page = false) {
   return new ApiError(status, json?.message ?? t("errors.generic"), json?.errors ?? []);
 }
 
+// Réponses récentes gardées en mémoire 60 s : revenir sur un écran (onglet, retour) l'affiche tout de suite,
+// et deux écrans qui demandent la même chose ne font qu'une requête.
+const FRESH_MS = 60 * 1000;
+const memory = new Map(); // url -> { at, promise }
+const MEMORY_MAX = 80;
+
 // Renvoie le corps complet : { data, meta? }.
-export async function get(path, query) {
+export function get(path, query) {
+  const key = url(path, query).href;
+  const hit = memory.get(key);
+  if (hit && Date.now() - hit.at < FRESH_MS) return hit.promise;
+  const promise = fetchJson(path, query);
+  memory.set(key, { at: Date.now(), promise });
+  promise.catch(() => memory.delete(key));
+  if (memory.size > MEMORY_MAX) memory.delete(memory.keys().next().value);
+  return promise;
+}
+
+async function fetchJson(path, query) {
   let res;
   try {
     res = await fetch(url(path, query), { headers: { Accept: "application/json" }, credentials: "omit" });

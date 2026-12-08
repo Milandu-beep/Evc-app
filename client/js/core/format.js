@@ -6,6 +6,8 @@ const locale = () => (getLang() === "en" ? "en-GB" : "fr-FR");
 const fmt = (options) => new Intl.DateTimeFormat(locale(), { timeZone: TIME_ZONE, ...options });
 
 export const dateTime = (iso) => (iso ? fmt({ weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)) : "");
+// « jeu. 10 déc. · 18:00 » : date courte d'un événement (carte du fil).
+export const shortDateTime = (iso) => (iso ? `${fmt({ weekday: "short", day: "numeric", month: "short" }).format(new Date(iso))} · ${fmt({ hour: "2-digit", minute: "2-digit" }).format(new Date(iso))}` : "");
 export const time = (iso) => (iso ? fmt({ hour: "2-digit", minute: "2-digit" }).format(new Date(iso)) : "");
 
 // "AAAA-MM-JJ" (jour de calendrier, sans heure) -> Date à midi UTC (même jour partout)
