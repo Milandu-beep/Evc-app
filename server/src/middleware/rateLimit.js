@@ -22,6 +22,16 @@ export const registerLimiter = rateLimit({
     sendError(res, "Trop d'inscriptions depuis cette connexion, réessayez plus tard", HTTP_STATUS.TOO_MANY_REQUESTS),
 });
 
+// Commentaires des membres : 20 par 15 minutes et par IP (anti-spam).
+export const commentLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (req, res) =>
+    sendError(res, "Trop de commentaires, réessayez dans quelques minutes", HTTP_STATUS.TOO_MANY_REQUESTS),
+});
+
 // Rafraîchissement des sessions : 60 par 15 minutes et par IP (un appel toutes les 15 minutes par onglet suffit).
 export const refreshLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

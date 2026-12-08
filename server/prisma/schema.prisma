@@ -191,6 +191,22 @@ enum Permission {
   NOTIFICATIONS
 }
 
+// Cibles des interactions sociales (docs/SOCIAL.md)
+enum SocialTarget {
+  NEWS
+  SERMON
+  DAILY_MESSAGE
+  EVENT
+  ALBUM
+  PHOTO
+}
+
+// Commentaire masqué par la modération : gardé, mais plus affiché sur le site
+enum CommentStatus {
+  VISIBLE
+  HIDDEN
+}
+
 // Appartenance d'un membre du site à l'église (docs/MEMBERS.md)
 enum MembershipStatus {
   NONE
@@ -341,7 +357,9 @@ model Member {
   createdAt             DateTime         @default(now())
   updatedAt             DateTime         @updatedAt
 
-  sessions MemberSession[]
+  sessions  MemberSession[]
+  reactions Reaction[]
+  comments  Comment[]
 
   @@index([membership])
   @@index([createdAt])
@@ -380,6 +398,52 @@ model MemberRefreshToken {
 
   @@index([sessionId])
   @@map("member_refresh_tokens")
+}
+
+// Interactions sociales (docs/SOCIAL.md, Sprint 16). Cible polymorphe (targetType + targetId) : une actualité, une prédication,
+// un message du jour, un événement, un album ou une photo. Pas de clé étrangère vers la cible : le service vérifie qu'elle est
+// publique. Une cible supprimée (corbeille) n'est plus proposée : ses lignes restent sans effet et réapparaissent à la restauration.
+model Reaction {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  memberId   String       @db.Uuid
+  targetType SocialTarget
+  targetId   String       @db.Uuid
+  createdAt  DateTime     @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, targetType, targetId])
+  @@index([targetType, targetId])
+  @@map("reactions")
+}
+
+model Comment {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  memberId   String        @db.Uuid
+  targetType SocialTarget
+  targetId   String        @db.Uuid
+  body       String
+  status     CommentStatus @default(VISIBLE)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([targetType, targetId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([memberId])
+  @@map("comments")
+}
+
+// Partages : un compteur par cible (bouton Partager du site, visiteurs compris).
+model ShareCount {
+  targetType SocialTarget
+  targetId   String       @db.Uuid
+  count      Int          @default(0)
+  updatedAt  DateTime     @updatedAt
+
+  @@id([targetType, targetId])
+  @@map("share_counts")
 }
 
 // ----------------------------------------------------------------------------
