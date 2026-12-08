@@ -1,7 +1,7 @@
 // Textes du site public en français (langue par défaut).
 export default {
   app: { church: "Église Vie Céleste", short: "EVC", slogan: "Vivre sur la terre comme au ciel" },
-  nav: { home: "Accueil", events: "Événements", sermons: "Prédications", gallery: "Galerie", church: "Église", language: "Langue", main: "Navigation principale", skip: "Aller au contenu" },
+  nav: { home: "Accueil", events: "Événements", sermons: "Prédications", gallery: "Galerie", church: "Église", language: "Langue", main: "Navigation principale", darkMode: "Mode sombre", lightMode: "Mode clair", skip: "Aller au contenu" },
   common: { loading: "Chargement…", retry: "Réessayer", more: "Voir plus", back: "Retour", seeAll: "Tout voir", close: "Fermer", previous: "Précédent", next: "Suivant" },
   errors: { network: "Connexion impossible. Vérifiez votre accès à Internet.", notFound: "Cette page n'existe pas ou n'est plus disponible.", generic: "Une erreur est survenue. Réessayez dans un instant." },
   share: { copied: "Lien copié : collez-le dans WhatsApp, Facebook…" },
@@ -18,14 +18,14 @@ export default {
   sermons: { search: "Rechercher une prédication", none: "Aucune prédication pour le moment.", noResult: "Aucune prédication ne correspond à votre recherche.", audio: "Écouter la prédication", documents: "Documents" },
   gallery: { count: "{n} média|{n} médias", viewer: "Visionneuse", open: "Agrandir", none: "Aucun album pour le moment.", emptyAlbum: "Cet album est vide." },
   church: {
-    about: "L'Église Vie Céleste est une communauté chrétienne de Kinshasa qui annonce l'Évangile de Jésus-Christ et accompagne chacun dans sa vie avec Dieu.",
-    mission: "Notre mission", missionText: "Former des chrétiens CONSACRÉS à Dieu, ÉPANOUIS en Jésus-Christ et INFLUENTS par le Saint-Esprit.",
-    schedule: "Horaires des cultes", address: "Adresse", addressLine: "147 Kigoma, commune de Kinshasa",
-    landmark: "Croisement des avenues Kigoma et Wangata, non loin de la Rawbank Huilerie.", contact: "Contact",
+    intro: "Intro", seeAbout: "Voir tout « À propos »", aboutTitle: "À propos", mission: "Notre mission", schedule: "Horaires des cultes",
+    noSchedule: "Horaires bientôt disponibles.", address: "Adresse", directions: "Itinéraire", contact: "Contact", message: "Écrire",
+    photos: "Photos", sections: "Sections de la page", tabs: { posts: "Publications", about: "À propos", photos: "Photos" },
+    enlarge: "Agrandir", coverAlt: "Photo de couverture de l'église", logoAlt: "Logo de l'église", category: "Église · Kinshasa",
   },
-  days: { tuesday: "Mardi", friday: "Vendredi", sunday: "Dimanche" },
   social: { facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok" },
   codes: {
+    weekday: { MONDAY: "Lundi", TUESDAY: "Mardi", WEDNESDAY: "Mercredi", THURSDAY: "Jeudi", FRIDAY: "Vendredi", SATURDAY: "Samedi", SUNDAY: "Dimanche" },
     eventType: { SERVICE: "Culte", CONFERENCE: "Conférence", SEMINAR: "Séminaire", RETREAT: "Retraite", YOUTH: "Jeunesse", PRAYER: "Prière", EVANGELISM: "Évangélisation", OTHER: "Événement" },
   },
 };

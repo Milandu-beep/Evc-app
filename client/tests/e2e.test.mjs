@@ -121,6 +121,10 @@ async function seed() {
   const files = [await image("gallery"), await image("gallery"), await image("gallery")];
   await call("POST", `/admin/gallery/albums/${data.album.id}/items`, { storageFileIds: files.map((f) => f.id) });
   await call("POST", `/admin/gallery/albums/${data.album.id}/publish`);
+  // Page Église : couverture et réseaux réglés par l'admin (valeurs d'origine remises au nettoyage)
+  data.churchBefore = await call("GET", "/admin/church");
+  const churchCover = await image("branding/covers");
+  await call("PATCH", "/admin/church", { coverId: churchCover.id, facebookUrl: `https://www.facebook.com/${tag}`, tiktokUrl: null, whatsapp: "+242 06 000 00 00" });
 }
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
@@ -151,7 +155,7 @@ try {
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: SHOTS ? 2 : 1 });
   await page.setRequestInterception(true);
   page.on("request", (r) => {
-    if (r.url().endsWith("/config.js")) return r.respond({ status: 200, contentType: "text/javascript", body: `window.EVC_CONFIG = Object.freeze({ apiBaseUrl: "${API}", social: { facebook: "https://facebook.com/evc", youtube: "", tiktok: "" } });` });
+    if (r.url().endsWith("/config.js")) return r.respond({ status: 200, contentType: "text/javascript", body: `window.EVC_CONFIG = Object.freeze({ apiBaseUrl: "${API}" });` });
     if (/youtube|ytimg/.test(r.url())) return r.respond({ status: 204, body: "" });
     return r.continue();
   });
@@ -258,27 +262,64 @@ try {
     must(!(await page.$(".viewer")) && (await page.evaluate(() => document.activeElement?.classList.contains("thumb"))), "fermée, focus rendu");
   });
 
-  await t("messages du jour : archive et lecture ; page Église (horaires, adresse, réseaux) ; page introuvable", async () => {
+  await t("messages du jour : archive et lecture ; page introuvable", async () => {
     if (data.ownMessage) {
       await go("#/messages");
       must((await text()).includes(`Rester ferme ${tag}`), "archive");
       await go(`#/messages/${ymd(0)}`);
       must((await text()).includes("Croyez en Dieu."), "message complet");
     }
-    await go("#/church");
-    const body = await text();
-    must(body.includes("Mardi") && body.includes("08:30 – 11:00") && body.includes("147 Kigoma") && body.includes("Facebook") && !body.includes("TikTok"), "page Église");
-    await shot("06-eglise");
     await go("#/nulle-part");
     must((await text()).includes("n'existe pas"), "page introuvable");
     await go(`#/news/${tag}-inexistant`);
     must(await page.$(".state--error"), "actualité inexistante");
   });
 
+  await t("page Église façon Facebook : couverture et logo agrandis, publications, À propos (réseaux de l'admin), photos", async () => {
+    await go("#/church");
+    must(await page.$(".profile__cover-img:not(.profile__cover-img--empty)"), "photo de couverture");
+    must(await page.$(".page-actions a[href^='https://wa.me/']"), "bouton Écrire (WhatsApp)");
+    must((await page.$$(".page-body .feed .post")).length > 0, "publications de l'église");
+    await shot("06-eglise");
+    await page.click(".profile__cover-img-btn");
+    await page.waitForSelector(".viewer img");
+    must(await page.$(".viewer__share"), "partage dans la visionneuse");
+    await page.keyboard.press("Escape");
+    await page.click(".page-tabs__link[href='#/church?tab=about']");
+    await go("#/church?tab=about");
+    const body = await text();
+    must(body.includes("Mardi") && body.includes("08:30 – 11:00") && body.includes("147 Kigoma"), "horaires et adresse");
+    must(await page.$(`.social a[href='https://www.facebook.com/${tag}']`) && !body.includes("TikTok"), "réseaux réglés dans l'admin");
+    must((await page.$eval(".page-tabs__link.is-active", (e) => e.getAttribute("href"))) === "#/church?tab=about", "onglet À propos actif");
+    await shot("07-eglise-apropos");
+    await go("#/church?tab=photos");
+    must((await page.$$(".thumbs--page .thumb")).length >= 3, "photos de la galerie");
+    await page.click(".thumbs--page .thumb");
+    await page.waitForSelector(".viewer img");
+    await page.keyboard.press("Escape");
+  });
+
+  await t("mode sombre : bouton du bandeau, mémorisé après rechargement, retour au clair", async () => {
+    await go("#/church");
+    must(await page.evaluate(() => document.documentElement.dataset.theme !== "dark"), "clair au départ");
+    await page.click(".theme-btn");
+    must(await page.evaluate(() => document.documentElement.dataset.theme === "dark"), "sombre après clic");
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    must(bg !== "rgb(255, 255, 255)" && bg !== "rgb(240, 242, 245)", `fond sombre (${bg})`);
+    await shot("08-eglise-sombre");
+    await go("#/");
+    await shot("09-accueil-sombre");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await go("#/");
+    must(await page.evaluate(() => document.documentElement.dataset.theme === "dark" && localStorage.getItem("evc.site.theme") === "dark"), "mémorisé");
+    await page.click(".theme-btn");
+    must(await page.evaluate(() => document.documentElement.dataset.theme === "light"), "retour au clair");
+  });
+
   await t("responsive : aucun débordement horizontal (320, 375, 768, 1366) ; onglet actif", async () => {
     for (const [w, h] of [[320, 640], [375, 812], [768, 1024], [1366, 900]]) {
       await page.setViewport({ width: w, height: h });
-      for (const route of ["#/", `#/news/${data.news[0].translations.fr.slug}`, "#/events", `#/sermons/${data.sermon.translations.fr.slug}`, "#/gallery", `#/gallery/${data.album.translations.fr.slug}`, "#/church"]) {
+      for (const route of ["#/", `#/news/${data.news[0].translations.fr.slug}`, "#/events", `#/sermons/${data.sermon.translations.fr.slug}`, "#/gallery", `#/gallery/${data.album.translations.fr.slug}`, "#/church", "#/church?tab=about", "#/church?tab=photos"]) {
         await go(route);
         const o = await overflow();
         must(o <= 0, `${w}px ${route} : débordement de ${o}px`);
@@ -294,6 +335,8 @@ try {
 } finally {
   await browser.close();
   // --- Nettoyage : tout ce qui porte l'étiquette du test ---
+  const b = data.churchBefore;
+  if (b) await call("PATCH", "/admin/church", { coverId: b.cover?.id ?? null, facebookUrl: b.facebookUrl, tiktokUrl: b.tiktokUrl, whatsapp: b.whatsapp }).catch((e) => res.push(`KO  page Église remise -> ${e.message}`));
   const like = { contains: tag };
   await prismaRaw.galleryAlbum.deleteMany({ where: { translations: { some: { title: like } } } });
   await prismaRaw.sermon.deleteMany({ where: { translations: { some: { title: like } } } });

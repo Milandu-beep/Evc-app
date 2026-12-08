@@ -18,7 +18,7 @@ const SOURCES = [
   { path: "/gallery/albums", key: (a) => dayKey(a.date), card: albumCard },
 ];
 
-function createFeed() {
+export function createFeed() {
   const sources = SOURCES.map((s) => ({ ...s, page: 0, done: false, buffer: [] }));
 
   // Fusion : on ne sort un élément que si aucune source ouverte ne pourrait en avoir un plus récent.
