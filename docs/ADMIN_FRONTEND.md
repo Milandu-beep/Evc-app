@@ -67,8 +67,8 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
 | `#/` | Tableau de bord : indicateurs, alertes, agenda, activité récente | tous |
 | `#/events`, `#/news`, `#/daily-messages`, `#/sermons`, `#/sermon-series`, `#/people`, `#/gallery` | Liste ; `/new` création ; `/:id` fiche | permission du module |
 | `#/notifications` | Liste, création, planification, envoi, annulation, relance, historique, notification de test | `NOTIFICATIONS` |
-| `#/admins` | Administrateurs : création, rôle, permissions, activation, mot de passe, sessions, corbeille | Super Admin |
-| `#/account` | Mon compte : profil, sessions ouvertes, changement de mot de passe, déconnexion de partout | tous |
+| `#/admins` | Administrateurs : création et fiche complètes (nom, email, téléphone, photo), rôle, permissions, activation, mot de passe, sessions, corbeille | Super Admin |
+| `#/account` | Mon compte : informations personnelles (nom, téléphone, email, photo), rôle et accès, sessions ouvertes, changement de mot de passe, déconnexion de partout | tous |
 
 ## 5. Interface
 
@@ -77,9 +77,11 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
 - **Responsive, mobile d'abord** : barre latérale repliable (tiroir sous 960 px), tableaux qui deviennent des cartes sous 720 px,
   formulaires sur une colonne.
 - **Accessibilité** : navigation au clavier, focus visible, libellés sur chaque champ, `aria-live` pour les messages, fenêtres modales
-  avec piège du focus et fermeture par Échap, contraste élevé (or sur noir), textes alternatifs.
-- **Écarts assumés avec `UI_SYSTEM.md`** : le bouton principal or porte un texte **noir** (et non blanc) : blanc sur or #D4AF37
-  donne un contraste d'environ 2:1, sous le minimum WCAG AA de 4,5:1 ; noir sur or dépasse 10:1. Les toasts restent en haut à
+  avec piège du focus et fermeture par Échap, contraste AA (blanc sur bleu #2F5DA8 : 6,6:1), textes alternatifs.
+- **Couleurs** : celles du logo (`BRAND_GUIDE.md` §5) : thème clair, bleu principal, bleu ciel en dégradé, rouge en accent (bandeau
+  sous la barre du haut, badge « mis en avant »). Variables dans `css/admin.css` (`--blue`, `--sky`, `--red`, `--primary`).
+- **Avatar** : photo de profil de l'administrateur (barre du haut, liste des administrateurs), à défaut ses initiales.
+- **Toasts** : ils restent en haut à
   droite, sous la barre du haut, et laissent passer les clics (seul leur bouton de fermeture réagit) pour ne jamais bloquer le bouton
   « Enregistrer » situé dessous.
 - **Formulaires** : seules les valeurs modifiées sont envoyées (`PATCH` minimal) ; vider tous les champs d'une langue facultative la

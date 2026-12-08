@@ -46,7 +46,9 @@ une **session**, fermée par `POST /auth/logout`.
 | POST | `/auth/refresh` | `{ refreshToken }` → nouveau couple (l'ancien jeton est consommé ; le réutiliser ferme la session) |
 | POST | `/auth/logout` | `{ refreshToken }` → ferme la session (toujours 200) |
 | POST | `/auth/logout-all` | Ferme toutes ses sessions |
-| GET | `/auth/me` | Profil, avec `permissions` effectives |
+| GET | `/auth/me` | Profil, avec `permissions` effectives, `phone` et `photo` |
+| PATCH | `/auth/me` | Son profil : `firstName`, `lastName`, `phone`, `photoId`, `email` (+ `currentPassword`) ; tous les rôles (`AUTH.md` §2 bis) |
+| POST | `/auth/me/photo` | Multipart `file` : envoie et associe sa photo de profil (dossier `profiles/admins`) |
 | GET | `/auth/sessions` | Ses sessions ouvertes (`current` = celle du jeton) |
 | DELETE | `/auth/sessions/:id` | Ferme une de ses sessions |
 | PATCH | `/auth/password` | `{ currentPassword, newPassword }` ; ferme ses autres sessions |
@@ -752,9 +754,9 @@ Gestion des comptes administrateurs : **Super Admin uniquement** (403 pour un Ad
 |---|---|---|
 | GET | `/admin/admins` | Liste : `role`, `active`, `q` (email, prénom, nom), `deleted`, `page`, `limit` (≤ 100) |
 | GET | `/admin/admins/permissions` | Permissions disponibles |
-| POST | `/admin/admins` | `email`, `firstName`, `lastName`, `password` (10 à 72 caractères), `role`, `permissions` → 201 ; 409 email déjà utilisé |
+| POST | `/admin/admins` | `email`, `firstName`, `lastName`, `password` (10 à 72 caractères), `role`, `permissions`, `phone`, `photoId` → 201 ; 409 email déjà utilisé |
 | GET | `/admin/admins/:id` | Détail, avec `openSessions` |
-| PATCH | `/admin/admins/:id` | `firstName`, `lastName`, `role`, `permissions`, `isActive` (désactiver ferme ses sessions) |
+| PATCH | `/admin/admins/:id` | `firstName`, `lastName`, `email`, `phone`, `photoId`, `role`, `permissions`, `isActive` (désactiver ferme ses sessions) |
 | POST | `/admin/admins/:id/password` | `{ password }` → ferme toutes ses sessions |
 | POST | `/admin/admins/:id/revoke-sessions` | Ferme toutes ses sessions |
 | DELETE | `/admin/admins/:id` | Suppression logique (ferme ses sessions) |

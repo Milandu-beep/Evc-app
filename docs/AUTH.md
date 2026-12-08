@@ -9,6 +9,8 @@ POST   /api/auth/refresh            → nouveau couple de jetons (rotation)
 POST   /api/auth/logout             → ferme la session du jeton de rafraîchissement fourni
 POST   /api/auth/logout-all         → ferme toutes ses sessions
 GET    /api/auth/me                 → profil (avec les permissions effectives)
+PATCH  /api/auth/me                 → modifie son profil : nom, téléphone, photo, email (tous les rôles, §2 bis)
+POST   /api/auth/me/photo           → envoie et associe sa photo de profil (tous les rôles, §2 bis)
 GET    /api/auth/sessions           → ses sessions ouvertes
 DELETE /api/auth/sessions/:id       → ferme une de ses sessions
 PATCH  /api/auth/password           → change son mot de passe (ferme ses autres sessions)
@@ -108,6 +110,25 @@ Corps `{ "currentPassword": "…", "newPassword": "…" }`. Mot de passe : 10 à
 **toutes les autres sessions sont fermées** (`PASSWORD_CHANGED`) ; la session courante reste ouverte. Tracé (`PASSWORD_CHANGE`, sans
 aucun mot de passe).
 
+## 2 bis. Profil personnel (tous les rôles, Sprint 12)
+
+Chaque administrateur, **Super Admin comme Admin**, gère ses propres informations. Le rôle et les permissions n'en font pas partie
+(champs ignorés) : seuls le Super Admin peut les changer, depuis `/admin/admins`.
+
+### PATCH `/auth/me` (authentifié)
+
+Corps (tous les champs facultatifs) : `firstName`, `lastName` (1 à 80 caractères), `phone` (6 à 30 caractères parmi `+ 0-9 espace ( ) . -` ;
+`null` ou `""` l'efface), `photoId` (identifiant d'une image prête du dossier `profiles/admins` ; `null` la retire), `email`.
+**Changer d'email** exige `currentPassword` : **403** s'il manque ou est faux (même limiteur que la connexion), **409** si l'email est
+déjà utilisé. Réponse : le profil complet (`photo: { id, url, thumbnailUrl, width, height }` ou `null` ; jamais `photoId`).
+Tracé (`UPDATE`, entité `admins`, `changes: { by: "self", fields: [...] }`, sans mot de passe).
+
+### POST `/auth/me/photo` (authentifié, multipart)
+
+Champ `file` (JPEG, PNG ou WebP, mêmes règles que `/storage/upload`). Le fichier est rangé d'office dans `profiles/admins` (un champ
+`folder` éventuel est ignoré) puis associé au compte ; la réponse est le profil à jour. Ouvert à **tout** administrateur, même sans
+permission de module (contrairement à `/storage/upload`). **422** sans fichier.
+
 ## 3. Permissions fines
 
 Le rôle reste celui de la charte (§4). Les **permissions** précisent ce qu'un **Admin** peut gérer, module par module :
@@ -139,7 +160,7 @@ Le rôle reste celui de la charte (§4). Les **permissions** précisent ce qu'un
 GET    /api/admin/admins                    → liste (filtres : role, active, search ; page, limit ≤ 100)
 POST   /api/admin/admins                    → création
 GET    /api/admin/admins/:id                → détail (+ nombre de sessions ouvertes)
-PATCH  /api/admin/admins/:id                → firstName, lastName, role, permissions, isActive
+PATCH  /api/admin/admins/:id                → firstName, lastName, email, phone, photoId, role, permissions, isActive
 POST   /api/admin/admins/:id/password       → nouveau mot de passe (ferme toutes ses sessions)
 POST   /api/admin/admins/:id/revoke-sessions→ ferme toutes ses sessions
 DELETE /api/admin/admins/:id                → suppression logique (ferme toutes ses sessions)
@@ -149,7 +170,9 @@ GET    /api/admin/admins/permissions        → liste des permissions disponible
 
 Réservé au **Super Admin** (403 pour un Admin). Le mot de passe n'apparaît jamais dans une réponse ni dans le journal.
 
-- **Création** : `email`, `firstName`, `lastName`, `password` (10 à 72 caractères), `role` (`ADMIN` par défaut), `permissions` (facultatif).
+- **Création** : `email`, `firstName`, `lastName`, `password` (10 à 72 caractères), `role` (`ADMIN` par défaut), `permissions` (facultatif),
+  `phone` et `photoId` (facultatifs, mêmes règles qu'au §2 bis ; la photo s'envoie d'abord par `/storage/upload` dans `profiles/admins`).
+  Un changement d'email par le Super Admin ne demande pas de mot de passe ; **409** si l'email est pris.
   **409** si l'email est déjà utilisé, y compris par un compte supprimé (le restaurer).
 - **Garde-fous** (409) : un Super Admin ne peut ni se désactiver, ni changer son propre rôle, ni se supprimer ; le **dernier Super
   Admin actif** ne peut être ni rétrogradé, ni désactivé, ni supprimé.
@@ -182,4 +205,6 @@ Le rafraîchissement lui-même n'est **pas** tracé (trop fréquent) : `lastUsed
 `npm run test:auth` (base réelle) : connexion, compte relu à chaque requête, jetons falsifiés, refus des jetons sans session, configuration ;
 `npm run test:sessions` : idem pour les sessions (réponse de connexion, rotation, réutilisation simultanée, purge, configuration) ;
 `npm run test:admins` : permissions par module, gestion des administrateurs, garde-fous (dont le dernier Super Admin actif, vérifié quand
-le compte seed est le seul Super Admin actif) et audit.
+le compte seed est le seul Super Admin actif) et audit ;
+`npm run test:profile` : profil personnel (`PATCH /auth/me`, `POST /auth/me/photo` sans permission de module), changement d'email,
+champs de profil gérés par le Super Admin, audit.
