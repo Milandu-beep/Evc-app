@@ -1,7 +1,7 @@
 // Vérifie le référencement du site public (docs/SEO.md) : titre et description avec les mots-clés « Église Vie Céleste »,
 // « EVC » et « Vivre sur la terre comme au ciel », adresse canonique, aperçu des liens partagés (Open Graph), données
 // structurées schema.org lisibles, robots.txt et plan du site cohérents, administration exclue des moteurs.
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -44,6 +44,8 @@ const robots = readFileSync(join(ROOT, "robots.txt"), "utf8");
 check(/Allow: \//.test(robots) && robots.includes(`Sitemap: ${canonical}sitemap.xml`), "robots.txt : site ouvert, plan du site annoncé");
 const sitemap = readFileSync(join(ROOT, "sitemap.xml"), "utf8");
 check(sitemap.includes(`<loc>${canonical}</loc>`) && sitemap.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'), "plan du site : accueil");
+const verification = readdirSync(ROOT).filter((f) => /^google[0-9a-f]+\.html$/.test(f));
+check(verification.length === 1 && readFileSync(join(ROOT, verification[0]), "utf8").trim() === `google-site-verification: ${verification[0]}`, "Search Console : fichier de validation publié", verification.join());
 const adminHtml = readFileSync(join(ADMIN, "index.html"), "utf8");
 check(readFileSync(join(ADMIN, "robots.txt"), "utf8").includes("Disallow: /") && adminHtml.includes('content="noindex, nofollow"'), "administration : exclue des moteurs");
 

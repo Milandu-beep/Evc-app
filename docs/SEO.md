@@ -22,8 +22,8 @@ public (`https://eglisevieceleste.vercel.app/`).
 
 1. Ouvrir [Google Search Console](https://search.google.com/search-console) avec le compte Google de l'église.
 2. **Ajouter une propriété** → **Préfixe d'URL** → `https://eglisevieceleste.vercel.app/`.
-3. Méthode **Balise HTML** : Google affiche `<meta name="google-site-verification" content="…">`. Ce code n'est pas secret : il
-   s'ajoute dans `client/index.html`, sous la description. Après le déploiement, cliquer sur **Valider**.
+3. Méthode **Fichier HTML** (choisie) : le fichier donné par Google, `client/googleb732d832e5a01c41.html`, est publié à la racine
+   du site. Ne pas le supprimer : Google le revérifie de temps en temps. Après le déploiement, cliquer sur **Valider**.
 4. Menu **Sitemaps** : saisir `sitemap.xml`, puis **Envoyer**.
 5. Menu **Inspection de l'URL** : coller l'adresse du site, puis **Demander une indexation**.
 
