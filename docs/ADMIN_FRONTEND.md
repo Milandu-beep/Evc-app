@@ -71,7 +71,7 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
 | `#/members` | Membres du site : compteurs, recherche, filtre par statut, une carte par personne (accepter ou refuser une demande d'adhésion, retirer l'adhésion, désactiver) (`docs/MEMBERS.md`) | Super Admin |
 | `#/comments` | Commentaires du site : compteurs, recherche, filtre Visible / Masqué, une carte par commentaire (masquer, réafficher, supprimer, lien vers la publication) (`docs/SOCIAL.md`) | Super Admin |
 | `#/settings` | Page Église : identité (nom, logo, couverture), présentation FR / EN, coordonnées, réseaux sociaux, horaires des cultes (`docs/CHURCH.md`) ; lien « Voir sur le site » | Super Admin |
-| `#/account` | Mon compte : informations personnelles (nom, téléphone, email, photo), rôle et accès, sessions ouvertes, changement de mot de passe, déconnexion de partout | tous |
+| `#/account` | Mon compte : informations personnelles (nom, téléphone, email, photo), rôle et accès, mot de passe, notifications push sur cet appareil (notifications de test, `docs/NOTIFICATIONS.md`), sessions ouvertes, déconnexion de partout | tous |
 
 ## 5. Interface
 
