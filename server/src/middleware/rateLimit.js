@@ -12,6 +12,16 @@ export const loginLimiter = rateLimit({
     sendError(res, "Trop de tentatives, réessayez plus tard", HTTP_STATUS.TOO_MANY_REQUESTS),
 });
 
+// Inscriptions des membres du site : 10 comptes par heure et par IP (anti création en masse).
+export const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (req, res) =>
+    sendError(res, "Trop d'inscriptions depuis cette connexion, réessayez plus tard", HTTP_STATUS.TOO_MANY_REQUESTS),
+});
+
 // Rafraîchissement des sessions : 60 par 15 minutes et par IP (un appel toutes les 15 minutes par onglet suffit).
 export const refreshLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

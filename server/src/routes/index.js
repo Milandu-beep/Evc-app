@@ -18,6 +18,7 @@ import adminAdminsRoutes from "./admin.admins.routes.js";
 import { sendSuccess } from "../utils/response.js";
 import { API_VERSION } from "../config/constants.js";
 import { publicChurch, adminChurch } from "./church.routes.js";
+import { publicMembers, adminMembers } from "./members.routes.js";
 
 const router = Router();
 
@@ -48,6 +49,8 @@ router.use("/admin/dashboard", adminDashboardRoutes);
 router.use("/admin/admins", adminAdminsRoutes);
 router.use("/church", publicChurch);
 router.use("/admin/church", adminChurch);
+router.use("/members", publicMembers);
+router.use("/admin/members", adminMembers);
 
 // Les routes métier seront montées ici, sprint par sprint.
 

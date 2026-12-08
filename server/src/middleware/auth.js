@@ -1,6 +1,6 @@
 import AppError from "../utils/AppError.js";
 import { verifyToken } from "../utils/jwt.js";
-import { findForAccess } from "../services/session.service.js";
+import { findForAccess, members, MEMBER_TOKEN_TYPE } from "../services/session.service.js";
 import { effectivePermissions } from "../utils/permissions.js";
 import { HTTP_STATUS } from "../config/constants.js";
 
@@ -17,7 +17,8 @@ export const authenticate = async (req, res, next) => {
   if (!token) return next(new AppError("Authentification requise", HTTP_STATUS.UNAUTHORIZED));
 
   const payload = verifyToken(token); // les erreurs JWT sont traduites par errorHandler
-  if (typeof payload.sid !== "string" || !UUID.test(payload.sid)) {
+  // Un jeton de membre du site (typ « member ») n'ouvre jamais l'administration.
+  if (typeof payload.sid !== "string" || !UUID.test(payload.sid) || payload.typ !== undefined) {
     return next(new AppError("Token invalide ou expiré", HTTP_STATUS.UNAUTHORIZED));
   }
 
@@ -52,3 +53,27 @@ export const requirePermission = (permission) => (req, res, next) =>
 // Exige au moins une permission de module (ex. stockage, partagé par tous les modules)
 export const requireAnyPermission = (req, res, next) =>
   req.user?.permissions?.length ? next() : next(new AppError("Aucune permission de module", HTTP_STATUS.FORBIDDEN));
+
+// Membres du site (docs/MEMBERS.md) : même vérification, sur les sessions des membres et pour un jeton typ « member » seulement.
+// Place { id, sessionId } dans req.member (jamais req.user, réservé aux administrateurs et au journal d'audit).
+const readMemberToken = async (req) => {
+  const header = req.headers.authorization;
+  const token = header?.startsWith("Bearer ") ? header.slice(7) : null;
+  if (!token) return null;
+  const payload = verifyToken(token);
+  if (payload.typ !== MEMBER_TOKEN_TYPE || typeof payload.sid !== "string" || !UUID.test(payload.sid)) {
+    throw new AppError("Token invalide ou expiré", HTTP_STATUS.UNAUTHORIZED);
+  }
+  const session = await members.findForAccess(payload.sid, { id: true, isActive: true });
+  if (!session || session.memberId !== payload.id || session.revokedAt || session.expiresAt <= new Date() || !session.member.isActive) {
+    throw new AppError("Session expirée ou fermée", HTTP_STATUS.UNAUTHORIZED);
+  }
+  return { id: session.member.id, sessionId: payload.sid };
+};
+
+export const authenticateMember = async (req, res, next) => {
+  const member = await readMemberToken(req);
+  if (!member) return next(new AppError("Connexion requise", HTTP_STATUS.UNAUTHORIZED));
+  req.member = member;
+  return next();
+};
