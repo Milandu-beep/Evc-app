@@ -44,7 +44,8 @@ const tmpFiles = () => readdirSync(new URL("../src/uploads/tmp/", import.meta.ur
 const A = "/admin/gallery";
 const G = "/gallery";
 const D = 24 * 3600e3;
-const dayStr = (n) => new Date(Date.now() + n * D).toISOString().slice(0, 10);
+// Jour de l'église (APP_TIMEZONE), comme le serveur : pas le jour UTC, qui diffère entre 23 h et minuit UTC.
+const dayStr = (n) => new Date(Date.now() + n * D).toLocaleDateString("en-CA", { timeZone: process.env.APP_TIMEZONE || "Africa/Kinshasa" });
 const albumIds = [];
 const mkAlbum = async (title, over = {}, extra = {}) => {
   const r = await api("POST", `${A}/albums`, { translations: { fr: { title: `${title} ${tag}`, ...extra.fr }, ...(extra.en && { en: extra.en }) }, ...over });
@@ -81,7 +82,7 @@ await t("validation des albums : titre, langue, date, ordre, couverture, événe
 let a1, a2;
 await t("création : brouillon, slug généré, date du jour par défaut, ordre automatique, slugs uniques", async () => {
   a1 = await mkAlbum("Baptême de l'année", { isFeatured: false }, { fr: { description: "Photos du baptême." }, en: { title: `Baptism of the year ${tag}` } });
-  must(a1.status === "DRAFT" && a1.itemCount === 0 && a1.cover === null && a1.date === dayStr(0) || a1.date === new Date().toISOString().slice(0, 10), JSON.stringify([a1.status, a1.date]));
+  must(a1.status === "DRAFT" && a1.itemCount === 0 && a1.cover === null && a1.date === dayStr(0), JSON.stringify([a1.status, a1.date]));
   must(a1.translations.fr.slug.startsWith("bapteme-de-l-annee-") && a1.translations.en.slug.startsWith("baptism-of-the-year-"), a1.translations.fr.slug);
   a2 = await mkAlbum("Baptême de l'année", { date: dayStr(-30) }, {});
   must(a2.translations.fr.slug === a1.translations.fr.slug + "-2", "doublon : " + a2.translations.fr.slug);
