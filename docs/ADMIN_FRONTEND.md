@@ -11,8 +11,10 @@ cd server && npm run dev                     # API sur http://localhost:3000
 cd admin  && npm start                       # interface sur http://localhost:5500
 ```
 
-`admin/config.js` contient l'adresse de l'API (`apiBaseUrl`). En local, l'origine `http://localhost:5500` doit figurer dans
-`CORS_ORIGIN` du serveur (c'est la valeur de `.env.example`). En production (Sprint 15), `config.js` est le seul fichier à adapter.
+`admin/config.js` contient l'adresse de l'API (`apiBaseUrl`) : l'API locale quand l'interface est ouverte sur `localhost`,
+l'API Railway (`https://evc-app-production.up.railway.app/api`) partout ailleurs. En local, l'origine `http://localhost:5500` doit figurer dans
+`CORS_ORIGIN` du serveur (c'est la valeur de `.env.example`). Si l'adresse de l'API change, `config.js` est le seul fichier à adapter ; l'adresse de l'interface doit aussi figurer
+dans `CORS_ORIGIN` de l'API.
 
 Déploiement (Sprint 15) : Vercel, répertoire racine `admin/`. `vercel.json` ajoute les en-têtes de sécurité (`nosniff`, refus de
 l'affichage dans un cadre, aucun référent, même politique de sécurité que `index.html` sans `localhost`) ; `.vercelignore` exclut
