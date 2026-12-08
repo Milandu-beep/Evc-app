@@ -19,6 +19,9 @@ import { TRANSITIONS, canTransition, computeState, endOf, stateWhere } from "./e
 
 const INCLUDE = { translations: true, coverImage: true };
 const TEXT_FIELDS = ["title", "description", "location"];
+// Description facultative (un titre et une date suffisent) : stockée vide plutôt que nulle.
+const withDescription = (translations, existing = {}) => Object.fromEntries(Object.entries(translations ?? {}).map(([lang, t]) =>
+  [lang, t && (t.description === null || (t.description === undefined && !existing[lang])) ? { ...t, description: "" } : t]));
 // registeredCount n'y figure volontairement pas : il appartient au futur module d'inscription.
 const SCALAR_FIELDS = [
   "type",
@@ -105,7 +108,7 @@ export async function create(input, req) {
   const { translations, ...fields } = input;
   assertDates(fields.startsAt, fields.endsAt ?? null);
   await assertCoverImage(fields.coverImageId);
-  const rows = await buildCreateRows(translations, { textFields: TEXT_FIELDS, slugTools });
+  const rows = await buildCreateRows(withDescription(translations), { textFields: TEXT_FIELDS, slugTools });
 
   let event;
   try {
@@ -161,9 +164,9 @@ export async function update(id, input, req) {
   const scalarChanges = diffScalars(current, next, SCALAR_FIELDS);
   const { ops, changes: translationChanges } = await planTranslations({
     existingByLang: Object.fromEntries(current.translations.map((t) => [t.language, t])),
-    translations,
+    translations: withDescription(translations, Object.fromEntries(current.translations.map((t) => [t.language, t]))),
     textFields: TEXT_FIELDS,
-    requiredOnCreate: ["title", "description"],
+    requiredOnCreate: ["title"],
     slugTools,
     parentId: id,
   });
@@ -214,8 +217,8 @@ export async function transition(id, action, body = {}, req) {
 
   if (action === "publish" || action === "schedule") {
     const fr = event.translations.find((t) => t.language === DEFAULT_LANGUAGE);
-    if (!fr?.title || !fr?.description) {
-      throw invalid(`translations.${DEFAULT_LANGUAGE}`, "Titre et description français requis pour publier");
+    if (!fr?.title) {
+      throw invalid(`translations.${DEFAULT_LANGUAGE}`, "Le titre en français est obligatoire pour publier");
     }
   }
   if (action === "publish") {

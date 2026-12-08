@@ -18,7 +18,7 @@ const urlOptions = { protocols: ["http", "https"], require_protocol: true, requi
 // Textes d'un événement
 const TEXT_SPECS = [
   { name: "title", min: 3, max: 150, mandatory: true },
-  { name: "description", min: 1, max: 10000, mandatory: true },
+  { name: "description", max: 10000, mandatory: false, nullable: true }, // facultative : un titre et une date suffisent
   { name: "location", max: 200, mandatory: false, nullable: true },
 ];
 

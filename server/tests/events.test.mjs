@@ -59,7 +59,11 @@ await t("validation : fr manquant, langue inconnue, dates, URL, slug, titre cour
   await bad({ ...ok, translations: { fr: { ...ok.translations.fr, slug: "Pas Valide" } } }, "slug");
   await bad({ ...ok, translations: { fr: { title: "ab", description: "d" } } }, "titre court");
   await bad({ ...ok, startsAt: "demain" }, "date");
-  await bad({ ...ok, translations: { ...ok.translations, en: { title: "Sans description" } } }, "en incomplet");
+  await bad({ ...ok, translations: { ...ok.translations, en: { description: "Sans titre" } } }, "en incomplet (sans titre)");
+  const short = await api("POST", A, { startsAt: iso(D), translations: { fr: { title: `Sans description ${tag}` } } });
+  must(short.s === 201 && short.b.data.translations.fr.description === "", "description facultative : " + short.s);
+  must((await api("POST", `${A}/${short.b.data.id}/publish`)).s === 200, "publiable sans description");
+  made.push(short.b.data.id);
 });
 let ev;
 await t("création : DRAFT, slug sans accents ni symboles, champs par défaut", async () => {
