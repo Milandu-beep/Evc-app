@@ -1,6 +1,7 @@
 import { h } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { installMode, install, dismissInstall, onInstallChange } from "../core/pwa.js";
+import { pushInvite } from "../ui/push.js";
 import { hasAccount } from "../core/member.js";
 import { show } from "../ui/layout.js";
 import { skeletonFeed, errorState, moreButton, empty } from "../ui/components.js";
@@ -112,6 +113,7 @@ export async function renderHome(params, query, token) {
   renderInstall();
   show(null,
     installHost,
+    pushInvite(),
     joinCard(),
     message.status === "fulfilled" && message.value.data ? messageCard(message.value.data) : null,
     upcoming.length ? h("section", { class: "strip", "aria-labelledby": "strip-title" },

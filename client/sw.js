@@ -3,7 +3,8 @@
 // - api : lectures GET publiques de l'API (ni /api/admin, ni /api/members, ni /api/social), réseau d'abord et réserve si la connexion manque ;
 // - images : photos (Cloudinary), réserve d'abord, limitée aux IMAGE_LIMIT plus récentes.
 // Changer VERSION vide les anciennes réserves au prochain passage. La liste SHELL est vérifiée par tests/pwa.test.mjs.
-const VERSION = "v1";
+// Il reçoit aussi les notifications push (docs/NOTIFICATIONS.md) : affichage, puis ouverture de la page au toucher.
+const VERSION = "v2";
 const SHELL_CACHE = `evc-shell-${VERSION}`;
 const API_CACHE = `evc-api-${VERSION}`;
 const IMAGE_CACHE = `evc-images-${VERSION}`;
@@ -27,8 +28,10 @@ const SHELL = [
   "js/core/format.js",
   "js/core/i18n.js",
   "js/core/member.js",
+  "js/core/push.js",
   "js/core/pwa.js",
   "js/core/router.js",
+  "js/core/seo.js",
   "js/core/social.js",
   "js/core/theme.js",
   "js/locales/en.js",
@@ -47,6 +50,7 @@ const SHELL = [
   "js/ui/form.js",
   "js/ui/icons.js",
   "js/ui/layout.js",
+  "js/ui/push.js",
   "js/ui/social.js",
   "js/ui/viewer.js",
 ];
@@ -113,4 +117,36 @@ self.addEventListener("fetch", (event) => {
   // Jamais en réserve : l'administration, les comptes des membres (données personnelles) et les compteurs sociaux (en direct).
   if (url.pathname.includes("/api/") && !/\/api\/(admin|members|social)(\/|$)/.test(url.pathname)) event.respondWith(networkFirst(request));
   else if (request.destination === "image") event.respondWith(imageFirst(request));
+});
+
+// --- Notifications push ---
+// Contenu envoyé par l'API (providers/webpush.provider.js) : { title, body, path, tag }.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data?.json() ?? {};
+  } catch {
+    data = { body: event.data?.text() ?? "" };
+  }
+  event.waitUntil(self.registration.showNotification(data.title || "Église Vie Céleste", {
+    body: data.body || "",
+    icon: "assets/icon-192.png",
+    tag: data.tag || undefined,
+    data: { path: data.path || "/" },
+  }));
+});
+
+// Toucher : la page de la publication s'ouvre dans l'onglet du site déjà ouvert, sinon dans un nouveau.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(`./#${event.notification.data?.path || "/"}`, self.registration.scope).href;
+  event.waitUntil((async () => {
+    const tabs = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const tab = tabs.find((c) => c.url.startsWith(self.registration.scope));
+    if (tab) {
+      await tab.focus();
+      return tab.navigate(url).catch(() => null);
+    }
+    return self.clients.openWindow(url);
+  })());
 });

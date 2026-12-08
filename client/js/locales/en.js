@@ -48,6 +48,16 @@ export default {
     invite: "Join the Vie Céleste community", inviteText: "Follow the church and get its news. It's free.",
     later: "Not now",
   },
+  push: {
+    inviteTitle: "Get church news",
+    inviteText: "A notification on this phone for every event, news item, sermon and daily message.",
+    enable: "Turn on", enabled: "Notifications turned on for this device.", disabled: "Notifications turned off for this device.",
+    failed: "Notifications can't be turned on right now.", device: "Notifications on this device",
+    onHelp: "This phone receives church news.", offHelp: "Turn them on to hear about new posts.",
+    deniedHelp: "Notifications are blocked: allow them for this site in your browser settings.",
+    installHelp: "On iPhone, first add the site to your Home Screen (Share, then “Add to Home Screen”), then open it from the icon.",
+    unavailableHelp: "This browser doesn't support notifications.",
+  },
   pwa: {
     offline: "Offline: you are seeing pages you already opened.",
     installTitle: "Install the Vie Céleste app",

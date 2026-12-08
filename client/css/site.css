@@ -418,3 +418,10 @@ form.card > .btn, .membership .btn { align-self: flex-start; }
 .comment__delete { background: none; border: 0; padding: 0; color: inherit; font-weight: 700; cursor: pointer; }
 .comment__delete:hover { color: var(--red); text-decoration: underline; }
 .comments .btn[hidden] { display: none; }
+
+/* Accueil avant le démarrage du script (référencement, docs/SEO.md) : remplacé par l'application */
+.splash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); padding: var(--s3); text-align: center; color: var(--text); }
+.splash img { border-radius: 24px; }
+.splash h1 { font-size: 26px; color: var(--primary); margin: 0; }
+.splash p { margin: 0; color: var(--text-muted); max-width: 32ch; }
+.splash .splash__slogan { font-style: italic; color: var(--text); }

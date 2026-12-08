@@ -79,7 +79,7 @@ export function show(title, ...content) {
   }
   const path = (window.location.hash.replace(/^#/, "").split("?")[0] || "/");
   renderTabs(path);
-  document.title = title ? `${title} · ${t("app.short")}` : `${t("app.church")} · ${t("app.slogan")}`;
+  document.title = title ? `${title} · ${t("app.short")}` : `${t("app.church")} (${t("app.short")}) · ${t("app.slogan")}`;
   mount(shell.main, h("div", { class: "page" }, content));
   return shell.main;
 }

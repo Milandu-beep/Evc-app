@@ -48,6 +48,16 @@ export default {
     invite: "Rejoignez la communauté Vie Céleste", inviteText: "Suivez l'église et recevez ses nouvelles. C'est gratuit.",
     later: "Plus tard",
   },
+  push: {
+    inviteTitle: "Recevoir les nouvelles de l'église",
+    inviteText: "Une notification sur ce téléphone à chaque événement, actualité, prédication et message du jour.",
+    enable: "Activer", enabled: "Notifications activées sur cet appareil.", disabled: "Notifications désactivées sur cet appareil.",
+    failed: "Impossible d'activer les notifications pour l'instant.", device: "Notifications sur cet appareil",
+    onHelp: "Ce téléphone reçoit les nouvelles de l'église.", offHelp: "Activez-les pour être prévenu des nouvelles publications.",
+    deniedHelp: "Les notifications sont bloquées : autorisez-les dans les réglages du navigateur pour ce site.",
+    installHelp: "Sur iPhone, ajoutez d'abord le site à l'écran d'accueil (Partager puis « Sur l'écran d'accueil »), puis ouvrez-le depuis l'icône.",
+    unavailableHelp: "Ce navigateur ne permet pas les notifications.",
+  },
   pwa: {
     offline: "Hors connexion : vous voyez les pages déjà ouvertes.",
     installTitle: "Installer l'application Vie Céleste",
