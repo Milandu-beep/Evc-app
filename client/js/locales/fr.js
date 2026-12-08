@@ -55,7 +55,14 @@ export default {
     install: "Installer", later: "Plus tard",
     iosText: "Dans Safari, touchez Partager puis « Sur l'écran d'accueil ».",
   },
-  social: { facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok" },
+  social: {
+    like: "J'aime", liked: "J'aime", comment: "Commenter", comments: "Commentaires",
+    commentsCount: "{n} commentaire|{n} commentaires", sharesCount: "{n} partage|{n} partages",
+    placeholder: "Écrire un commentaire…", send: "Publier", none: "Soyez le premier à commenter.",
+    joinToComment: "Rejoignez la communauté Vie Céleste pour aimer et commenter.", moreComments: "Voir plus de commentaires",
+    delete: "Supprimer", deleted: "Commentaire supprimé.", churchMember: "Membre",
+    facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok",
+  },
   codes: {
     weekday: { MONDAY: "Lundi", TUESDAY: "Mardi", WEDNESDAY: "Mercredi", THURSDAY: "Jeudi", FRIDAY: "Vendredi", SATURDAY: "Samedi", SUNDAY: "Dimanche" },
     eventType: { SERVICE: "Culte", CONFERENCE: "Conférence", SEMINAR: "Séminaire", RETREAT: "Retraite", YOUTH: "Jeunesse", PRAYER: "Prière", EVANGELISM: "Évangélisation", OTHER: "Événement" },

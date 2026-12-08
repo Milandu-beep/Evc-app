@@ -45,6 +45,9 @@ de Kinshasa.
 Tout ce qu'affiche la page Église (nom, logo, couverture, présentation, coordonnées, réseaux sociaux, horaires) se règle dans
 l'administration, page « Page Église » (Super Admin) : voir `docs/CHURCH.md`. Un réseau sans lien n'est pas affiché.
 
+Sous chaque publication et sur chaque photo : **J'aime · Commenter · Partager** avec les compteurs, et la section Commentaires sur
+les pages de détail. Aimer et commenter demandent un compte Membre ; voir `docs/SOCIAL.md`.
+
 Le **fil** fusionne les sources par date de publication. Chaque « Voir plus » demande la page suivante de chaque source encore
 ouverte, puis réordonne l'ensemble : l'ordre reste chronologique sans route dédiée côté serveur.
 
@@ -110,5 +113,4 @@ En ligne depuis le 2026-12-08 : projet Vercel `evc-site`, branche `feature/sprin
 
 ## 7. Plus tard
 
-- **Interactions sociales (Sprint 16)** : « j'aime », commentaires et compteurs de partages sous chaque carte et chaque photo, pour
-  les membres connectés. La ligne d'actions des cartes et la barre de la visionneuse sont prévues pour les accueillir.
+- **Production (Sprint 17)** : nom de domaine de l'église et déploiement définitif ; notifications push dès les clés OneSignal (§6).

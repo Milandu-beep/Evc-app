@@ -55,7 +55,14 @@ export default {
     install: "Install", later: "Not now",
     iosText: "In Safari, tap Share then “Add to Home Screen”.",
   },
-  social: { facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok" },
+  social: {
+    like: "Like", liked: "Liked", comment: "Comment", comments: "Comments",
+    commentsCount: "{n} comment|{n} comments", sharesCount: "{n} share|{n} shares",
+    placeholder: "Write a comment…", send: "Post", none: "Be the first to comment.",
+    joinToComment: "Join the Vie Céleste community to like and comment.", moreComments: "See more comments",
+    delete: "Delete", deleted: "Comment deleted.", churchMember: "Member",
+    facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok",
+  },
   codes: {
     weekday: { MONDAY: "Monday", TUESDAY: "Tuesday", WEDNESDAY: "Wednesday", THURSDAY: "Thursday", FRIDAY: "Friday", SATURDAY: "Saturday", SUNDAY: "Sunday" },
     eventType: { SERVICE: "Service", CONFERENCE: "Conference", SEMINAR: "Seminar", RETREAT: "Retreat", YOUTH: "Youth", PRAYER: "Prayer", EVANGELISM: "Evangelism", OTHER: "Event" },

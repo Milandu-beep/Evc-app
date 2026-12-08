@@ -66,7 +66,7 @@ export async function loadMember() {
 }
 
 // Requête authentifiée : un 401 déclenche un seul rafraîchissement puis la requête est rejouée.
-async function request(method, path, body) {
+export async function request(method, path, body) {
   if (!token) await refresh();
   try {
     return await api.send(method, path, { body, token });

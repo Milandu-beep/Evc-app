@@ -1,9 +1,10 @@
 import { h, paragraphs } from "../ui/dom.js";
 import { show, setAlternates, redirectToLanguage } from "../ui/layout.js";
-import { spinner, errorState, picture, postHeader, shareButton, pageHeader } from "../ui/components.js";
+import { spinner, errorState, picture, postHeader, pageHeader } from "../ui/components.js";
 import { isCurrent } from "../core/router.js";
 import { t } from "../core/i18n.js";
 import * as api from "../core/api.js";
+import { socialBlock } from "../ui/social.js";
 
 // Actualité complète (texte brut de l'API, mis en paragraphes, jamais interprété comme du HTML).
 export async function renderNews({ slug }, query, token) {
@@ -18,6 +19,7 @@ export async function renderNews({ slug }, query, token) {
   if (!isCurrent(token)) return;
   if (redirectToLanguage("/news/", n)) return;
   setAlternates("/news/", n.alternates);
+  const social = socialBlock({ type: "NEWS", id: n.id, title: n.title, path: `/news/${n.slug}` });
   show(n.title,
     pageHeader(t("kinds.news"), "#/"),
     h("article", { class: "card post post--full" },
@@ -25,5 +27,6 @@ export async function renderNews({ slug }, query, token) {
       h("h1", { class: "post__title post__title--big" }, n.title),
       n.coverImage ? h("div", { class: "post__media" }, picture(n.coverImage, { alt: n.title, thumb: false, eager: true })) : null,
       h("div", { class: "prose" }, paragraphs(n.content)),
-      h("div", { class: "post__actions" }, shareButton(n.title, `/news/${n.slug}`))));
+      social.bar),
+    social.section);
 }

@@ -206,9 +206,12 @@ try {
     must((await text()).includes("Bienvenue à tous <b>ici</b>."), "texte brut affiché");
     must(!(await page.$(".prose b")), "aucune balise interprétée");
     must((await page.$$(".prose p")).length === 2, "deux paragraphes");
-    await page.click(".post__actions .action");
+    await page.click(".post__actions .action:last-child");
     await page.waitForSelector(".toast", { timeout: 5000 });
     await shot("02-actualite");
+    const back = `/news/${data.news[3].translations.fr.slug}`;
+    await page.$eval(".action--like", (b) => b.click());
+    await page.waitForFunction((b) => location.hash === `#/join?then=${encodeURIComponent(b)}`, { timeout: 8000 }, back);
   });
 
   await t("langue : passer en anglais garde le même contenu (slug anglais) ; lien français ouvert en anglais ; contenu non traduit", async () => {
@@ -423,6 +426,48 @@ try {
     must((await member()).followsChurch === true, "suit à nouveau (base)");
   });
 
+  // Réactions (docs/SOCIAL.md) : le membre connecté par le scénario précédent aime, commente, partage, puis retire.
+  const reactions = async (type, id) => prismaRaw.reaction.count({ where: { targetType: type, targetId: id, member: { email: memberEmail } } });
+  // L'écran change avant la réponse de l'API (affichage immédiat) : la base est relue jusqu'à 4 s.
+  const settled = async (fn, expected, label) => {
+    for (let i = 0; i < 20 && (await fn()) !== expected; i += 1) await sleep(200);
+    must((await fn()) === expected, label);
+  };
+  await t("réactions : j'aime, commentaire publié puis supprimé, compteurs sur le fil, j'aime sur une photo", async () => {
+    const news = data.news[9]; // la plus récente : en tête du fil
+    await go(`#/news/${news.translations.fr.slug}`);
+    await page.waitForSelector("#comments .comments__form");
+    await page.$eval(".action--like", (b) => b.click());
+    await until(() => document.querySelector(".action--like")?.getAttribute("aria-pressed") === "true", "j'aime affiché");
+    await until(() => document.querySelector(".social-stats__likes")?.textContent.includes("1"), "compteur de j'aime");
+    await settled(() => reactions("NEWS", news.id), 1, "j'aime en base");
+    await page.type("#comments textarea", `Amen ${tag}`);
+    await page.$eval("#comments .comments__form button[type=submit]", (b) => b.click());
+    await until(() => document.querySelector(".comments__list")?.textContent.includes("Amen"), "commentaire affiché");
+    must(await prismaRaw.comment.count({ where: { targetType: "NEWS", targetId: news.id, body: `Amen ${tag}` } }) === 1, "commentaire en base");
+    must(await page.$eval("#comments .btn--block", (b) => b.getBoundingClientRect().height === 0), "« Voir plus » masqué : un seul commentaire");
+    await page.evaluate(() => window.scrollTo(0, 0)); // capture pleine page : bandeau collant en haut
+    await shot("15-reactions");
+    await go("#/");
+    await until(() => [...document.querySelectorAll(".social-stats__right a")].some((a) => a.textContent.includes("1 commentaire")), "compteur sur le fil");
+    await page.$$eval(".social-stats__right a", (as) => as.find((a) => a.textContent.includes("1 commentaire")).click());
+    await until(() => location.hash.includes("comments=1") && document.querySelector(".comment__delete"), "lien vers les commentaires");
+    await page.$eval(".comment__delete", (b) => b.click());
+    await toastSeen("Commentaire supprimé");
+    must(await prismaRaw.comment.count({ where: { targetType: "NEWS", targetId: news.id } }) === 0, "commentaire retiré");
+    await page.$eval(".action--like", (b) => b.click());
+    await until(() => document.querySelector(".action--like")?.getAttribute("aria-pressed") === "false", "j'aime retiré (écran)");
+    await settled(() => reactions("NEWS", news.id), 0, "j'aime retiré");
+    await go(`#/gallery/${data.album.translations.fr.slug}`);
+    await page.waitForSelector(".thumb");
+    await page.$eval(".thumb", (b) => b.click());
+    await page.waitForSelector(".viewer__like");
+    await page.$eval(".viewer__like", (b) => b.click());
+    await until(() => document.querySelector(".viewer__like")?.getAttribute("aria-pressed") === "true", "photo aimée");
+    await settled(() => prismaRaw.reaction.count({ where: { targetType: "PHOTO", member: { email: memberEmail } } }), 1, "j'aime de la photo en base");
+    await page.keyboard.press("Escape");
+  });
+
   await t("compte : « Mon compte » (statut, informations, nouvelles, demande retirée), déconnexion, puis suppression du compte", async () => {
     await go("#/me");
     must((await text()).includes("Demande d'adhésion envoyée"), "statut de la demande");
@@ -521,6 +566,9 @@ try {
   const b = data.churchBefore;
   if (b) await call("PATCH", "/admin/church", { coverId: b.cover?.id ?? null, facebookUrl: b.facebookUrl, tiktokUrl: b.tiktokUrl, whatsapp: b.whatsapp }).catch((e) => res.push(`KO  page Église remise -> ${e.message}`));
   const like = { contains: tag };
+  // Les compteurs de partage ne sont pas liés aux publications (cible polymorphe) : retirés avec elles.
+  const targets = [...(data.news ?? []), data.sermon, data.album, data.event, data.cancelled, data.past].filter(Boolean).map((x) => x.id);
+  await prismaRaw.shareCount.deleteMany({ where: { targetId: { in: targets } } });
   await prismaRaw.galleryAlbum.deleteMany({ where: { translations: { some: { title: like } } } });
   await prismaRaw.sermon.deleteMany({ where: { translations: { some: { title: like } } } });
   await prismaRaw.news.deleteMany({ where: { translations: { some: { title: like } } } });

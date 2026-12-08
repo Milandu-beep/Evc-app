@@ -494,3 +494,7 @@ input[type="color"].input { padding: var(--s1); height: 44px; }
 .member-card__facts dd { margin: 0; }
 .member-card__actions { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: auto; padding-top: var(--s2); border-top: 1px solid var(--border); }
 .member-grid > .card { margin: 0; }
+.comment-card--hidden { border-left: 4px solid var(--warning); }
+.comment-card__body { margin: 0; padding: var(--s2); border-radius: var(--r-card); background: var(--surface-2); white-space: pre-line; overflow-wrap: anywhere; }
+.comment-card--hidden .comment-card__body { color: var(--text-muted); }
+.comment-card__where { margin: 0; font-size: 14px; }

@@ -71,8 +71,8 @@ export function postHeader({ kind, date, badge = null }) {
     badge ? h("span", { class: "badge badge--accent" }, badge) : null);
 }
 
-// Carte de publication : { kind, date, title, text, media, href, actions[], badge }
-export function postCard({ kind, date, title, text, media = null, href, actions = [], badge = null, extra = null }) {
+// Carte de publication : { kind, date, title, text, media, href, actions[] ou footer (barre sociale), badge }
+export function postCard({ kind, date, title, text, media = null, href, actions = [], footer = null, badge = null, extra = null }) {
   return h("article", { class: "card post" },
     postHeader({ kind, date, badge }),
     h("a", { href, class: "post__body" },
@@ -80,7 +80,7 @@ export function postCard({ kind, date, title, text, media = null, href, actions 
       text ? h("p", { class: "post__text" }, text) : null,
       extra,
       media ? h("div", { class: "post__media" }, media) : null),
-    h("div", { class: "post__actions" }, actions));
+    footer ?? h("div", { class: "post__actions" }, actions));
 }
 
 // Bouton « Voir plus » : appelle load() puis se retire s'il n'y a plus rien à charger.

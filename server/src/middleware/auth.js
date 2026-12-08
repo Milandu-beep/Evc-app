@@ -77,3 +77,11 @@ export const authenticateMember = async (req, res, next) => {
   req.member = member;
   return next();
 };
+
+// Lecture publique enrichie pour un membre connecté (ex. « j'aime » déjà donné) : sans en-tête, la requête passe en visiteur ;
+// avec un jeton, il doit être valide (401 sinon : le site rafraîchit sa session et rejoue).
+export const optionalMember = async (req, res, next) => {
+  const member = await readMemberToken(req);
+  if (member) req.member = member;
+  return next();
+};

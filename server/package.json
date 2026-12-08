@@ -27,6 +27,7 @@
     "test:dashboard:rules": "node tests/dashboard.rules.test.mjs",
     "test:church": "node tests/church.test.mjs",
     "test:members": "node tests/members.test.mjs",
+    "test:social": "node tests/social.test.mjs",
     "db:deploy": "prisma migrate deploy"
   },
   "keywords": [],
