@@ -14,6 +14,10 @@ cd admin  && npm start                       # interface sur http://localhost:55
 `admin/config.js` contient l'adresse de l'API (`apiBaseUrl`). En local, l'origine `http://localhost:5500` doit figurer dans
 `CORS_ORIGIN` du serveur (c'est la valeur de `.env.example`). En production (Sprint 15), `config.js` est le seul fichier à adapter.
 
+Déploiement (Sprint 15) : Vercel, répertoire racine `admin/`. `vercel.json` ajoute les en-têtes de sécurité (`nosniff`, refus de
+l'affichage dans un cadre, aucun référent, même politique de sécurité que `index.html` sans `localhost`) ; `.vercelignore` exclut
+les tests, les scripts et les fichiers npm. L'URL du frontend s'ajoute alors à `CORS_ORIGIN` du serveur.
+
 ## 2. Architecture
 
 ```
