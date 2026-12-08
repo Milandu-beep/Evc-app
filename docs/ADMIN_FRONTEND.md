@@ -43,7 +43,8 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
 - **Jeton d'accès en mémoire**, jamais écrit sur disque. **Jeton de rafraîchissement dans `sessionStorage`** (propre à l'onglet, effacé
   à la fermeture) : chaque onglet a sa propre session, il n'y a donc jamais deux rafraîchissements concurrents du même jeton.
 - Sur un **401**, le client appelle **une seule fois** `/auth/refresh` (les requêtes simultanées attendent le même rafraîchissement),
-  puis rejoue la requête. Si le rafraîchissement échoue : retour à l'écran de connexion, avec un message.
+  puis rejoue la requête ; une requête partie avec l'ancien jeton et refusée après un rafraîchissement déjà terminé est simplement
+  rejouée avec le nouveau jeton. Si le rafraîchissement échoue : retour à l'écran de connexion, avec un message.
 - **Aucune donnée de l'API n'est insérée en HTML** : tout le DOM est construit élément par élément (`textContent`), ce qui ferme la
   porte aux injections (les textes des contenus sont du texte brut, cf. `API.md`).
 - `Content-Security-Policy` stricte (scripts du site uniquement, aucun script en ligne).
@@ -69,6 +70,12 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
   formulaires sur une colonne.
 - **Accessibilité** : navigation au clavier, focus visible, libellés sur chaque champ, `aria-live` pour les messages, fenêtres modales
   avec piège du focus et fermeture par Échap, contraste élevé (or sur noir), textes alternatifs.
+- **Écarts assumés avec `UI_SYSTEM.md`** : le bouton principal or porte un texte **noir** (et non blanc) : blanc sur or #D4AF37
+  donne un contraste d'environ 2:1, sous le minimum WCAG AA de 4,5:1 ; noir sur or dépasse 10:1. Les toasts restent en haut à
+  droite, sous la barre du haut, et laissent passer les clics (seul leur bouton de fermeture réagit) pour ne jamais bloquer le bouton
+  « Enregistrer » situé dessous.
+- **Formulaires** : seules les valeurs modifiées sont envoyées (`PATCH` minimal) ; vider tous les champs d'une langue facultative la
+  supprime (`en: null`). Les dates se saisissent à l'heure de l'église (Africa/Kinshasa) et sont envoyées en UTC.
 - Espacements limités à 8, 16, 24, 32, 48, 64 et 96 px ; rayons 8 / 12 / 16 / 20 px ; une seule ombre ; transitions de 200 ms.
 
 ## 6. Tests
