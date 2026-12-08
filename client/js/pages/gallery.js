@@ -1,11 +1,12 @@
 import { h } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { show, setAlternates, redirectToLanguage } from "../ui/layout.js";
-import { spinner, errorState, picture, shareButton, pageHeader, moreButton, empty } from "../ui/components.js";
+import { spinner, errorState, picture, pageHeader, moreButton, empty } from "../ui/components.js";
 import { isCurrent } from "../core/router.js";
 import { t } from "../core/i18n.js";
 import * as fmt from "../core/format.js";
 import * as api from "../core/api.js";
+import { socialBlock } from "../ui/social.js";
 import { openViewer } from "../ui/viewer.js";
 
 // Galerie : albums en grille ; un album = grille de miniatures, agrandissement au toucher (photo ou vidéo).
@@ -48,7 +49,7 @@ export async function renderAlbum({ slug }, query, token) {
   if (redirectToLanguage("/gallery/", a)) return;
   setAlternates("/gallery/", a.alternates);
   const items = [...a.items];
-  const thumb = (it, index) => h("button", { type: "button", class: "thumb", "aria-label": it.altText ?? t("gallery.open"), onClick: (e) => openViewer(items, index, e.currentTarget) },
+  const thumb = (it, index) => h("button", { type: "button", class: "thumb", "aria-label": it.altText ?? t("gallery.open"), onClick: (e) => openViewer(items, index, e.currentTarget, { shareOf: () => ({ title: a.title, path: `/gallery/${a.slug}` }), social: true }) },
     h("img", { src: it.thumbnailUrl ?? it.url, alt: "", loading: "lazy", decoding: "async" }),
     it.type === "VIDEO" ? h("span", { class: "thumb__badge" }, icon("play", { size: 16 })) : null);
   const grid = h("div", { class: "thumbs" }, items.map(thumb));
@@ -59,6 +60,7 @@ export async function renderAlbum({ slug }, query, token) {
     grid.append(...next.data.items.map((it, k) => thumb(it, start + k)));
     return page < next.meta.totalPages;
   }) : null;
+  const social = socialBlock({ type: "ALBUM", id: a.id, title: a.title, path: `/gallery/${a.slug}` });
   show(a.title,
     pageHeader(t("kinds.album"), "#/gallery"),
     h("section", { class: "card post post--full" },
@@ -68,5 +70,6 @@ export async function renderAlbum({ slug }, query, token) {
       a.description ? h("p", { class: "post__text" }, a.description) : null,
       items.length ? grid : empty(t("gallery.emptyAlbum")),
       more,
-      h("div", { class: "post__actions" }, shareButton(a.title, `/gallery/${a.slug}`))));
+      social.bar),
+    social.section);
 }

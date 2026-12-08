@@ -1,11 +1,12 @@
 import { h, paragraphs } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { show, setAlternates, redirectToLanguage } from "../ui/layout.js";
-import { spinner, errorState, picture, shareButton, pageHeader, moreButton, empty } from "../ui/components.js";
+import { spinner, errorState, picture, pageHeader, moreButton, empty } from "../ui/components.js";
 import { isCurrent, navigate } from "../core/router.js";
 import { t, code } from "../core/i18n.js";
 import * as fmt from "../core/format.js";
 import * as api from "../core/api.js";
+import { socialBlock } from "../ui/social.js";
 import { eventCard, albumCard } from "./cards.js";
 
 // Événements : à venir (par défaut) ou passés ; détail avec albums liés.
@@ -47,6 +48,7 @@ export async function renderEvent({ slug }, query, token) {
   const albums = await api.get(`/events/${encodeURIComponent(e.slug)}/albums`, { lang: e.language }).then((r) => r.data ?? []).catch(() => []);
   if (!isCurrent(token)) return;
   const cancelled = e.state === "CANCELLED";
+  const social = socialBlock({ type: "EVENT", id: e.id, title: e.title, path: `/events/${e.slug}` });
   show(e.title,
     pageHeader(t("kinds.event"), "#/events"),
     h("article", { class: "card post post--full" },
@@ -61,6 +63,7 @@ export async function renderEvent({ slug }, query, token) {
       e.registrationRequired && e.registrationUrl && !cancelled && !e.isFull
         ? h("a", { href: e.registrationUrl, class: "btn btn--primary btn--block", target: "_blank", rel: "noopener noreferrer" }, t("events.register")) : null,
       h("div", { class: "prose" }, paragraphs(e.description)),
-      h("div", { class: "post__actions" }, shareButton(e.title, `/events/${e.slug}`))),
+      social.bar),
+    social.section,
     albums.length ? h("section", {}, h("h2", { class: "section-title" }, t("events.albums")), h("div", { class: "feed" }, albums.map(albumCard))) : null);
 }

@@ -1,11 +1,12 @@
 import { h, paragraphs } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { show } from "../ui/layout.js";
-import { spinner, errorState, picture, shareButton, pageHeader, moreButton, empty } from "../ui/components.js";
+import { spinner, errorState, picture, pageHeader, moreButton, empty } from "../ui/components.js";
 import { isCurrent } from "../core/router.js";
 import { t } from "../core/i18n.js";
 import * as fmt from "../core/format.js";
 import * as api from "../core/api.js";
+import { socialBlock } from "../ui/social.js";
 
 // Messages du jour : archive (du plus récent au plus ancien) et lecture d'un message.
 const row = (m) => h("a", { href: `#/messages/${m.date}`, class: "card row" },
@@ -43,6 +44,7 @@ export async function renderMessage({ date }, query, token) {
     return;
   }
   if (!isCurrent(token)) return;
+  const social = socialBlock({ type: "DAILY_MESSAGE", id: m.id, title: m.title, path: `/messages/${m.date}` });
   show(m.title,
     pageHeader(t("messages.today"), "#/messages"),
     h("article", { class: "card post post--full post--message-full" },
@@ -52,5 +54,6 @@ export async function renderMessage({ date }, query, token) {
       m.theme ? h("p", { class: "event__type" }, m.theme) : null,
       m.verseReference ? h("blockquote", { class: "verse verse--big" }, m.verseText ? h("q", {}, m.verseText) : null, h("cite", {}, m.verseReference)) : null,
       h("div", { class: "prose" }, paragraphs(m.content)),
-      h("div", { class: "post__actions" }, h("a", { href: "#/messages", class: "action" }, icon("book", { size: 18 }), h("span", {}, t("messages.archive"))), shareButton(m.title, `/messages/${m.date}`))));
+      social.bar),
+    social.section);
 }

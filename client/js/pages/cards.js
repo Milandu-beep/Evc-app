@@ -1,6 +1,7 @@
 import { h } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { postCard, picture, shareButton, actionLink } from "../ui/components.js";
+import { socialBar } from "../ui/social.js";
 import { t, code } from "../core/i18n.js";
 import * as fmt from "../core/format.js";
 
@@ -14,7 +15,7 @@ export const newsCard = (n) => postCard({
   media: picture(n.coverImage, { alt: n.title }),
   href: `#/news/${n.slug}`,
   badge: n.isFeatured ? t("badges.featured") : null,
-  actions: [actionLink(`#/news/${n.slug}`, "book", t("actions.read")), shareButton(n.title, `/news/${n.slug}`)],
+  footer: socialBar({ type: "NEWS", id: n.id, title: n.title, path: `/news/${n.slug}`, commentsHref: `#/news/${n.slug}?comments=1` }),
 });
 
 const playOverlay = (media) => (media ? h("div", { class: "media-play" }, media, h("span", { class: "media-play__btn" }, icon("play", { size: 26 }))) : null);
@@ -31,7 +32,7 @@ export const sermonCard = (s) => postCard({
   media: playOverlay(picture(s.cover, { alt: s.title })),
   href: `#/sermons/${s.slug}`,
   badge: s.isFeatured ? t("badges.featured") : null,
-  actions: [actionLink(`#/sermons/${s.slug}`, s.hasVideo ? "play" : "headphones", t(s.hasVideo ? "actions.watch" : "actions.listen")), shareButton(s.title, `/sermons/${s.slug}`)],
+  footer: socialBar({ type: "SERMON", id: s.id, title: s.title, path: `/sermons/${s.slug}`, commentsHref: `#/sermons/${s.slug}?comments=1` }),
 });
 
 export const albumCard = (a) => postCard({
@@ -42,7 +43,7 @@ export const albumCard = (a) => postCard({
   extra: h("p", { class: "post__facts" }, h("span", {}, icon("image", { size: 16 }), t("gallery.count", { count: a.itemCount }))),
   media: picture(a.cover, { alt: a.title }),
   href: `#/gallery/${a.slug}`,
-  actions: [actionLink(`#/gallery/${a.slug}`, "image", t("actions.viewAlbum")), shareButton(a.title, `/gallery/${a.slug}`)],
+  footer: socialBar({ type: "ALBUM", id: a.id, title: a.title, path: `/gallery/${a.slug}`, commentsHref: `#/gallery/${a.slug}?comments=1` }),
 });
 
 // Message du jour, épinglé en haut du fil (style « carte à la une »).
@@ -56,7 +57,7 @@ export function messageCard(m) {
       h("h2", { class: "post__title" }, m.title),
       m.verseReference ? h("p", { class: "verse" }, m.verseText ? h("q", {}, m.verseText) : null, h("cite", {}, m.verseReference)) : null,
       excerpt ? h("p", { class: "post__text" }, excerpt) : null),
-    h("div", { class: "post__actions" }, actionLink(`#/messages/${m.date}`, "book", t("actions.readMessage")), shareButton(m.title, `/messages/${m.date}`)));
+    socialBar({ type: "DAILY_MESSAGE", id: m.id, title: m.title, path: `/messages/${m.date}`, commentsHref: `#/messages/${m.date}?comments=1` }));
 }
 
 // Événement en vignette (bandeau horizontal de l'accueil)

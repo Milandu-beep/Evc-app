@@ -1,11 +1,12 @@
 import { h, paragraphs } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { show, setAlternates, redirectToLanguage } from "../ui/layout.js";
-import { spinner, errorState, picture, shareButton, pageHeader, moreButton, empty } from "../ui/components.js";
+import { spinner, errorState, picture, pageHeader, moreButton, empty } from "../ui/components.js";
 import { isCurrent, navigate } from "../core/router.js";
 import { t } from "../core/i18n.js";
 import * as fmt from "../core/format.js";
 import * as api from "../core/api.js";
+import { socialBlock } from "../ui/social.js";
 import { sermonCard } from "./cards.js";
 
 // Prédications : liste avec recherche ; détail avec lecteur (audio, vidéo hébergée ou YouTube chargé au toucher) et documents.
@@ -69,6 +70,7 @@ export async function renderSermon({ slug }, query, token) {
     : s.video ? h("div", { class: "player player--video" }, h("video", { src: s.video.url, poster: s.video.thumbnailUrl ?? s.cover?.url ?? null, controls: true, preload: "none", playsinline: true, onPlay }))
       : s.cover ? h("div", { class: "post__media post__media--top" }, picture(s.cover, { alt: s.title, thumb: false, eager: true })) : null;
   if (s.youtube) video.addEventListener("click", onPlay, { once: true });
+  const social = socialBlock({ type: "SERMON", id: s.id, title: s.title, path: `/sermons/${s.slug}` });
   show(s.title,
     pageHeader(t("kinds.sermon"), "#/sermons"),
     h("article", { class: "card post post--full" },
@@ -86,5 +88,6 @@ export async function renderSermon({ slug }, query, token) {
       s.documents?.length ? h("div", { class: "docs" }, h("h2", { class: "section-title" }, t("sermons.documents")),
         h("ul", {}, s.documents.filter((d) => d.url).map((d) => h("li", {}, h("a", { href: d.url, target: "_blank", rel: "noopener noreferrer", onClick: () => api.count(`/sermons/${s.id}/downloads`) },
           icon("file", { size: 18 }), h("span", {}, d.title), d.bytes ? h("small", {}, ` · ${Math.max(1, Math.round(d.bytes / 1024))} Ko`) : null))))) : null,
-      h("div", { class: "post__actions" }, shareButton(s.title, `/sermons/${s.slug}`))));
+      social.bar),
+    social.section);
 }
