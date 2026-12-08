@@ -238,24 +238,24 @@ enum NotificationLogEvent {
 
 // Comptes d'administration (Super Admin et Admin). Pas d'inscription publique.
 model Admin {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email     String    @unique
-  password  String
-  firstName String
-  lastName  String
-  role      Role      @default(ADMIN)
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email       String       @unique
+  password    String
+  firstName   String
+  lastName    String
+  role        Role         @default(ADMIN)
   // Permissions d'un Admin (ignorées pour un Super Admin). Toutes par défaut : comportement des sprints précédents.
   permissions Permission[] @default([EVENTS, NEWS, DAILY_MESSAGES, GALLERY, SERMONS, PEOPLE, NOTIFICATIONS])
-  isActive  Boolean   @default(true)
+  isActive    Boolean      @default(true)
   // Profil personnel, modifiable par l'administrateur lui-même (GET/PATCH /auth/me)
-  phone     String?
-  photoId   String?   @db.Uuid
-  createdAt DateTime  @default(now())
-  deletedAt DateTime?
-  updatedAt DateTime  @updatedAt
+  phone       String?
+  photoId     String?      @db.Uuid
+  createdAt   DateTime     @default(now())
+  deletedAt   DateTime?
+  updatedAt   DateTime     @updatedAt
 
-  photo            StorageFile?   @relation("AdminPhoto", fields: [photoId], references: [id], onDelete: SetNull)
-  sessions         AdminSession[]
+  photo    StorageFile?   @relation("AdminPhoto", fields: [photoId], references: [id], onDelete: SetNull)
+  sessions AdminSession[]
 
   events           Event[]
   news             News[]
@@ -263,7 +263,7 @@ model Admin {
   notifications    Notification[]
   media            Media[]
   auditLogs        AuditLog[]
-  storageFiles     StorageFile[]  @relation("StorageFileCreator")
+  storageFiles     StorageFile[]     @relation("StorageFileCreator")
   galleryAlbums    GalleryAlbum[]
   galleryItems     GalleryItem[]
   people           Person[]
@@ -598,10 +598,12 @@ model ChurchSetting {
   facebookUrl String?
   youtubeUrl  String?
   tiktokUrl   String?
-  logoId      String?  @db.Uuid
+  logoId      String?  @db.Uuid // photo de profil de la page Église (le logo)
+  coverId     String?  @db.Uuid // photo de couverture de la page Église
   updatedAt   DateTime @updatedAt
 
-  logo         StorageFile?               @relation(fields: [logoId], references: [id], onDelete: SetNull)
+  logo         StorageFile?               @relation("ChurchLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  cover        StorageFile?               @relation("ChurchCover", fields: [coverId], references: [id], onDelete: SetNull)
   translations ChurchSettingTranslation[]
 
   @@map("church_settings")
@@ -612,6 +614,7 @@ model ChurchSettingTranslation {
   settingId        Int
   language         Language
   slogan           String?
+  about            String? // présentation (« À propos »)
   mission          String?
   address          String?
   addressReference String? // repères (croisement d'avenues, point de repère…)
@@ -722,7 +725,8 @@ model StorageFile {
   events          Event[]
   news            News[]
   dailyMessages   DailyMessage[]
-  churchSettings  ChurchSetting[]
+  churchSettings  ChurchSetting[]  @relation("ChurchLogo")
+  churchCovers    ChurchSetting[]  @relation("ChurchCover")
   media           Media[]
   galleryCovers   GalleryAlbum[]
   galleryItems    GalleryItem[]

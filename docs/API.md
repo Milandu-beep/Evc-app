@@ -764,3 +764,8 @@ Gestion des comptes administrateurs : **Super Admin uniquement** (403 pour un Ad
 
 Garde-fous (**409**) : un Super Admin ne peut ni changer son propre rôle, ni se désactiver, ni se supprimer ; le dernier Super Admin actif
 ne peut être ni rétrogradé, ni désactivé, ni supprimé. Le mot de passe n'apparaît jamais dans une réponse ni dans le journal d'audit.
+
+## Page Église
+
+Lecture publique `GET /church` et paramètres du Super Admin `GET` / `PATCH /admin/church` (réseaux, présentation, coordonnées,
+horaires, logo, couverture). Contrat complet : **`CHURCH.md`**.

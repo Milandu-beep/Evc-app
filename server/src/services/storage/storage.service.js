@@ -267,11 +267,11 @@ const auditUpload = (req, file, { reused }) =>
 // restaurable) ne doit pas être supprimé. prismaRaw voit aussi les lignes supprimées.
 // ---------------------------------------------------------------------------
 export async function countReferences(fileId) {
-  const [events, news, dailyMessages, churchSettings, media, galleryAlbums, galleryItems, people, sermonSeries, sermons, sermonDocuments] = await Promise.all([
+  const [events, news, dailyMessages, churchSettings, media, galleryAlbums, galleryItems, people, sermonSeries, sermons, sermonDocuments, admins] = await Promise.all([
     prismaRaw.event.count({ where: { coverImageId: fileId } }),
     prismaRaw.news.count({ where: { coverImageId: fileId } }),
     prismaRaw.dailyMessage.count({ where: { imageId: fileId } }),
-    prismaRaw.churchSetting.count({ where: { logoId: fileId } }),
+    prismaRaw.churchSetting.count({ where: { OR: [{ logoId: fileId }, { coverId: fileId }] } }),
     prismaRaw.media.count({ where: { storageFileId: fileId } }),
     prismaRaw.galleryAlbum.count({ where: { coverImageId: fileId } }),
     prismaRaw.galleryItem.count({ where: { storageFileId: fileId } }),
@@ -279,8 +279,9 @@ export async function countReferences(fileId) {
     prismaRaw.sermonSeries.count({ where: { coverImageId: fileId } }),
     prismaRaw.sermon.count({ where: { OR: [{ coverImageId: fileId }, { audioFileId: fileId }, { videoFileId: fileId }] } }),
     prismaRaw.sermonDocument.count({ where: { storageFileId: fileId } }),
+    prismaRaw.admin.count({ where: { photoId: fileId } }),
   ]);
-  const refs = { events, news, dailyMessages, churchSettings, media, galleryAlbums, galleryItems, people, sermonSeries, sermons, sermonDocuments };
+  const refs = { events, news, dailyMessages, churchSettings, media, galleryAlbums, galleryItems, people, sermonSeries, sermons, sermonDocuments, admins };
   const total = Object.values(refs).reduce((a, b) => a + b, 0);
   return { total, ...refs };
 }

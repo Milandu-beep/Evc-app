@@ -13,6 +13,8 @@ const unreferenced = {
   news: { none: {} },
   dailyMessages: { none: {} },
   churchSettings: { none: {} },
+  churchCovers: { none: {} },
+  adminPhotos: { none: {} },
   media: { none: {} },
   galleryCovers: { none: {} },
   galleryItems: { none: {} },

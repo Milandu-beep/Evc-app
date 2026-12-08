@@ -59,7 +59,7 @@ Le dossier logique d'un fichier est choisi **à l'envoi** parmi une liste fermé
 
 ```
 EVC/
-├── branding/      logos/   favicon/   pwa/                       images
+├── branding/      logos/   favicon/   pwa/   covers/             images
 ├── events/        covers/  gallery/   documents/                 images, images, PDF
 ├── news/          covers/  gallery/                              images
 ├── daily-messages/                                               images

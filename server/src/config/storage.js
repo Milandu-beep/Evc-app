@@ -37,6 +37,7 @@ export const FOLDERS = Object.freeze({
   "branding/logos": ["image"],
   "branding/favicon": ["image"],
   "branding/pwa": ["image"],
+  "branding/covers": ["image"], // photo de couverture de la page Église
   "events/covers": ["image"],
   "events/gallery": ["image"],
   "events/documents": ["pdf"],
