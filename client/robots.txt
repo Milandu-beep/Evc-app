@@ -1,0 +1,5 @@
+# Site public de l'Église Vie Céleste (docs/SEO.md)
+User-agent: *
+Allow: /
+
+Sitemap: https://eglisevieceleste.vercel.app/sitemap.xml

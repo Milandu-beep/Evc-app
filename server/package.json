@@ -28,6 +28,7 @@
     "test:church": "node tests/church.test.mjs",
     "test:members": "node tests/members.test.mjs",
     "test:social": "node tests/social.test.mjs",
+    "test:push": "node tests/push.test.mjs",
     "db:deploy": "prisma migrate deploy"
   },
   "keywords": [],
@@ -54,7 +55,8 @@
     "multer": "^2.5.0",
     "pg": "^8.23.1",
     "prisma": "^7.10.1",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

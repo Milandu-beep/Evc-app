@@ -5,11 +5,14 @@ import logger from "./utils/logger.js";
 import { startScheduler, stopScheduler } from "./services/content/scheduler.js";
 import { registerNotificationListeners } from "./services/notifications/notification.listeners.js";
 import { startNotificationScheduler, stopNotificationScheduler } from "./services/notifications/notification.scheduler.js";
+import { initProvider } from "./services/notifications/providers/index.js";
 
 async function start() {
   try {
     await prisma.$queryRaw`SELECT 1`; // $connect() est paresseux avec un driver adapter
     logger.info("Connexion à la base de données réussie");
+    const provider = await initProvider(); // Web Push : clés VAPID chargées ou créées avant d'accepter des abonnements
+    logger.info(`Notifications : ${provider.name}${provider.enabled ? "" : " (désactivé)"}`);
 
     const server = app.listen(env.port, () =>
       logger.info(`EVC API démarrée sur http://localhost:${env.port} (${env.nodeEnv})`)

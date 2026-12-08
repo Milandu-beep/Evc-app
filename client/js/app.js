@@ -14,6 +14,7 @@ import { renderMessages, renderMessage } from "./pages/messages.js";
 import { renderChurch } from "./pages/church.js";
 import { renderJoin, renderLogin, renderMe } from "./pages/account.js";
 import { loadMember } from "./core/member.js";
+import { enrichChurch } from "./core/seo.js";
 
 // Site public EVC (docs/PUBLIC_SITE.md). Routes par fragment : aucune configuration côté hébergeur.
 route("/", renderHome);
@@ -49,4 +50,5 @@ onLangChange((lang) => {
 followSystem();
 registerServiceWorker();
 loadMember(); // session du membre reprise en arrière-plan (avatar du bandeau)
+enrichChurch(); // fiche schema.org de l'église complétée (référencement)
 start();

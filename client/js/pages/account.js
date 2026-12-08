@@ -6,6 +6,7 @@ import { field, toggle, onSubmit, showErrors } from "../ui/form.js";
 import { navigate, isCurrent } from "../core/router.js";
 import { t, getLang } from "../core/i18n.js";
 import * as member from "../core/member.js";
+import { pushSetting } from "../ui/push.js";
 
 // Comptes des membres (docs/MEMBERS.md) : #/join (inscription), #/login (connexion), #/me (mon compte).
 // ?then=/church : écran à rouvrir après l'inscription ou la connexion (chemin interne seulement).
@@ -95,7 +96,8 @@ export async function renderMe(params, query, token) {
   const prefs = h("section", { class: "card" }, h("h2", { class: "card__title" }, icon("church", { size: 20 }), t("member.myChurch")),
     membershipBlock(m, rerender),
     toggle({ name: "followsChurch", label: t("member.followChurch"), help: t("member.followHelp"), checked: m.followsChurch, onChange: (v, el) => savePref({ followsChurch: v }, el) }),
-    toggle({ name: "newsOptIn", label: t("member.newsOptIn"), help: t("member.newsHelp"), checked: m.newsOptIn, onChange: (v, el) => savePref({ newsOptIn: v }, el) }));
+    toggle({ name: "newsOptIn", label: t("member.newsOptIn"), help: t("member.newsHelp"), checked: m.newsOptIn, onChange: (v, el) => savePref({ newsOptIn: v }, el) }),
+    pushSetting());
 
   const info = onSubmit(h("form", { class: "card", novalidate: true }, h("h2", { class: "card__title" }, icon("user", { size: 20 }), t("member.info")),
     h("div", { class: "auth__row" },

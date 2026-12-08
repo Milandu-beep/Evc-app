@@ -1,5 +1,5 @@
 // NotificationService : seul point d'entrée pour créer, planifier, annuler et envoyer des notifications.
-// Indépendant du fournisseur (OneSignal, faux fournisseur de test ou aucun) : voir providers/.
+// Indépendant du fournisseur (Web Push, OneSignal, faux fournisseur de test ou aucun) : voir providers/.
 import prisma, { prismaRaw } from "../../config/prisma.js";
 import { HTTP_STATUS } from "../../config/constants.js";
 import { NOTIFICATION } from "../../config/notifications.js";
@@ -68,7 +68,7 @@ export async function history(id, { page = 1, limit = 50 } = {}) {
 // État du fournisseur (aucun secret)
 export function providerStatus() {
   const p = getProvider();
-  return { provider: p.name, enabled: p.enabled };
+  return { provider: p.name, enabled: p.enabled, ...(p.name === "webpush" && p.enabled && { publicKey: p.publicKey }) };
 }
 
 // ---------------------------------------------------------------------------
@@ -262,7 +262,7 @@ const TEST_TEXTS = {
 export async function sendTest({ language, title, message }, req) {
   const provider = getProvider();
   if (!provider.enabled) {
-    throw new AppError("Fournisseur de notifications désactivé : renseignez ONESIGNAL_APP_ID et ONESIGNAL_API_KEY", HTTP_STATUS.SERVICE_UNAVAILABLE ?? 503);
+    throw new AppError("Fournisseur de notifications désactivé (NOTIFICATIONS_PROVIDER=none, ou clés non chargées) : voir docs/NOTIFICATIONS.md", HTTP_STATUS.SERVICE_UNAVAILABLE ?? 503);
   }
   // Texte personnalisé : uniquement dans la langue choisie ; sinon les deux langues avec le texte par défaut
   const texts = title || message ? { [language ?? "fr"]: { title: title ?? TEST_TEXTS[language ?? "fr"].title, message: message ?? TEST_TEXTS[language ?? "fr"].message } } : TEST_TEXTS;

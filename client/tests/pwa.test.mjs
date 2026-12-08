@@ -11,7 +11,8 @@ const walk = (dir) => readdirSync(join(ROOT, dir)).flatMap((f) => (statSync(join
 
 const sw = readFileSync(join(ROOT, "sw.js"), "utf8");
 const shell = JSON.parse(sw.match(/const SHELL = (\[[\s\S]*?\]);/)[1].replace(/,\s*\]/, "]"));
-const expected = ["./", "index.html", "config.js", "manifest.webmanifest", ...walk("css"), ...walk("assets"), ...walk("js")];
+// L'image d'aperçu des liens partagés (assets/og-image.png, docs/SEO.md) n'est lue que par les réseaux sociaux : pas en réserve.
+const expected = ["./", "index.html", "config.js", "manifest.webmanifest", ...walk("css"), ...walk("assets").filter((f) => f !== "assets/og-image.png"), ...walk("js")];
 const missing = expected.filter((f) => !shell.includes(f));
 const stale = shell.filter((f) => !expected.includes(f));
 check(missing.length === 0, "service worker : chaque fichier du site est mis en réserve", missing.join(", "));

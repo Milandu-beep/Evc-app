@@ -109,7 +109,7 @@ export default {
   },
   alerts: {
     DAILY_MESSAGES_MISSING: "{n} day without a daily message|{n} days without a daily message", NOTIFICATIONS_FAILED: "{n} failed notification|{n} failed notifications",
-    NOTIFICATIONS_LATE: "{n} late notification|{n} late notifications", NOTIFICATIONS_PROVIDER_DISABLED: "Push notifications are disabled (no OneSignal key)",
+    NOTIFICATIONS_LATE: "{n} late notification|{n} late notifications", NOTIFICATIONS_PROVIDER_DISABLED: "Push notifications are disabled on the server",
     SCHEDULER_LATE: "{n} late scheduled publication|{n} late scheduled publications", STORAGE_UPLOADS_STUCK: "{n} stuck file upload|{n} stuck file uploads",
   },
   gallery: {
@@ -141,6 +141,14 @@ export default {
     restored: "Account restored (disabled): reactivate it if needed.",
   },
   account: {
+    pushTitle: "Notifications on this device", pushEnable: "Turn on", pushDisable: "Turn off",
+    pushOn: "Notifications turned on for this device.", pushOff: "Notifications turned off for this device.",
+    push: {
+      on: "This device receives the test notifications sent from the Notifications page.",
+      off: "Turn them on to receive test notifications here and check everything works.",
+      denied: "Notifications are blocked: allow them for this site in your browser settings.",
+      unavailable: "This browser doesn't support notifications, or they are disabled on the server.",
+    },
     profile: "Profile", password: "Password", changePassword: "Change password", passwordChanged: "Password changed.|Password changed ({n} other sessions closed).",
     sessions: "Open sessions", sessionsHelp: "Devices and browsers signed in to your account.", thisSession: "This session",
     sessionMeta: "Opened {created} · active {used}", closeSession: "Close", sessionClosed: "Session closed.",

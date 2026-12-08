@@ -529,8 +529,9 @@ try {
     must(await page.evaluate(() => document.documentElement.dataset.theme === "light" && localStorage.getItem("evc.admin.theme") === "light"), "retour au clair");
   });
 
-  await t("profil : téléphone et photo modifiés (avatar de la barre du haut), changement d'email sans mot de passe refusé", async () => {
+  await t("profil : notifications de l'appareil expliquées, téléphone et photo modifiés (avatar de la barre du haut), changement d'email sans mot de passe refusé", async () => {
     await go("#/account");
+    await page.waitForFunction(() => document.querySelector(".push-device p")?.textContent.includes("désactivées sur le serveur"), { timeout: 8000 }).catch(() => { throw new Error("carte « Notifications sur cet appareil » absente"); });
     await type("[name=phone]", "+243 81 234 5678");
     await click("Enregistrer le profil");
     await toastSeen("Profil mis à jour");

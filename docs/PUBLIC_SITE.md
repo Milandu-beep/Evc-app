@@ -108,9 +108,12 @@ En ligne depuis le 2026-12-08 : projet Vercel `evc-site`, branche `feature/sprin
 - **Hors connexion** : bandeau discret sous les onglets tant que le téléphone n'a pas de réseau.
 - **Vercel** : `sw.js` servi sans cache (`Cache-Control: no-cache`) pour que les mises à jour soient vues ; manifeste en
   `application/manifest+json`.
-- Les notifications push s'appuieront sur le choix « Recevoir les nouvelles de l'église » des membres (`newsOptIn`,
-  `docs/MEMBERS.md`), dès que les clés OneSignal seront fournies (`docs/NOTIFICATIONS.md`).
+- **Notifications push** (Sprint 17) : carte « Recevoir les nouvelles de l'église » sur l'accueil et interrupteur
+  « Notifications sur cet appareil » dans « Mon compte » ; le service worker affiche la notification et ouvre la page au toucher
+  (`docs/NOTIFICATIONS.md`).
+- **Référencement** : titre, description, aperçu des liens et données structurées pour « Église Vie Céleste », « EVC » et
+  « Vivre sur la terre comme au ciel » (`docs/SEO.md`).
 
 ## 7. Plus tard
 
-- **Production (Sprint 17)** : nom de domaine de l'église et déploiement définitif ; notifications push dès les clés OneSignal (§6).
+- **Production (Sprint 18)** : nom de domaine de l'église et déploiement définitif (voir aussi `docs/SEO.md` §3).

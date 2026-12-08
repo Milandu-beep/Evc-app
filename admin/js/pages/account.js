@@ -11,6 +11,7 @@ import { t, code } from "../core/i18n.js";
 import * as fmt from "../core/format.js";
 import * as session from "../core/session.js";
 import * as api from "../core/api.js";
+import * as push from "../core/push.js";
 
 // Mon compte (docs/AUTH.md §2) : informations personnelles (nom, téléphone, email, photo), rôle et permissions, sessions ouvertes, changement de mot de passe, déconnexion partout.
 const browserOf = (ua) => {
@@ -19,6 +20,30 @@ const browserOf = (ua) => {
   const os = /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : null;
   return [browser, os].filter(Boolean).join(" · ") || ua.slice(0, 60);
 };
+
+// Notifications push sur cet appareil (notifications de test, audience ADMINS) : état, puis Activer / Désactiver.
+function pushCard() {
+  const host = h("div", { class: "push-device" });
+  const render = async () => {
+    mount(host, spinner());
+    const state = await push.status();
+    const action = state === "on"
+      ? h("button", { type: "button", class: "btn btn--ghost", onClick: () => run(push.disable, "account.pushOff") }, icon("bell", { size: 18 }), t("account.pushDisable"))
+      : state === "off" ? h("button", { type: "button", class: "btn btn--primary", onClick: () => run(push.enable, "account.pushOn") }, icon("bell", { size: 18 }), t("account.pushEnable")) : null;
+    mount(host, h("p", { class: "muted" }, t(`account.push.${state}`)), action ? h("div", { class: "form__footer" }, action) : null);
+  };
+  const run = async (fn, done) => {
+    try {
+      if ((await fn()) === false) toast(t("account.push.denied"));
+      else toast(t(done));
+    } catch (err) {
+      toastError(err);
+    }
+    render();
+  };
+  render();
+  return h("section", { class: "card" }, h("h2", { class: "card__title" }, icon("bell", { size: 18 }), t("account.pushTitle")), host);
+}
 
 export function renderAccount({ onLoggedOutEverywhere }) {
   const admin = session.admin();
@@ -157,6 +182,7 @@ export function renderAccount({ onLoggedOutEverywhere }) {
           h("dt", {}, t("fields.role")), h("dd", {}, badge(admin.role, "role")),
           h("dt", {}, t("fields.permissions")), h("dd", { class: "cell-badges" }, admin.permissions.length ? admin.permissions.map((p) => h("span", { class: "badge badge--neutral" }, code("permission", p))) : t("account.noPermission")))),
       h("section", { class: "card" }, h("h2", { class: "card__title" }, icon("key", { size: 18 }), t("account.password")), pwd.el, h("div", { class: "form__footer" }, pwdButton)),
+      pushCard(),
       h("section", { class: "card account__sessions" },
         h("div", { class: "card__header" }, h("h2", { class: "card__title" }, icon("monitor", { size: 18 }), t("account.sessions")), logoutAll),
         h("p", { class: "muted" }, t("account.sessionsHelp")),

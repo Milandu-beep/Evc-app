@@ -4,7 +4,7 @@
 // Lancer : npm run test:e2e   (CHROME_PATH pour choisir le navigateur ; SHOTS=<dossier> pour garder des captures)
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { randomBytes } from "node:crypto";
+import { createECDH, randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import puppeteer from "puppeteer-core";
@@ -12,13 +12,14 @@ import puppeteer from "puppeteer-core";
 const SERVER_DIR = fileURLToPath(new URL("../../server/", import.meta.url));
 const CLIENT_DIR = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(SERVER_DIR); // .env du serveur
-process.env.NOTIFICATIONS_PROVIDER = "fake";
+process.env.NOTIFICATIONS_PROVIDER = "webpush"; // aucun envoi : ni planificateur ni écouteurs dans ce test
 await import(join(SERVER_DIR, "tests/helpers/safety.mjs"));
 const { default: app } = await import(join(SERVER_DIR, "src/app.js"));
 const { prismaRaw } = await import(join(SERVER_DIR, "src/config/prisma.js"));
 const { accessTokenFor } = await import(join(SERVER_DIR, "tests/helpers/session.mjs"));
 const { default: CloudinaryProvider } = await import(join(SERVER_DIR, "src/services/storage/providers/cloudinary.provider.js"));
 const { serve } = await import(fileURLToPath(new URL("../../admin/scripts/serve.mjs", import.meta.url)));
+const { initProvider } = await import(join(SERVER_DIR, "src/services/notifications/providers/index.js"));
 const sharp = createRequire(join(SERVER_DIR, "package.json"))("sharp");
 
 // Faux stockage : les « images » servies sont des dégradés SVG en data: (aucun accès réseau).
@@ -45,6 +46,9 @@ const SITE = `http://localhost:${SITE_PORT}/`;
 const API = `http://localhost:${API_PORT}/api`;
 const SHOTS = process.env.SHOTS ?? null;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+// Notifications push du navigateur : clés VAPID chargées comme au démarrage du serveur (créées en base au besoin)
+const pushKeyExisted = Boolean(await prismaRaw.pushKey.findUnique({ where: { id: 1 } }));
+await initProvider();
 let apiServer = app.listen(API_PORT);
 let siteServer = await serve(SITE_PORT, CLIENT_DIR);
 const stop = (server) => new Promise((r) => {
@@ -171,11 +175,26 @@ try {
   await page.evaluateOnNewDocument(() => {
     localStorage.setItem("evc.site.lang", "fr");
     Object.defineProperty(navigator.serviceWorker, "register", { value: () => Promise.reject(new Error("désactivé pour ce test")) });
+    // Notifications push : abonnement simulé (forme exacte d'un vrai abonnement), permission accordée au premier clic
+    const state = (window.__push = JSON.parse(sessionStorage.getItem("__push") || "{}"));
+    const keep = () => sessionStorage.setItem("__push", JSON.stringify(state));
+    const subscription = () => state.sub && { endpoint: state.sub.endpoint, options: { applicationServerKey: null }, toJSON: () => ({ endpoint: state.sub.endpoint, expirationTime: null, keys: state.sub.keys }), unsubscribe: async () => { state.sub = null; keep(); return true; } };
+    const pushManager = {
+      getSubscription: async () => subscription(),
+      subscribe: async () => { state.sub = window.__pushDevice; keep(); return subscription(); },
+    };
+    Object.defineProperty(navigator.serviceWorker, "ready", { value: Promise.resolve({ pushManager }) });
+    Object.defineProperty(Notification, "permission", { get: () => state.perm ?? "default" });
+    Notification.requestPermission = async () => { state.perm = "granted"; keep(); return "granted"; };
   });
+  const ecdh = createECDH("prime256v1");
+  const pushDevice = { endpoint: `https://push.example.test/${tag}`, keys: { p256dh: ecdh.generateKeys().toString("base64url"), auth: randomBytes(16).toString("base64url") } };
+  await page.evaluateOnNewDocument((d) => (window.__pushDevice = d), pushDevice);
   await page.goto(SITE, { waitUntil: "domcontentloaded" });
   await go("#/");
 
   await t("accueil : message du jour épinglé, bandeau des événements à venir, fil mêlé du plus récent au plus ancien", async () => {
+    must((await page.title()) === "Église Vie Céleste (EVC) · Vivre sur la terre comme au ciel", "titre de l'accueil : " + (await page.title()));
     const body = await text();
     if (data.ownMessage) must(body.includes(`Rester ferme ${tag}`) && body.includes("Jean 14:1"), "message du jour");
     must(await page.$(".strip .event-mini"), "bandeau des événements");
@@ -303,6 +322,8 @@ try {
     const body = await text();
     must(body.includes("Mardi") && body.includes("08:30 – 11:00") && body.includes("147 Kigoma"), "horaires et adresse");
     must(await page.$(`.social a[href='https://www.facebook.com/${tag}']`) && !body.includes("TikTok"), "réseaux réglés dans l'admin");
+    const ld = await page.$eval("#ld-church", (e) => JSON.parse(e.textContent));
+    must(ld["@type"] === "Church" && ld.sameAs?.includes(`https://www.facebook.com/${tag}`) && ld.alternateName.includes("EVC"), "référencement : fiche de l'église complétée par la Page Église " + JSON.stringify(ld).slice(0, 200));
     must((await page.$eval(".page-tabs__link.is-active", (e) => e.getAttribute("href"))) === "#/church?tab=about", "onglet À propos actif");
     await shot("07-eglise-apropos");
     await go("#/church?tab=photos");
@@ -367,6 +388,18 @@ try {
   const until = (fn, label) => page.waitForFunction(fn, { timeout: 8000 }).catch(() => { throw new Error(`attente : ${label}`); });
   const toastSeen = (text) => page.waitForFunction((x) => document.querySelector(".toasts")?.textContent.includes(x), { timeout: 8000 }, text).catch(() => { throw new Error(`message « ${text} » absent`); });
 
+  const device = () => prismaRaw.pushSubscription.findUnique({ where: { endpoint: `https://push.example.test/${tag}` } });
+  await t("notifications : invitation sur l'accueil, activées en un geste (appareil enregistré, en français), invitation retirée", async () => {
+    await go("#/");
+    await page.waitForSelector(".invite--push .btn--primary", { timeout: 5000 });
+    await shot("16-notifications");
+    await page.$eval(".invite--push .btn--primary", (b) => b.click());
+    await toastSeen("Notifications activées");
+    const d = await device();
+    must(d && d.language === "fr" && d.memberId === null && d.adminId === null, "appareil visiteur en base : " + JSON.stringify(d));
+    await until(() => !document.querySelector(".invite--push"), "invitation retirée");
+  });
+
   await t("compte : invitation sur l'accueil, inscription « Devenir membre », initiales dans le bandeau ; email déjà pris signalé sous le champ", async () => {
     await go("#/");
     must(await page.$(".invite a[href='#/join']"), "invitation à rejoindre");
@@ -424,6 +457,19 @@ try {
     await page.click(".follow-btn");
     await until(() => document.querySelector(".follow-btn")?.getAttribute("aria-pressed") === "true", "Suivre réactivé");
     must((await member()).followsChurch === true, "suit à nouveau (base)");
+  });
+
+  await t("notifications : l'appareil est relié au membre connecté ; « Mon compte » permet de les couper sur cet appareil", async () => {
+    const m = await member();
+    for (let i = 0; i < 20 && (await device())?.memberId !== m.id; i += 1) await sleep(200);
+    must((await device())?.memberId === m.id, "appareil relié au membre");
+    await go("#/me");
+    await page.waitForSelector("label.switch:has([name=push]) input:not([disabled])");
+    must(await page.$eval("[name=push]", (i) => i.checked), "interrupteur activé");
+    await page.$eval("label.switch:has([name=push])", (l) => l.click());
+    await toastSeen("Notifications désactivées");
+    for (let i = 0; i < 20 && (await device()); i += 1) await sleep(200);
+    must(!(await device()), "appareil désabonné en base");
   });
 
   // Réactions (docs/SOCIAL.md) : le membre connecté par le scénario précédent aime, commente, partage, puis retire.
@@ -526,6 +572,15 @@ try {
     }, API);
     await off.goto(SITE, { waitUntil: "load" });
     await off.waitForFunction(() => navigator.serviceWorker?.controller, { timeout: 15000 });
+    // Notification push livrée au service worker par Chrome (DevTools) : affichée avec son titre et la page à ouvrir
+    await offCtx.overridePermissions(SITE.slice(0, -1), ["notifications"]);
+    const cdp = await off.createCDPSession();
+    const registered = new Promise((r) => cdp.on("ServiceWorker.workerRegistrationUpdated", (e) => e.registrations.length && r(e.registrations[0].registrationId)));
+    await cdp.send("ServiceWorker.enable");
+    await cdp.send("ServiceWorker.deliverPushMessage", { origin: SITE.slice(0, -1), registrationId: await registered, data: JSON.stringify({ title: `Culte ${tag}`, body: "Dimanche 9 h", path: "/events/culte", tag: "t1" }) });
+    await off.waitForFunction((x) => navigator.serviceWorker.ready.then((r) => r.getNotifications()).then((ns) => ns.some((n) => n.title === x && n.data?.path === "/events/culte")), { timeout: 8000 }, `Culte ${tag}`)
+      .catch(() => { throw new Error("notification push non affichée par le service worker"); });
+    await cdp.detach();
     const visit = async (hash) => {
       await off.evaluate((h) => (window.location.hash = h), hash);
       await sleep(150);
@@ -576,6 +631,8 @@ try {
   await prismaRaw.dailyMessage.deleteMany({ where: { translations: { some: { title: like } } } });
   await prismaRaw.notification.deleteMany({ where: { translations: { some: { title: like } } } });
   await prismaRaw.storageFile.deleteMany({ where: { originalFilename: { startsWith: tag } } });
+  await prismaRaw.pushSubscription.deleteMany({ where: { endpoint: { contains: tag } } });
+  if (!pushKeyExisted) await prismaRaw.pushKey.deleteMany({ where: { id: 1 } });
   await prismaRaw.member.deleteMany({ where: { email: { startsWith: tag } } });
   await prismaRaw.auditLog.deleteMany({ where: { adminId: admin.id } });
   await prismaRaw.admin.delete({ where: { id: admin.id } });

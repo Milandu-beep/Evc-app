@@ -781,3 +781,9 @@ par le Super Admin : `/admin/members`, `/admin/members/counts`, `PATCH /admin/me
 « J'aime », commentaires et partages sur les publications et les photos : `/social/summary`, `/social/likes/:type/:id` (PUT,
 DELETE), `/social/shares/:type/:id`, `/social/comments/:type/:id` (GET, POST), `DELETE /social/comments/:id` ; modération par le
 Super Admin : `/admin/comments`, `/admin/comments/counts`, `PATCH` et `DELETE /admin/comments/:id`. Contrat complet : **`SOCIAL.md`**.
+
+## Notifications push
+
+Abonnement des appareils aux notifications push du navigateur (Web Push) : `/push/subscriptions` (POST, DELETE ; jeton membre
+facultatif), `/admin/push/subscriptions` (administrateur connecté), `/admin/push/counts` ; clé publique dans
+`GET /notifications/config` (`publicKey`). Contrat complet : **`NOTIFICATIONS.md`** §1.

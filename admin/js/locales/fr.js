@@ -110,7 +110,7 @@ export default {
   },
   alerts: {
     DAILY_MESSAGES_MISSING: "{n} jour sans message du jour|{n} jours sans message du jour", NOTIFICATIONS_FAILED: "{n} notification en échec|{n} notifications en échec",
-    NOTIFICATIONS_LATE: "{n} notification en retard|{n} notifications en retard", NOTIFICATIONS_PROVIDER_DISABLED: "Les notifications push sont désactivées (aucune clé OneSignal)",
+    NOTIFICATIONS_LATE: "{n} notification en retard|{n} notifications en retard", NOTIFICATIONS_PROVIDER_DISABLED: "Les notifications push sont désactivées sur le serveur",
     SCHEDULER_LATE: "{n} publication programmée en retard|{n} publications programmées en retard", STORAGE_UPLOADS_STUCK: "{n} envoi de fichier bloqué|{n} envois de fichiers bloqués",
   },
   gallery: {
@@ -142,6 +142,14 @@ export default {
     restored: "Compte restauré (désactivé) : réactivez-le si besoin.",
   },
   account: {
+    pushTitle: "Notifications sur cet appareil", pushEnable: "Activer", pushDisable: "Désactiver",
+    pushOn: "Notifications activées sur cet appareil.", pushOff: "Notifications désactivées sur cet appareil.",
+    push: {
+      on: "Cet appareil reçoit les notifications de test envoyées depuis la page Notifications.",
+      off: "Activez-les pour recevoir ici les notifications de test et vérifier que tout fonctionne.",
+      denied: "Les notifications sont bloquées : autorisez-les pour ce site dans les réglages du navigateur.",
+      unavailable: "Ce navigateur ne permet pas les notifications, ou elles sont désactivées sur le serveur.",
+    },
     profile: "Profil", password: "Mot de passe", changePassword: "Changer le mot de passe", passwordChanged: "Mot de passe modifié.|Mot de passe modifié ({n} autres sessions fermées).",
     sessions: "Sessions ouvertes", sessionsHelp: "Les appareils et navigateurs connectés à votre compte.", thisSession: "Cette session",
     sessionMeta: "Ouverte le {created} · active le {used}", closeSession: "Fermer", sessionClosed: "Session fermée.",

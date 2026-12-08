@@ -1,0 +1,3 @@
+# Administration de l'Église Vie Céleste : jamais dans les moteurs de recherche (docs/SEO.md)
+User-agent: *
+Disallow: /

@@ -22,13 +22,20 @@ const timeZone = process.env.APP_TIMEZONE || "Africa/Kinshasa";
 if (!isValidTimeZone(timeZone)) throw new Error(`APP_TIMEZONE invalide : ${timeZone}`);
 
 // --- Notifications (voir docs/NOTIFICATIONS.md) ---
-// Fournisseur : « onesignal » (clés requises), « fake » (développement et tests) ou « none » (désactivé : les
-// notifications sont créées et planifiées mais pas envoyées). Par défaut : onesignal si les clés sont présentes, sinon none.
+// Fournisseur : « webpush » (notifications push du navigateur, sans compte extérieur : clés VAPID créées au premier
+// démarrage), « onesignal » (clés requises), « fake » (développement et tests) ou « none » (désactivé : les notifications
+// sont créées et planifiées mais pas envoyées). Par défaut : onesignal si ses clés sont présentes, sinon webpush.
 const oneSignalKeys = Boolean(process.env.ONESIGNAL_APP_ID && process.env.ONESIGNAL_API_KEY);
-const notificationsProvider = process.env.NOTIFICATIONS_PROVIDER || (oneSignalKeys ? "onesignal" : "none");
-if (!["onesignal", "fake", "none"].includes(notificationsProvider)) {
-  throw new Error(`NOTIFICATIONS_PROVIDER invalide : ${notificationsProvider} (onesignal, fake ou none)`);
+const notificationsProvider = process.env.NOTIFICATIONS_PROVIDER || (oneSignalKeys ? "onesignal" : "webpush");
+if (!["webpush", "onesignal", "fake", "none"].includes(notificationsProvider)) {
+  throw new Error(`NOTIFICATIONS_PROVIDER invalide : ${notificationsProvider} (webpush, onesignal, fake ou none)`);
 }
+// Clés VAPID facultatives (les deux ou aucune) : sans elles, le serveur crée les siennes et les garde en base (table push_keys).
+const vapidPublicKey = process.env.VAPID_PUBLIC_KEY || "";
+const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY || "";
+if (Boolean(vapidPublicKey) !== Boolean(vapidPrivateKey)) throw new Error("VAPID_PUBLIC_KEY et VAPID_PRIVATE_KEY vont ensemble");
+const vapidSubject = process.env.VAPID_SUBJECT || "";
+if (vapidSubject && !/^(mailto:|https:\/\/)/.test(vapidSubject)) throw new Error("VAPID_SUBJECT invalide (mailto:… ou https://…)");
 if (notificationsProvider === "onesignal" && !oneSignalKeys) {
   throw new Error("NOTIFICATIONS_PROVIDER=onesignal exige ONESIGNAL_APP_ID et ONESIGNAL_API_KEY");
 }
@@ -97,6 +104,7 @@ const env = Object.freeze({
     publicSiteUrl: (process.env.PUBLIC_SITE_URL || "").replace(/\/+$/, ""), // préfixe des liens ouverts au toucher
     dailyMessageTime, // heure locale d'envoi de la notification du message du jour
     maxAgeHours: Number(process.env.NOTIFICATION_MAX_AGE_HOURS) || 24,
+    webpush: Object.freeze({ publicKey: vapidPublicKey, privateKey: vapidPrivateKey, subject: vapidSubject }),
     onesignal: Object.freeze({
       appId: process.env.ONESIGNAL_APP_ID,
       apiKey: process.env.ONESIGNAL_API_KEY,
