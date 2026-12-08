@@ -43,6 +43,10 @@ Rien à configurer : au démarrage, le serveur charge ses clés VAPID (ou les cr
 
 ```
 GET    /api/notifications/config        → { enabled, provider: "webpush", publicKey }  (clé publique VAPID, pour le navigateur)
+GET    /api/notifications/feed          → cloche du site : notifications envoyées (SENT) des 60 derniers jours, ni TEST ni ADMINS,
+                                          audience ALL + MEMBERS (membre connecté) ou ALL + VISITORS ; ?lang=, ?limit= (1 à 50, 30)
+                                          [{ id, type, title, body, path, sentAt, image }] ; l'état « vue » reste sur l'appareil
+                                          (localStorage evc.site.notificationsSeen)
 POST   /api/push/subscriptions          → { endpoint, keys: { p256dh, auth }, language } : abonne l'appareil (jeton membre facultatif)
 DELETE /api/push/subscriptions          → { endpoint } : désabonne l'appareil
 POST   /api/admin/push/subscriptions    → idem pour l'appareil d'un administrateur connecté

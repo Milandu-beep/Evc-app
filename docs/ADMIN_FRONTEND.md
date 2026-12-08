@@ -87,7 +87,15 @@ prédication, historique d'une notification) s'ajoutent à la fiche générique.
   mémorisé (`evc.admin.theme`), thème posé avant l'affichage (`js/theme-init.js`). Couleurs du thème sombre en variables
   (`:root[data-theme="dark"]`), bleu principal éclairci pour garder le contraste.
 - **Panneaux** : les fiches sont découpées en panneaux (icône, titre, aide) au lieu d'un long formulaire : `createForm({ layout:
-  "panels" })` dans `js/ui/form.js`.
+  "panels" })` dans `js/ui/form.js`. Une section `collapsed: true` devient « Plus d'options », repliée (options secondaires :
+  fin, capacité, inscription, couleur, icône d'un événement ; série et tags d'une prédication ; ordre d'un album) et s'ouvre
+  d'elle-même si un de ses champs est en erreur. La description d'un événement est facultative (un titre et une date suffisent).
+- **Tableau de bord** : bandeau d'accueil (salutation selon l'heure, date, message du jour prêt ou à écrire), actions rapides en
+  couleur (créer un événement, une actualité, un message du jour…, selon les permissions), indicateurs en pastilles, puis « À
+  traiter », la semaine en frise et l'activité.
+- **Page Église** : même en-tête que le site (couverture, logo qui chevauche, nom, slogan) ; un toucher affiche la photo en grand,
+  le bouton appareil photo change le logo ou la couverture et l'enregistre aussitôt.
+- **Mots de passe** : bouton œil pour afficher ou masquer, sur tous les champs mot de passe (site et administration).
 - **Avatar** : photo de profil de l'administrateur (barre du haut, liste des administrateurs), à défaut ses initiales.
 - **Toasts** : ils restent en haut à
   droite, sous la barre du haut, et laissent passer les clics (seul leur bouton de fermeture réagit) pour ne jamais bloquer le bouton

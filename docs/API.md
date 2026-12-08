@@ -714,6 +714,7 @@ Lecture : `scheduledAt`, `sentAt`, `provider`, `providerMessageId`, `recipients`
 | DELETE · POST | `/admin/notifications/:id` · `/:id/restore` | Suppression logique (refusée si planifiée ou en cours : annuler d'abord) / restauration |
 | GET | `/admin/notifications/provider` | `{ provider, enabled }` : état du fournisseur (jamais de clé) |
 | POST | `/admin/notifications/test` | **Notification de test** (voir ci-dessous) |
+| GET | `/notifications/feed` | Public (membre facultatif) : notifications déjà envoyées pour la cloche du site, voir `NOTIFICATIONS.md` |
 | GET | `/notifications/config` | Public : `{ enabled, provider, appId?, languages, audiences }` (l'identifiant d'application OneSignal est public ; il n'apparaît que lorsque OneSignal est actif) |
 
 **Test** — `POST /admin/notifications/test` avec `{}` ou `{ "language": "en", "title": "…", "message": "…" }` : envoie tout de suite à l'audience `ADMINS`,

@@ -147,7 +147,8 @@ sans suivi en base.
 https://res.cloudinary.com/{cloud}/{resource_type}/upload/{transformations}/{publicId}
 ```
 
-- Images : transformations par défaut `f_auto,q_auto` ; `options.width` ajoute `w_{n}`.
+- Images : transformations par défaut `f_auto,q_auto` ; `options.width` ajoute `w_{n}`. Chaque image renvoyée par l'API porte
+  aussi `srcset` (480, 800, 1200, 1600 px et l'original) et `placeholderUrl` (24 px : aperçu flou et couleur dominante).
 - Vidéos : `f_auto,q_auto`. **Miniature automatique** : image `.jpg` extraite de la vidéo
   (`so_auto`, 400 px), renvoyée dans `thumbnailUrl`, sans rien stocker.
 - Audio, PDF : URL directe, sans transformation.
