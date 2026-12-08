@@ -3,8 +3,8 @@
 // notifications « fake ») et l'interface, puis pilote Chrome sans interface. Tout ce qui est créé porte une étiquette
 // unique et est supprimé à la fin. Interdit avec NODE_ENV=production. Durée : environ 2 minutes (attente de l'expiration
 // d'un jeton d'accès d'une minute pour vérifier le rafraîchissement automatique).
-// Lancer : cd admin && npm run test:e2e   (CHROME_PATH=… si Chrome n'est pas trouvé)
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+// Lancer : cd admin && npm run test:e2e   (CHROME_PATH=… si Chrome n'est pas trouvé ; SHOTS=<dossier> pour garder des captures)
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -36,6 +36,8 @@ if (!CHROME) {
 }
 
 const tag = `e2e${randomBytes(3).toString("hex")}`;
+const SHOTS = process.env.SHOTS ?? null;
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const started = new Date();
 const API_PORT = 3131;
 const UI_PORT = 5511;
@@ -451,6 +453,22 @@ try {
     await toastSeen("Page Église enregistrée");
     await idle();
     must((await prismaRaw.serviceSchedule.count()) === rows && (await prismaRaw.churchSetting.findUnique({ where: { id: 1 } })).facebookUrl === (before?.facebookUrl ?? null), "état d'origine rétabli");
+  });
+
+  await t("mode sombre : bouton de la barre du haut, mémorisé après rechargement, retour au clair", async () => {
+    await go("#/settings");
+    must(await page.evaluate(() => document.documentElement.dataset.theme !== "dark"), "clair au départ");
+    await page.click(".theme-btn");
+    must(await page.evaluate(() => document.documentElement.dataset.theme === "dark"), "sombre après clic");
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    must(bg === "rgb(15, 20, 32)", `fond sombre (${bg})`);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "sombre-eglise.png"), fullPage: true });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await go("#/");
+    must(await page.evaluate(() => document.documentElement.dataset.theme === "dark"), "mémorisé");
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "sombre-tableau.png"), fullPage: true });
+    await page.click(".theme-btn");
+    must(await page.evaluate(() => document.documentElement.dataset.theme === "light" && localStorage.getItem("evc.admin.theme") === "light"), "retour au clair");
   });
 
   await t("profil : téléphone et photo modifiés (avatar de la barre du haut), changement d'email sans mot de passe refusé", async () => {

@@ -4,7 +4,7 @@ export default {
   languages: { fr: "Français", en: "English" },
   nav: {
     home: "Home", main: "Main navigation", menu: "Menu", account: "My account", logout: "Sign out",
-    language: "Language", breadcrumb: "Breadcrumb", skip: "Skip to content",
+    language: "Language", breadcrumb: "Breadcrumb", skip: "Skip to content", darkMode: "Dark mode", lightMode: "Light mode",
   },
   auth: {
     title: "Sign in", subtitle: "Église Vie Céleste administration", signIn: "Sign in",

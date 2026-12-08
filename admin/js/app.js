@@ -6,6 +6,7 @@ import { toast } from "./ui/toast.js";
 import { t, onLangChange } from "./core/i18n.js";
 import { route, setGuard, setNotFound, start, resolve, navigate, current } from "./core/router.js";
 import * as session from "./core/session.js";
+import { followSystem } from "./core/theme.js";
 import * as api from "./core/api.js";
 import { CONTENT_MODULES } from "./modules/content.js";
 import { notifications } from "./modules/notifications.js";
@@ -131,6 +132,7 @@ async function boot() {
       /* session expirée : écran de connexion */
     }
   }
+  followSystem();
   start();
 }
 

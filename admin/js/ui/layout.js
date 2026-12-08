@@ -3,6 +3,7 @@ import { icon } from "./icons.js";
 import { t, getLang, setLang, LANGUAGES } from "../core/i18n.js";
 import * as session from "../core/session.js";
 import { avatar } from "./avatar.js";
+import { getTheme, toggleTheme } from "../core/theme.js";
 
 // Mise en page de l'administration (UI_SYSTEM « Dashboard ») : barre latérale repliable, barre du haut fixe, fil d'Ariane.
 // nav : [{ path, label, icon, permission?, superAdmin? }] ; filtrée selon les permissions effectives.
@@ -55,6 +56,19 @@ function languageSelect() {
   return h("div", { class: "topbar__lang" }, icon("globe", { size: 18 }), select);
 }
 
+// Bouton clair / sombre : l'icône montre le mode vers lequel on bascule.
+function themeButton() {
+  const label = () => t(getTheme() === "dark" ? "nav.lightMode" : "nav.darkMode");
+  const btn = h("button", { type: "button", class: "icon-btn theme-btn", "aria-label": label(), title: label() }, icon(getTheme() === "dark" ? "sun" : "moon"));
+  btn.addEventListener("click", () => {
+    toggleTheme();
+    btn.replaceChildren(icon(getTheme() === "dark" ? "sun" : "moon"));
+    btn.setAttribute("aria-label", label());
+    btn.title = label();
+  });
+  return btn;
+}
+
 function build() {
   const toggle = h("button", { type: "button", class: "icon-btn topbar__toggle", "aria-label": t("nav.menu"), "aria-expanded": "false", "aria-controls": "sidebar" }, icon("menu"));
   toggle.addEventListener("click", () => {
@@ -96,7 +110,7 @@ export function page({ title, breadcrumb = [], actions = [], content, wide = fal
     mount(app, shell.root);
   }
   mount(shell.navHost, renderNav());
-  mount(shell.userHost, languageSelect(), renderUser());
+  mount(shell.userHost, themeButton(), languageSelect(), renderUser());
   const trail = [{ label: t("nav.home"), href: "#/" }, ...breadcrumb];
   mount(shell.crumbs, h("ol", {}, trail.map((c, i) =>
     h("li", {}, c.href && i < trail.length - 1 ? h("a", { href: c.href }, c.label) : h("span", { "aria-current": i === trail.length - 1 ? "page" : null }, c.label)))));

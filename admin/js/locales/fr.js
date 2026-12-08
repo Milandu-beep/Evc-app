@@ -5,7 +5,7 @@ export default {
   languages: { fr: "Français", en: "English" },
   nav: {
     home: "Accueil", main: "Navigation principale", menu: "Menu", account: "Mon compte", logout: "Se déconnecter",
-    language: "Langue", breadcrumb: "Fil d'Ariane", skip: "Aller au contenu",
+    language: "Langue", breadcrumb: "Fil d'Ariane", skip: "Aller au contenu", darkMode: "Mode sombre", lightMode: "Mode clair",
   },
   auth: {
     title: "Connexion", subtitle: "Espace d'administration de l'Église Vie Céleste", signIn: "Se connecter",
