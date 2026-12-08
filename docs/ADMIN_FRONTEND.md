@@ -16,7 +16,9 @@ l'API Railway (`https://evc-app-production.up.railway.app/api`) partout ailleurs
 `CORS_ORIGIN` du serveur (c'est la valeur de `.env.example`). Si l'adresse de l'API change, `config.js` est le seul fichier à adapter ; l'adresse de l'interface doit aussi figurer
 dans `CORS_ORIGIN` de l'API.
 
-Déploiement (Sprint 15) : Vercel, répertoire racine `admin/`. `vercel.json` ajoute les en-têtes de sécurité (`nosniff`, refus de
+Déploiement de test (2026-12-08, avancé du Sprint 15) : API sur Railway (`server/`, migrations et Super Admin au
+pré-déploiement : `npm run db:deploy && npm run seed`, base Neon), interface sur Vercel (projet `evc-admin`, *Root Directory*
+`admin`, préréglage *Other*, sans commande de build). Vercel : répertoire racine `admin/`. `vercel.json` ajoute les en-têtes de sécurité (`nosniff`, refus de
 l'affichage dans un cadre, aucun référent, même politique de sécurité que `index.html` sans `localhost`) ; `.vercelignore` exclut
 les tests, les scripts et les fichiers npm. L'URL du frontend s'ajoute alors à `CORS_ORIGIN` du serveur.
 
