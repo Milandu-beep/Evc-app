@@ -69,6 +69,7 @@ export const publicListRules = [
   typeQuery,
   langQuery,
   query("when").optional().isIn(["upcoming", "past", "all"]).withMessage("when : upcoming, past ou all"),
+  query("order").optional().isIn(["date", "recent"]).withMessage("order : date ou recent"),
 ];
 
 export const publicDetailRules = [langQuery];

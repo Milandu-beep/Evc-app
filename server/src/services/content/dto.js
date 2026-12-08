@@ -1,5 +1,5 @@
 import { DEFAULT_LANGUAGE } from "../../config/constants.js";
-import { urlFor } from "../storage/storage.service.js";
+import { imageVariants, urlFor } from "../storage/storage.service.js";
 
 // Traduction dans la langue demandée, sinon en français, sinon la première disponible (null si aucune).
 export function pickTranslation(translations = [], language) {
@@ -14,6 +14,7 @@ export function coverDto(file) {
     id: file.id,
     url: urlFor(file),
     thumbnailUrl: urlFor(file, { thumbnail: true }),
+    ...imageVariants(file),
     width: file.width,
     height: file.height,
   };

@@ -23,7 +23,8 @@ export function resolveLanguage(req) {
 }
 
 // Liste publique : événements publiés (ou programmés et échus) et annulés après publication.
-export async function list({ lang, q, type, when, featured, page, limit }, now = new Date()) {
+// order « recent » : derniers publiés d'abord (fil d'actualité) ; sinon par date de l'événement.
+export async function list({ lang, q, type, when, featured, order, page, limit }, now = new Date()) {
   const and = [publicVisibility(now)];
   if (type) and.push({ type });
   if (when === "upcoming") and.push(notEndedWhere(now));
@@ -44,7 +45,7 @@ export async function list({ lang, q, type, when, featured, page, limit }, now =
     prismaRaw.event.findMany({
       where,
       include: INCLUDE,
-      orderBy: [{ startsAt: direction }, { id: "asc" }],
+      orderBy: order === "recent" ? [{ publishedAt: { sort: "desc", nulls: "last" } }, { id: "desc" }] : [{ startsAt: direction }, { id: "asc" }],
       skip: (page - 1) * limit,
       take: limit,
     }),

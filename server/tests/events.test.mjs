@@ -158,6 +158,11 @@ await t("état « terminé » : déduit des dates, filtres when=upcoming / past"
   await api("POST", `${A}/${dbNoEnd.id}/publish`);
   const pastList = await api("GET", "/events?when=past&limit=100", null, { auth: false });
   must(pastList.b.data.some((e) => e.id === dbNoEnd.id && e.state === "ENDED"), "sans fin, commencé il y a 2 j : doit être terminé");
+  // Fil d'actualité : order=recent classe par date de publication (dernier publié d'abord), quelle que soit la date de l'événement.
+  const recent = (await api("GET", "/events?when=all&order=recent&limit=100", null, { auth: false })).b.data;
+  const times = recent.map((e) => Date.parse(e.publishedAt ?? 0));
+  must(recent[0]?.id === dbNoEnd.id && times.every((x, i) => i === 0 || times[i - 1] >= x), "order=recent : dernier publié d'abord");
+  must((await api("GET", "/events?order=nope", null, { auth: false })).s === 422, "order invalide -> 422");
   const adminEnded = await api("GET", `${A}?state=ENDED&q=${tag}&limit=100`);
   must(adminEnded.b.data.some((e) => e.id === past.id) && adminEnded.b.data.every((e) => e.state === "ENDED"), "filtre admin ENDED");
 });
