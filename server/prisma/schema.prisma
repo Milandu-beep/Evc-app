@@ -247,10 +247,14 @@ model Admin {
   // Permissions d'un Admin (ignorées pour un Super Admin). Toutes par défaut : comportement des sprints précédents.
   permissions Permission[] @default([EVENTS, NEWS, DAILY_MESSAGES, GALLERY, SERMONS, PEOPLE, NOTIFICATIONS])
   isActive  Boolean   @default(true)
+  // Profil personnel, modifiable par l'administrateur lui-même (GET/PATCH /auth/me)
+  phone     String?
+  photoId   String?   @db.Uuid
   createdAt DateTime  @default(now())
   deletedAt DateTime?
   updatedAt DateTime  @updatedAt
 
+  photo            StorageFile?   @relation("AdminPhoto", fields: [photoId], references: [id], onDelete: SetNull)
   sessions         AdminSession[]
 
   events           Event[]
@@ -259,7 +263,7 @@ model Admin {
   notifications    Notification[]
   media            Media[]
   auditLogs        AuditLog[]
-  storageFiles     StorageFile[]
+  storageFiles     StorageFile[]  @relation("StorageFileCreator")
   galleryAlbums    GalleryAlbum[]
   galleryItems     GalleryItem[]
   people           Person[]
@@ -267,6 +271,7 @@ model Admin {
   sermons          Sermon[]
   notificationLogs NotificationLog[]
 
+  @@index([photoId])
   @@map("admins")
 }
 
@@ -712,7 +717,8 @@ model StorageFile {
   createdAt        DateTime            @default(now())
   deletedAt        DateTime?
 
-  createdBy       Admin?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy       Admin?           @relation("StorageFileCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  adminPhotos     Admin[]          @relation("AdminPhoto")
   events          Event[]
   news            News[]
   dailyMessages   DailyMessage[]

@@ -4,7 +4,8 @@ import { ALL_PERMISSIONS } from "../config/constants.js";
 import { sendCreated, sendPaginated, sendSuccess } from "../utils/response.js";
 
 // Gestion des administrateurs (Super Admin) : voir docs/AUTH.md §4.
-const body = (req) => matchedData(req, { locations: ["body"] });
+// includeOptionals : garde les champs envoyés à null (ex. téléphone ou photo retirés).
+const body = (req) => matchedData(req, { locations: ["body"], includeOptionals: true });
 
 export const list = async (req, res) => {
   const q = matchedData(req, { locations: ["query"] });

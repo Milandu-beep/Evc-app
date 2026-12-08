@@ -5,18 +5,26 @@ import { effectivePermissions } from "../utils/permissions.js";
 import { HTTP_STATUS } from "../config/constants.js";
 import * as sessionService from "./session.service.js";
 import * as auditService from "./audit.service.js";
+import { coverDto } from "./content/dto.js";
+import { assertProfilePhoto } from "./admins/profile.js";
 
 // Hash factice : on compare toujours un mot de passe, même si l'email n'existe pas,
 // pour ne pas révéler par le temps de réponse quels emails sont valides.
 const DUMMY_HASH = "$2b$12$2L4ZcSpvlPridB6JR3SxZOw60FLTpeTkL9rAIcBVgevNS1xJSyaZi";
 
-// Profil public : jamais le mot de passe ; permissions effectives (toutes pour un Super Admin).
+// Profil public : jamais le mot de passe ; permissions effectives (toutes pour un Super Admin) ; photo en URL calculées.
+// Les requêtes qui renvoient un profil incluent la photo (ADMIN_INCLUDE).
+export const ADMIN_INCLUDE = Object.freeze({ photo: true });
 // eslint-disable-next-line no-unused-vars
-export const toPublic = ({ password, deletedAt, sessions, ...admin }) => ({ ...admin, permissions: effectivePermissions(admin) });
+export const toPublic = ({ password, deletedAt, sessions, photoId, photo, ...admin }) => ({
+  ...admin,
+  photo: coverDto(photo),
+  permissions: effectivePermissions(admin),
+});
 
 // Connexion : ouvre une session (jeton d'accès + jeton de rafraîchissement). Voir docs/AUTH.md §2.
 export async function login(email, plainPassword, req) {
-  const admin = await prisma.admin.findUnique({ where: { email } });
+  const admin = await prisma.admin.findUnique({ where: { email }, include: ADMIN_INCLUDE });
 
   const valid = await comparePassword(plainPassword, admin?.password ?? DUMMY_HASH);
   if (!admin || !valid || !admin.isActive) {
@@ -30,18 +38,46 @@ export async function login(email, plainPassword, req) {
 // Rafraîchissement : rotation du jeton, profil relu (rôle et permissions à jour).
 export async function refresh(refreshToken, req) {
   const session = await sessionService.rotate(refreshToken, req);
-  const admin = await prisma.admin.findUnique({ where: { id: session.adminId } });
+  const admin = await prisma.admin.findUnique({ where: { id: session.adminId }, include: ADMIN_INCLUDE });
   // eslint-disable-next-line no-unused-vars
   const { adminId, ...tokens } = session;
   return { ...tokens, admin: toPublic(admin) };
 }
 
 export async function getProfile(id) {
-  const admin = await prisma.admin.findUnique({ where: { id } });
+  const admin = await prisma.admin.findUnique({ where: { id }, include: ADMIN_INCLUDE });
   if (!admin || !admin.isActive) {
     throw new AppError("Compte introuvable ou désactivé", HTTP_STATUS.UNAUTHORIZED);
   }
   return toPublic(admin);
+}
+
+// Modification de son propre profil (tous les rôles) : nom, prénom, téléphone, photo, email.
+// Changer d'email (identifiant de connexion) exige le mot de passe actuel. Rôle et permissions : jamais ici.
+export async function updateProfile(user, input, req) {
+  const current = await prisma.admin.findUnique({ where: { id: user.id } });
+  if (!current || !current.isActive) throw new AppError("Compte introuvable ou désactivé", HTTP_STATUS.UNAUTHORIZED);
+
+  const data = {};
+  for (const key of ["firstName", "lastName", "phone", "photoId"]) {
+    if (key in input && input[key] !== current[key]) data[key] = input[key];
+  }
+  if ("photoId" in data) await assertProfilePhoto(data.photoId);
+
+  if ("email" in input && input.email !== current.email) {
+    if (!input.currentPassword || !(await comparePassword(input.currentPassword, current.password))) {
+      throw new AppError("Mot de passe actuel incorrect", HTTP_STATUS.FORBIDDEN);
+    }
+    const taken = await prisma.admin.findUnique({ where: { email: input.email }, select: { id: true } });
+    if (taken) throw new AppError("Cet email est déjà utilisé", HTTP_STATUS.CONFLICT, [{ field: "email", message: "Cet email est déjà utilisé" }]);
+    data.email = input.email;
+  }
+
+  if (Object.keys(data).length) {
+    await prisma.admin.update({ where: { id: user.id }, data });
+    await auditService.record({ action: "UPDATE", entity: "admins", entityId: user.id, changes: { by: "self", fields: Object.keys(data) }, req });
+  }
+  return getProfile(user.id);
 }
 
 // Changement de son mot de passe : les AUTRES sessions sont fermées, la session courante reste ouverte.

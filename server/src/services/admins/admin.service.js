@@ -4,7 +4,8 @@ import AppError from "../../utils/AppError.js";
 import { hashPassword } from "../../utils/password.js";
 import * as auditService from "../audit.service.js";
 import * as sessionService from "../session.service.js";
-import { toPublic } from "../auth.service.js";
+import { ADMIN_INCLUDE, toPublic } from "../auth.service.js";
+import { assertProfilePhoto } from "./profile.js";
 import { pageMeta } from "../content/common.js";
 
 // Gestion des administrateurs par le Super Admin (voir docs/AUTH.md §4).
@@ -38,13 +39,13 @@ export async function list({ page, limit, q, role, active, deleted }) {
   const where = { deletedAt: deleted ? { not: null } : null, ...(and.length && { AND: and }) };
   const [total, rows] = await Promise.all([
     prismaRaw.admin.count({ where }),
-    prismaRaw.admin.findMany({ where, orderBy: [{ lastName: "asc" }, { firstName: "asc" }, { id: "asc" }], skip: (page - 1) * limit, take: limit }),
+    prismaRaw.admin.findMany({ where, include: ADMIN_INCLUDE, orderBy: [{ lastName: "asc" }, { firstName: "asc" }, { id: "asc" }], skip: (page - 1) * limit, take: limit }),
   ]);
   return { items: rows.map((a) => ({ ...toPublic(a), deletedAt: a.deletedAt })), meta: pageMeta(page, limit, total) };
 }
 
 export async function getById(id) {
-  const admin = await prismaRaw.admin.findUnique({ where: { id } });
+  const admin = await prismaRaw.admin.findUnique({ where: { id }, include: ADMIN_INCLUDE });
   if (!admin) throw notFound();
   return { ...toPublic(admin), deletedAt: admin.deletedAt, openSessions: await sessionService.countOpen(id) };
 }
@@ -52,15 +53,16 @@ export async function getById(id) {
 // ---------------------------------------------------------------------------
 // Création
 // ---------------------------------------------------------------------------
-export async function create({ email, firstName, lastName, password, role = ROLES.ADMIN, permissions }, req) {
+export async function create({ email, firstName, lastName, password, phone = null, photoId = null, role = ROLES.ADMIN, permissions }, req) {
   // Email unique dans toute la table, comptes supprimés compris (les restaurer plutôt que les recréer).
   if (await prismaRaw.admin.findUnique({ where: { email }, select: { id: true } })) {
     throw new AppError("Email déjà utilisé (y compris par un compte supprimé)", HTTP_STATUS.CONFLICT, [{ field: "email", message: "Déjà utilisé" }]);
   }
+  await assertProfilePhoto(photoId);
   let admin;
   try {
     admin = await prismaRaw.admin.create({
-      data: { email, firstName, lastName, role, password: await hashPassword(password), ...(permissions && { permissions }) },
+      data: { email, firstName, lastName, phone, photoId, role, password: await hashPassword(password), ...(permissions && { permissions }) },
     });
   } catch (err) {
     if (err.code === "P2002") throw conflict("Email déjà utilisé (y compris par un compte supprimé)");
@@ -85,8 +87,16 @@ export async function update(id, input, req) {
 
     const data = {};
     const diff = {};
-    for (const field of ["firstName", "lastName"]) {
+    for (const field of ["firstName", "lastName", "phone", "photoId"]) {
       if (input[field] !== undefined && input[field] !== admin[field]) { data[field] = input[field]; diff[field] = true; }
+    }
+    if ("photoId" in data) await assertProfilePhoto(data.photoId);
+    if (input.email !== undefined && input.email !== admin.email) {
+      if (await tx.admin.findUnique({ where: { email: input.email }, select: { id: true } })) {
+        throw new AppError("Email déjà utilisé (y compris par un compte supprimé)", HTTP_STATUS.CONFLICT, [{ field: "email", message: "Déjà utilisé" }]);
+      }
+      data.email = input.email;
+      diff.email = { from: admin.email, to: input.email };
     }
     for (const field of ["role", "isActive"]) {
       if (input[field] !== undefined && input[field] !== admin[field]) { data[field] = input[field]; diff[field] = { from: admin[field], to: input[field] }; }

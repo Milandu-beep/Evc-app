@@ -9,6 +9,17 @@ const nameField = (field, required) => {
   const chain = required ? body(field) : body(field).optional();
   return chain.isString().trim().isLength({ min: 1, max: 80 }).withMessage(`${field} : 1 à 80 caractères`);
 };
+// Téléphone : facultatif ; chaîne vide ou null = effacé. Chiffres, espaces, +, (, ), ., - (6 à 30 caractères).
+export const phoneField = body("phone").optional({ values: "null" })
+  .isString().withMessage("phone : texte").bail().trim()
+  .customSanitizer((v) => (v === "" ? null : v))
+  .custom((v) => v === null || /^[+0-9 ().-]{6,30}$/.test(v)).withMessage("Numéro de téléphone invalide");
+// Photo de profil : identifiant d'un fichier envoyé dans « profiles/admins » ; null = retirée.
+export const photoField = body("photoId").optional({ values: "null" }).isUUID().withMessage("photoId : identifiant invalide");
+export const emailField = (required) =>
+  (required ? body("email") : body("email").optional())
+    .isString().trim().isEmail().withMessage("Email invalide").bail().isLength({ max: 254 }).toLowerCase();
+
 const roleField = body("role").optional().isIn(ROLE_LIST).withMessage(`role : ${ROLE_LIST.join(", ")}`);
 // Liste de permissions : sans doublon (dédoublonnée), valeurs connues ; vide permis.
 const permissionsField = [
@@ -18,20 +29,35 @@ const permissionsField = [
 ];
 
 export const createAdminRules = [
-  body("email").isString().trim().isEmail().withMessage("Email invalide").bail().isLength({ max: 254 }).toLowerCase(),
+  emailField(true),
   nameField("firstName", true),
   nameField("lastName", true),
   passwordRule("password"),
+  phoneField,
+  photoField,
   roleField,
   ...permissionsField,
 ];
 
 export const updateAdminRules = [
+  emailField(false),
   nameField("firstName", false),
   nameField("lastName", false),
+  phoneField,
+  photoField,
   roleField,
   body("isActive").optional().isBoolean({ strict: true }).withMessage("isActive : booléen"),
   ...permissionsField,
+];
+
+// Son propre profil (PATCH /auth/me) : identité et coordonnées ; changer d'email exige currentPassword.
+export const updateProfileRules = [
+  emailField(false),
+  body("currentPassword").optional().isString().withMessage("currentPassword : texte"),
+  nameField("firstName", false),
+  nameField("lastName", false),
+  phoneField,
+  photoField,
 ];
 
 export const setPasswordRules = [passwordRule("password")];

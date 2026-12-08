@@ -1,6 +1,9 @@
 import * as authService from "../services/auth.service.js";
 import * as sessionService from "../services/session.service.js";
 import * as auditService from "../services/audit.service.js";
+import * as storageService from "../services/storage/storage.service.js";
+import AppError from "../utils/AppError.js";
+import { HTTP_STATUS } from "../config/constants.js";
 import { sendSuccess } from "../utils/response.js";
 
 // Les réponses contenant des jetons ne doivent jamais être mises en cache.
@@ -35,6 +38,19 @@ export const logoutAll = async (req, res) => sendSuccess(res, await authService.
 export const me = async (req, res) => {
   const admin = await authService.getProfile(req.user.id);
   sendSuccess(res, admin);
+};
+
+export const updateProfile = async (req, res) => {
+  sendSuccess(res, await authService.updateProfile(req.user, req.body, req), "Profil mis à jour");
+};
+
+// POST /api/auth/me/photo (multipart, champ « file ») : renvoie le profil à jour.
+export const updatePhoto = async (req, res) => {
+  if (!req.file) {
+    throw new AppError("Aucun fichier reçu (champ « file »)", HTTP_STATUS.UNPROCESSABLE, [{ field: "file", message: "Fichier requis" }]);
+  }
+  const { file } = await storageService.upload({ file: req.file, folder: "profiles/admins", req });
+  sendSuccess(res, await authService.updateProfile(req.user, { photoId: file.id }, req), "Photo de profil mise à jour");
 };
 
 export const sessions = async (req, res) => {
